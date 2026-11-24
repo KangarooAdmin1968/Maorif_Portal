@@ -40,7 +40,7 @@ from .utils import (
     get_school_number, is_academic_school, academic_schools,
     academic_school_ids, official_subjects,
     official_subjects_for, canonical_subject_for,
-    registry_subjects_for, reactivate_class_subjects,
+    reactivate_class_subjects,
     reverse_approved_deactivations, school_declares_class,
     canonical_grade_rows, canonical_grade_values,
 )
@@ -3427,13 +3427,15 @@ def class_detail(request, school_id, class_name):
     # Seed/maintain ClassSubjects only for a class that actually exists —
     # anonymous visits (crawlers) to a never-created class name must not
     # materialize one. New classes are seeded explicitly via add_class;
-    # school-configured classes (e.g. Uzbek tracks) and classes with
-    # reserved registry subjects legitimately exist before enrolment.
+    # school-configured classes (e.g. Uzbek tracks) legitimately exist
+    # before enrolment. Registry availability alone is NOT proof of
+    # existence: every flow that reserves subjects also materializes the
+    # ClassSubject rows at save time, so a leftover availability row on a
+    # deleted class must never resurrect it on a mere page visit.
     if (
         ClassSubject.objects.filter(school=school, class_name=class_name).exists()
         or Student.all_objects.filter(school=school, class_name=class_name).exists()
         or school_declares_class(school, class_name)
-        or registry_subjects_for(school, class_name)
     ):
         ensure_class_subjects(school, class_name)
     students = sort_students(Student.objects.filter(

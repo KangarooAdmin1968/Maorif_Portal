@@ -18,7 +18,8 @@ Fixes under test:
 from django.test import TestCase
 from django.urls import reverse
 
-from portal.models import ClassSubject, Student, normalize_class_name
+from portal.models import (ClassSubject, Student, Subject,
+                           SubjectAvailability, normalize_class_name)
 from portal.utils import ensure_class_subjects
 from portal.tests.helpers import GoldenBase, make_student
 
@@ -140,6 +141,49 @@ class ClassDetailGhostTests(GoldenBase):
         self.assertTrue(
             ClassSubject.objects.filter(
                 school=self.school_a, class_name='6-Г').exists())
+
+    def test_registry_only_class_never_seeds(self):
+        # A leftover availability row on a deleted class (the «6-Д» ghost
+        # at МТУ №1 respawned this way) is not proof of existence — a
+        # page visit must not resurrect it.
+        SubjectAvailability.objects.create(
+            subject=Subject.objects.create(name='ФАНИ РЕЕСТРӢ'),
+            school=self.school_a, class_name='6-Д')
+        r = self.client.get(
+            reverse('class_detail', args=[self.school_a.id, '6-Д']))
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(
+            ClassSubject.objects.filter(
+                school=self.school_a, class_name='6-Д').exists())
+
+    def test_schoolwide_availability_never_seeds_ghost(self):
+        # A school-wide availability row applies to every class name —
+        # it must not let an arbitrary URL materialize a ghost class.
+        SubjectAvailability.objects.create(
+            subject=Subject.objects.create(name='ФАНИ УМУМӢ'),
+            school=self.school_a, class_name='')
+        r = self.client.get(
+            reverse('class_detail', args=[self.school_a.id, '9-Я']))
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(
+            ClassSubject.objects.filter(
+                school=self.school_a, class_name='9-Я').exists())
+
+    def test_existing_class_still_seeds_registry_subject(self):
+        # Registry subjects still materialize for a REAL class: the
+        # availability row is honoured once the class exists on its own.
+        SubjectAvailability.objects.create(
+            subject=Subject.objects.create(name='ФАНИ РЕЕСТРӢ'),
+            school=self.school_a, class_name='7-А')
+        ClassSubject.objects.filter(
+            school=self.school_a, class_name='7-А').delete()
+        r = self.client.get(
+            reverse('class_detail', args=[self.school_a.id, '7-А']))
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(
+            ClassSubject.objects.filter(
+                school=self.school_a, class_name='7-А',
+                subject='ФАНИ РЕЕСТРӢ', is_active=True).exists())
 
 
 class GhostMergeInListingsTests(GoldenBase):

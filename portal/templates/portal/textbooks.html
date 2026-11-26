@@ -54,13 +54,70 @@
         <div class="book-actions">
             {% if pdf %}
             <a class="primary" href="{{ pdf }}" target="_blank" rel="noopener">Хондан (PDF)</a>
+            <a class="dl" href="{% url 'book_download' filename=pdf|cut:'https://marifat.tj/admin/booksfiles/' %}"
+               data-name="{{ title }}.pdf" title="Боргирӣ">⬇</a>
             {% endif %}
             {% if epub %}
-            <a href="{{ epub }}" target="_blank" rel="noopener">EPUB</a>
+            <a class="dl" href="{% url 'book_download' filename=epub|cut:'https://marifat.tj/admin/booksfiles/' %}"
+               data-name="{{ title }}.epub" title="Боргирии EPUB">⬇ EPUB</a>
             {% endif %}
             <a href="{{ url }}" target="_blank" rel="noopener">marifat.tj ↗</a>
         </div>
     </div>
     {% endfor %}
 </div>
+<script>
+// ⬇ in-place download with progress, same trick as video_lessons:
+// /book-dl/ is same-origin (nginx proxies marifat.tj and adds
+// Content-Disposition: attachment), so fetch() is allowed where a
+// direct cross-origin call would be blocked. While downloading the
+// button shows %; clicking again aborts. On failure the plain link
+// opens instead.
+document.querySelectorAll('.book-actions .dl').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+        e.preventDefault();
+        var card = a.closest('.book-card');
+        if (card._dl) { card._dl.abort(); return; }
+        var ac = new AbortController(); card._dl = ac;
+        var orig = a.textContent;
+        a.textContent = '⏳';
+        fetch(a.href, {signal: ac.signal}).then(function (resp) {
+            if (!resp.ok) { throw new Error('http ' + resp.status); }
+            var total = +resp.headers.get('Content-Length') || 0;
+            var reader = resp.body.getReader();
+            var chunks = [], got = 0;
+            function pump() {
+                return reader.read().then(function (r) {
+                    if (r.done) { return chunks; }
+                    chunks.push(r.value); got += r.value.length;
+                    var mb = Math.round(got / 1048576);
+                    a.textContent = total
+                        ? mb + 'МБ·' + Math.round(got / total * 100) + '%'
+                        : mb + 'МБ';
+                    return pump();
+                });
+            }
+            return pump();
+        }).then(function (chunks) {
+            var ext = a.href.split('.').pop().toLowerCase();
+            var blob = new Blob(chunks, {
+                type: ext === 'epub' ? 'application/epub+zip'
+                                     : 'application/pdf'});
+            var dl = document.createElement('a');
+            dl.href = URL.createObjectURL(blob);
+            dl.download = a.getAttribute('data-name')
+                          || a.href.split('/').pop();
+            document.body.appendChild(dl); dl.click(); dl.remove();
+            setTimeout(function () { URL.revokeObjectURL(dl.href); }, 5000);
+            a.textContent = '✓';
+            setTimeout(function () { a.textContent = orig; }, 4000);
+        }).catch(function (err) {
+            a.textContent = orig;
+            if (!err || err.name !== 'AbortError') {
+                window.open(a.href, '_blank');
+            }
+        }).finally(function () { card._dl = null; });
+    });
+});
+</script>
 {% endblock %}

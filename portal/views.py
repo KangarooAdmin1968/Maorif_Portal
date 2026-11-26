@@ -11576,3 +11576,14 @@ def video_download(request, filename):
     return redirect(
         f'https://marifat.tj/admin/videos/{filename}')
 
+
+def book_download(request, filename):
+    """Dev fallback for /book-dl/<file> — same contract as
+    video_download but for the e-library's /admin/booksfiles/
+    directory. In production nginx intercepts this path, proxies
+    marifat.tj and adds Content-Disposition: attachment."""
+    if not re.fullmatch(r'[0-9A-Za-z_-]+\.(pdf|epub)', filename):
+        return HttpResponseBadRequest('invalid filename')
+    return redirect(
+        f'https://marifat.tj/admin/booksfiles/{filename}')
+

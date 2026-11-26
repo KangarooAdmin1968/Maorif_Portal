@@ -48,7 +48,7 @@
 </div>
 
 <div class="book-grid">
-    {% for title, url, pdf, epub in books %}
+    {% for title, url, pdf, epub, epub_reader in books %}
     <div class="book-card">
         <div class="book-title">📖 {{ title }}</div>
         <div class="book-actions">
@@ -56,6 +56,8 @@
             <a class="primary" href="{{ pdf }}" target="_blank" rel="noopener">Хондан (PDF)</a>
             <a class="dl" href="{% url 'book_download' filename=pdf|cut:'https://marifat.tj/admin/booksfiles/' %}"
                data-name="{{ title }}.pdf" title="Боргирӣ">⬇</a>
+            {% elif epub_reader %}
+            <a class="primary" href="{{ epub_reader }}" target="_blank" rel="noopener">Хондан (EPUB)</a>
             {% endif %}
             {% if epub %}
             <a class="dl" href="{% url 'book_download' filename=epub|cut:'https://marifat.tj/admin/booksfiles/' %}"

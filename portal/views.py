@@ -11587,3 +11587,14 @@ def book_download(request, filename):
     return redirect(
         f'https://marifat.tj/admin/booksfiles/{filename}')
 
+
+def lib_download(request, filename):
+    """Dev fallback for /lib-dl/<file> — same contract as
+    book_download but for the ministry site's storage
+    (maorif.tj/storage/libraries/), which hosts the PDF versions of
+    titles marifat.tj only ships as EPUB."""
+    if not re.fullmatch(r'[0-9A-Za-z]+\.pdf', filename):
+        return HttpResponseBadRequest('invalid filename')
+    return redirect(
+        f'https://maorif.tj/storage/libraries/{filename}')
+

@@ -92,6 +92,8 @@ path('schools/home-education/edit/', views.home_education_edit, name='home_educa
     path('textbooks/', views.textbooks, name='textbooks'),
     path('book-dl/<str:filename>', views.book_download,
          name='book_download'),
+    path('lib-dl/<str:filename>', views.lib_download,
+         name='lib_download'),
     path('schools/documents/movements/', views.student_movements, name='student_movements'),
     path('schools/documents/movements/export/', views.movements_export, name='movements_export'),
     path('schools/documents/excellent/', views.excellent_students, name='excellent_students'),

@@ -89,6 +89,7 @@ path('schools/home-education/edit/', views.home_education_edit, name='home_educa
     path('video-lessons/', views.video_lessons, name='video_lessons'),
     path('video-dl/<str:filename>', views.video_download,
          name='video_download'),
+    path('textbooks/', views.textbooks, name='textbooks'),
     path('schools/documents/movements/', views.student_movements, name='student_movements'),
     path('schools/documents/movements/export/', views.movements_export, name='movements_export'),
     path('schools/documents/excellent/', views.excellent_students, name='excellent_students'),

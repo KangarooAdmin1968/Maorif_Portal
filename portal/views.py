@@ -11538,6 +11538,30 @@ def video_lessons(request):
     })
 
 
+def textbooks(request):
+    """Китобхонаи электронӣ — the Ministry e-library (marifat.tj)
+    school-textbook directory.
+
+    Public page (no login): parents and students open textbooks here.
+    Only links are served — PDF/EPUB files stay on marifat.tj and
+    stream from there, so the page adds no load to the portal.
+    The catalog is a static snapshot (portal/textbooks_data.py)
+    refreshed by sync_marifat_books.py.
+    """
+    from .textbooks_data import TEXTBOOK_CLASSES
+    try:
+        selected = int(request.GET.get('class', ''))
+    except (TypeError, ValueError):
+        selected = 0
+    if selected not in TEXTBOOK_CLASSES:
+        selected = 1
+    return render(request, 'portal/textbooks.html', {
+        'classes': sorted(TEXTBOOK_CLASSES),
+        'selected': selected,
+        'books': TEXTBOOK_CLASSES[selected],
+    })
+
+
 @login_required
 def video_download(request, filename):
     """Dev fallback for /video-dl/<file>. In production nginx intercepts

@@ -185,6 +185,7 @@
                     <a href="{% url 'dashboard' %}">Асосӣ</a>
                     <a href="{% url 'search' %}">🔍 Ҷустуҷӯ</a>
                     <a href="{% url 'video_lessons' %}">🎬 Дарсҳои видеоӣ</a>
+                    <a href="{% url 'textbooks' %}">📚 Китобхона</a>
                     {% if user.is_superuser %}
                         <a href="{% url 'school_list' %}">Муассисаҳо</a>
                     {% endif %}
@@ -240,6 +241,9 @@
                     </a>
                     <a href="{% url 'news_archive' %}" class="nav-home-link" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.92rem; color: #ffffff; text-decoration: none; padding: 0.42rem 0.85rem; border-radius: 999px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.3); transition: all 0.2s ease;">
                         <span>📰</span> <span>Хабарҳо</span>
+                    </a>
+                    <a href="{% url 'textbooks' %}" class="nav-home-link" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.92rem; color: #ffffff; text-decoration: none; padding: 0.42rem 0.85rem; border-radius: 999px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.3); transition: all 0.2s ease;">
+                        <span>📚</span> <span>Китобхона</span>
                     </a>
                     <button type="button" class="btn parent-portal-btn" onclick="openParentModal()" style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.9rem; color: #ffffff; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.35); padding: 0.42rem 1rem; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;">
                         <span>👨‍👩‍👧</span>

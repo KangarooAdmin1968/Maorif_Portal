@@ -1,0 +1,66 @@
+{% extends 'portal/base.html' %}
+{% block title %}Китобхонаи электронӣ{% endblock %}
+{% block extra_head %}
+<style>
+  .class-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0 1.25rem; }
+  .class-tabs a {
+    padding: .4rem .9rem; border-radius: .5rem; text-decoration: none;
+    border: 1px solid #cbd5e1; color: #1e3a5f; background: #fff; font-weight: 600;
+  }
+  .class-tabs a.active { background: #003366; color: #fff; border-color: #003366; }
+  .vl-note {
+    background: #f0f6ff; border: 1px solid #bfdbfe; border-radius: .6rem;
+    padding: .7rem 1rem; color: #1e40af; font-size: .88rem; margin-bottom: 1rem;
+  }
+  .book-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: .7rem;
+  }
+  .book-card {
+    display: flex; flex-direction: column; gap: .65rem; background: #fff;
+    border: 1px solid #e5e7eb; border-radius: .6rem; padding: .9rem 1rem;
+    transition: box-shadow .15s ease, border-color .15s ease;
+  }
+  .book-card:hover { border-color: #003366; box-shadow: 0 2px 8px rgba(0,51,102,.12); }
+  .book-title { font-weight: 600; color: #1e3a5f; font-size: .95rem; }
+  .book-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: auto; }
+  .book-actions a {
+    padding: .3rem .7rem; border-radius: .4rem; font-size: .82rem;
+    font-weight: 600; text-decoration: none; border: 1px solid #cbd5e1;
+    color: #1e3a5f;
+  }
+  .book-actions a.primary { background: #003366; color: #fff; border-color: #003366; }
+</style>
+{% endblock %}
+{% block content %}
+<h1>📚 Китобхонаи электронӣ</h1>
+
+<div class="vl-note">
+    Дарсликҳои Вазорати маориф аз китобхонаи электронии marifat.tj.
+    Синфро интихоб кунед — китоб дар браузер кушода мешавад, файлҳо
+    бевосита аз сомонаи вазорат бор мешаванд.
+</div>
+
+<div class="class-tabs">
+    {% for c in classes %}
+    <a href="{% url 'textbooks' %}?class={{ c }}"{% if c == selected %} class="active"{% endif %}>Синфи {{ c }}</a>
+    {% endfor %}
+</div>
+
+<div class="book-grid">
+    {% for title, url, pdf, epub in books %}
+    <div class="book-card">
+        <div class="book-title">📖 {{ title }}</div>
+        <div class="book-actions">
+            {% if pdf %}
+            <a class="primary" href="{{ pdf }}" target="_blank" rel="noopener">Хондан (PDF)</a>
+            {% endif %}
+            {% if epub %}
+            <a href="{{ epub }}" target="_blank" rel="noopener">EPUB</a>
+            {% endif %}
+            <a href="{{ url }}" target="_blank" rel="noopener">marifat.tj ↗</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

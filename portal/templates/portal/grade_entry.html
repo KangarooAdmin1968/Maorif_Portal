@@ -101,6 +101,13 @@ tr.drow-active > td:nth-child(1), tr.drow-active > td:nth-child(2) { background:
   {% if journal.status == 'complete' %}Пурра{% elif journal.status == 'partial' %}Қисман{% else %}Холӣ{% endif %}
   <span class="js-detail">{{ journal.done }}/{{ journal.required }} хол · Меъори пур: {{ journal.students_met }}/{{ journal.students }} хонанда · Иҷрои меъёр то имрӯз: {{ journal.fulfillment }}%</span>
 </div>
+{% if teacher_norm %}
+<div class="journal-status js-partial">
+  <strong>Меъёри журнал:</strong>
+  {% if teacher_norm.status == 'ok' %}🟢{% elif teacher_norm.status == 'warn' %}🟡{% else %}🔴{% endif %} {{ teacher_norm.pct }}%
+  <span class="js-detail">🏫 Мактаб: {{ teacher_norm.school_rank }} аз {{ teacher_norm.school_total }} · 🏛 Ноҳия: {{ teacher_norm.district_rank }} аз {{ teacher_norm.district_total }} · {{ teacher_norm.status_title }}</span>
+</div>
+{% endif %}
 
 {% include 'portal/_pace_assets.html' %}
 {% include 'portal/_pace_panel.html' %}

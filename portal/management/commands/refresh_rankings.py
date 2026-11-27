@@ -159,6 +159,22 @@ class Command(BaseCommand):
         except Exception:  # noqa: BLE001 — optional feature, keep running
             logger.exception('refresh_rankings: quarter readiness failed')
 
+        # District-wide teacher Меъёри журнал rating — one school-scoped
+        # quarter scan per school; served read-only on the dashboard,
+        # grade_entry and Назорат via the bounded-refresh cache.
+        try:
+            from portal.teacher_rating import (
+                TEACHER_NORM_CACHE_KEY, collect_teacher_norm_ratings)
+            _ranking_cached(
+                TEACHER_NORM_CACHE_KEY,
+                lambda: collect_teacher_norm_ratings(schools))
+            refreshed.append('teacher_norms')
+        except RankingRefreshBusy:
+            skipped.append('teacher_norms: busy')
+        except Exception as exc:  # noqa: BLE001
+            skipped.append(f'teacher_norms: {exc}')
+            logger.exception('refresh_rankings: teacher_norms failed')
+
         # Due-quarter closeout rides the same schedule: the day after a
         # grading window ends (e.g. 09.11 for Q1), every unfinished
         # quarter is locked and archived as if each завуч pressed

@@ -73,6 +73,30 @@
     {% endif %}
 </div>
 
+{% if teacher_table %}
+<div class="doc-card">
+    <h2>Рейтинги омӯзгорон <span style="font-weight:400; font-size:.8rem; color:#6b7280;">(меъёри журнал — чоряки ҷорӣ)</span></h2>
+    <div class="nz-scroll">
+    <table class="nz-table">
+        <thead>
+            <tr><th>Ҷой</th><th>Омӯзгор</th><th>Иҷрои меъёр</th><th>Ноҳия</th><th>Ҳолат</th></tr>
+        </thead>
+        <tbody>
+            {% for t in teacher_table %}
+            <tr>
+                <td>{% if t.rank == 1 %}🥇 {{ t.rank }}{% elif t.rank == 2 %}🥈 {{ t.rank }}{% elif t.rank == 3 %}🥉 {{ t.rank }}{% else %}{{ t.rank }}{% endif %}</td>
+                <td>{{ t.name }}</td>
+                <td>{{ t.met }}/{{ t.total }} хонанда — {{ t.pct }}%</td>
+                <td>{{ t.district_rank }}</td>
+                <td>{% if t.status == 'ok' %}🟢 Меъёрро иҷро мекунад{% elif t.status == 'warn' %}🟡 Огоҳӣ{% else %}🔴 Меъёрро иҷро намекунад{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endif %}
+
 {% if norm_tree %}
 {% include 'portal/_pace_assets.html' %}
 <div class="doc-card">

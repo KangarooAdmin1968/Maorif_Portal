@@ -2014,6 +2014,9 @@ RANKING_ALL_CACHE_KEYS = (
     + (READINESS_CACHE_KEY,
        READINESS_CACHE_KEY + RANKING_STALE_SUFFIX,
        READINESS_CACHE_KEY + RANKING_LOCK_SUFFIX)
+    + ('rank:v1:teacher_norms',
+       'rank:v1:teacher_norms' + RANKING_STALE_SUFFIX,
+       'rank:v1:teacher_norms' + RANKING_LOCK_SUFFIX)
 )
 
 
@@ -2697,6 +2700,12 @@ def _ranking_or_empty(calculate):
         return []
 
 
+def _teacher_norm_or_none(user):
+    """Logged-in teacher's Меъёри журнал strip, or None to hide it."""
+    from .teacher_rating import teacher_norm_strip
+    return teacher_norm_strip(user)
+
+
 def dashboard(request):
     role = get_user_role(request.user)
     user_school = get_user_school(request.user)
@@ -2708,6 +2717,9 @@ def dashboard(request):
         all_subject_ranking = _ranking_or_empty(calculate_subject_rankings)
         class_ranking = _ranking_or_empty(calculate_class_rankings)
         top_students = _ranking_or_empty(calculate_top_students)
+        teacher_norm = _ranking_or_empty(
+            lambda: _teacher_norm_or_none(request.user)
+            if request.user.is_authenticated else None)
 
     academic_ids = academic_school_ids()
     if not request.user.is_authenticated or request.user.is_superuser or role == settings.ROLE_DIRECTOR:
@@ -2774,6 +2786,7 @@ def dashboard(request):
         'user_school': user_school,
         'selected_school': selected_school,
         'my_requests': my_requests,
+        'teacher_norm': teacher_norm,
         'news_slides': news_slides,
         'news_videos': slider_videos(),
         'news_video_secs': video_watch_seconds(),
@@ -4533,6 +4546,9 @@ def grade_entry(request, school_id, class_name, subject):
         journal['absences'], group=journal_group)
     for s in students:
         s.pace = pace['by_id'].get(s.id)
+    with rankings_read_only():
+        teacher_norm = _ranking_or_empty(
+            lambda: _teacher_norm_or_none(request.user))
 
     return render(request, 'portal/grade_entry.html', {
         'school': school,
@@ -4569,6 +4585,7 @@ def grade_entry(request, school_id, class_name, subject):
         # time-aware norm percentage — display-only, never gates grade entry.
         'journal': journal,
         'pace': pace,
+        'teacher_norm': teacher_norm,
     })
 
 
@@ -10204,12 +10221,18 @@ def nazorat(request):
             school, request.GET.get('att'), min_hours=abm)
         behavior = collect_behavior_issues(school)
         norm_tree = collect_norm_tree(school)
+    with rankings_read_only():
+        from .teacher_rating import school_norm_table
+        teacher_table = _ranking_or_empty(
+            lambda: school_norm_table(school.id)
+            if school is not None else [])
     return render(request, 'portal/nazorat.html', {
         'school': school,
         'schools': schools,
         'district_view': district_view,
         'quarter': quarter,
         'quarters': [1, 2, 3, 4],
+        'teacher_table': teacher_table,
         'stats': stats,
         'attendance': attendance,
         'att_options': att_options,

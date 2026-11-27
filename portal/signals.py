@@ -134,9 +134,12 @@ def invalidate_ranking_caches(sender, **kwargs):
         RANKING_CACHE_KEYS, RANKING_DIRTY_KEY, RANKING_DIRTY_TTL,
         READINESS_CACHE_KEY,
     )
+    from .teacher_rating import TEACHER_NORM_CACHE_KEY
 
     try:
-        cache.delete_many(RANKING_CACHE_KEYS + (READINESS_CACHE_KEY,))
+        cache.delete_many(
+            RANKING_CACHE_KEYS
+            + (READINESS_CACHE_KEY, TEACHER_NORM_CACHE_KEY))
         cache.set(RANKING_DIRTY_KEY, time.time(), timeout=RANKING_DIRTY_TTL)
     except Exception:
         logger.exception('Failed to invalidate ranking caches')

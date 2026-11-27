@@ -358,6 +358,32 @@
     <img src="{% static 'assets/flag.gif' %}" alt="Парчам">
 </div>
 
+{% if teacher_norm %}
+<section class="card" style="max-width:1000px;margin:0 auto 1rem;padding:.6rem 1rem;">
+    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:center;">
+        <span>📊 <strong>Меъёри журнал:</strong>
+            {% if teacher_norm.status == 'ok' %}🟢{% elif teacher_norm.status == 'warn' %}🟡{% else %}🔴{% endif %}
+            {{ teacher_norm.pct }}%</span>
+        <span>🏫 Мактаб: <strong>{{ teacher_norm.school_rank }} аз {{ teacher_norm.school_total }}</strong></span>
+        <span>🏛 Ноҳия: <strong>{{ teacher_norm.district_rank }} аз {{ teacher_norm.district_total }}</strong></span>
+        <span>{{ teacher_norm.status_title }}</span>
+        {% if teacher_norm.subjects %}
+        <details style="width:100%;text-align:left;">
+            <summary style="cursor:pointer;color:#1d4ed8;">Тафсилот ▾</summary>
+            <table class="data-table" style="margin-top:.5rem;">
+                <thead><tr><th>Фан</th><th>Хонандагон иҷро карданд</th><th>%</th></tr></thead>
+                <tbody>
+                    {% for s in teacher_norm.subjects %}
+                    <tr><td>{{ s.label }}</td><td>{{ s.met }}/{{ s.total }}</td><td>{{ s.pct }}%</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </details>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
 {% if news_slides or news_videos %}
 <section class="card news-slider-card" id="newsSlider" aria-label="Слайдери хабарҳо"
          data-watch="{{ news_video_secs|default:90 }}">
@@ -411,32 +437,6 @@
             <div class="sum ns-vsum">{{ v.summary }}</div>
         </div>
         {% endwith %}{% endif %}
-    </div>
-</section>
-{% endif %}
-
-{% if teacher_norm %}
-<section class="card" style="max-width:1000px;margin:0 auto 1rem;padding:.6rem 1rem;">
-    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:center;">
-        <span>📊 <strong>Меъёри журнал:</strong>
-            {% if teacher_norm.status == 'ok' %}🟢{% elif teacher_norm.status == 'warn' %}🟡{% else %}🔴{% endif %}
-            {{ teacher_norm.pct }}%</span>
-        <span>🏫 Мактаб: <strong>{{ teacher_norm.school_rank }} аз {{ teacher_norm.school_total }}</strong></span>
-        <span>🏛 Ноҳия: <strong>{{ teacher_norm.district_rank }} аз {{ teacher_norm.district_total }}</strong></span>
-        <span>{{ teacher_norm.status_title }}</span>
-        {% if teacher_norm.subjects %}
-        <details style="width:100%;text-align:left;">
-            <summary style="cursor:pointer;color:#1d4ed8;">Тафсилот ▾</summary>
-            <table class="data-table" style="margin-top:.5rem;">
-                <thead><tr><th>Фан</th><th>Хонандагон иҷро карданд</th><th>%</th></tr></thead>
-                <tbody>
-                    {% for s in teacher_norm.subjects %}
-                    <tr><td>{{ s.label }}</td><td>{{ s.met }}/{{ s.total }}</td><td>{{ s.pct }}%</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </details>
-        {% endif %}
     </div>
 </section>
 {% endif %}

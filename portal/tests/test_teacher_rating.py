@@ -168,3 +168,74 @@ class RatingStatusTests(GoldenBase):
         q, _ = _current_quarter_bounds(today)
         windows = quarter_windows(academic_year_start(today))
         self.assertTrue(any(w[0] == q for w in windows.values()))
+
+
+class SchoolNormRanksTests(GoldenBase):
+    """school_norm_ranks — school-level aggregate behind the parent
+    modal's «Ҷойи мактаб дар ноҳия» line. School A: teacher_a on 7-А
+    МАТЕМАТИКА (2 students); school B: teacher_b (1 student)."""
+
+    def setUp(self):
+        super().setUp()
+        self.profile_a = make_teacher_profile(
+            self.teacher_a, self.school_a, full_name='Омӯзгор А')
+        self.profile_b = make_teacher_profile(
+            self.teacher_b, self.school_b, full_name='Омӯзгор Б')
+        self.today = _today()
+        q_start, _ = _current_quarter_bounds(self.today)
+        self.q_start = q_start
+
+    def _needed(self):
+        from portal.views import _quarter_progress
+        import math
+        return math.ceil(quarter_min_norm('7-А', MATH)
+                         * _quarter_progress(self.today) - 1e-9)
+
+    def _warm_cache(self):
+        """Cache entry exactly as the refresh_rankings cron leaves it:
+        (computed-at timestamp, payload) — fresh vs the dirty stamp."""
+        import time
+        from django.core.cache import cache
+        from portal.teacher_rating import (
+            TEACHER_NORM_CACHE_KEY, collect_teacher_norm_ratings)
+        cache.set(TEACHER_NORM_CACHE_KEY, (
+            time.time(),
+            collect_teacher_norm_ratings(
+                [self.school_a, self.school_b], today=self.today)))
+
+    def test_school_ranks_by_aggregate_pct(self):
+        from portal.teacher_rating import school_norm_ranks
+        needed = self._needed()
+        # School A meets the norm everywhere (100%), school B nowhere.
+        for s in (self.s1, self.s2):
+            for i in range(needed):
+                make_grade(s, MATH, score=5,
+                           date=self.q_start + datetime.timedelta(days=i))
+        self._warm_cache()
+        data = school_norm_ranks()
+        self.assertEqual(data['ranks'][self.school_a.id], 1)
+        self.assertEqual(data['ranks'][self.school_b.id], 2)
+        self.assertEqual(data['total'], 2)
+
+    def test_parent_portal_data_carries_rank(self):
+        # Warm the same cache the cron warms — the context processor
+        # serves it read-only and never computes inside a request.
+        needed = self._needed()
+        for s in (self.s1, self.s2):
+            for i in range(needed):
+                make_grade(s, MATH, score=5,
+                           date=self.q_start + datetime.timedelta(days=i))
+        self._warm_cache()
+        resp = self.client.get('/')
+        data = resp.context['parent_portal_data']
+        by_id = {s['id']: s for s in data['schools']}
+        self.assertEqual(by_id[self.school_a.id]['rank'], 1)
+        self.assertEqual(by_id[self.school_b.id]['rank'], 2)
+        self.assertEqual(data['rank_total'], 2)
+
+    def test_cold_cache_hides_rank(self):
+        resp = self.client.get('/')
+        data = resp.context['parent_portal_data']
+        for s in data['schools']:
+            self.assertIsNone(s['rank'])
+        self.assertEqual(data['rank_total'], 0)

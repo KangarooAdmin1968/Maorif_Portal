@@ -331,3 +331,31 @@ def school_norm_table(school_id):
             'status': rating_status(row['pct']),
         })
     return rows
+
+
+def school_norm_ranks():
+    """School-level aggregate of the same payload for the parent modal:
+    each school's score = met/total summed over all its teacher entries
+    (an allocation belongs to exactly one owner, so nothing counts
+    twice), competition-ranked like the teachers — equal percentages
+    share one rank. {'ranks': {school_id: rank}, 'total': ranked-count}.
+    Schools with no norm-bearing allocations are absent — unrated, not
+    last."""
+    payload = cached_teacher_norms()
+    agg = defaultdict(lambda: [0, 0])
+    for row in payload['teachers'].values():
+        a = agg[row['school_id']]
+        a[0] += row['met']
+        a[1] += row['total']
+    ordered = sorted(
+        ({'school_id': sid, 'pct': a[0] / a[1] * 100}
+         for sid, a in agg.items() if a[1]),
+        key=lambda e: -e['pct'])
+    ranks = {}
+    rank = prev = 0
+    for i, e in enumerate(ordered, 1):
+        if e['pct'] != prev:
+            rank = i
+            prev = e['pct']
+        ranks[e['school_id']] = rank
+    return {'ranks': ranks, 'total': len(ordered)}

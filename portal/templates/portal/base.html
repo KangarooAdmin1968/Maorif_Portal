@@ -155,6 +155,13 @@
             transform: translateY(-1px); box-shadow: 0 3px 8px rgba(2,132,199,.3);
         }
         .parent-empty { color: #64748b; font-size: .95rem; margin: .5rem 0 0; }
+        .parent-note { margin: 0 0 .9rem; color: #475569; font-size: .88rem; line-height: 1.45; }
+        .parent-school-rank {
+            margin: .55rem 0 .9rem; padding: .5rem .8rem;
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+            font-size: .9rem; font-weight: 700; color: #0f172a;
+        }
+        .parent-school-rank small { display: block; font-weight: 500; color: #64748b; font-size: .78rem; margin-top: .15rem; }
 
         /* PWA install — button + manual-instruction dialog */
         #pwa-install-btn { white-space: nowrap; }
@@ -399,8 +406,10 @@
                 <button type="button" class="parent-modal-close" onclick="closeParentModal()" aria-label="Пӯшидан">✕</button>
             </div>
             <div class="parent-modal-body">
+                <p class="parent-note">Шумо ҳуқуқ доред ба маълумоти фарзанди худ назар андозед.</p>
                 <label class="parent-label" for="parent-school-select">🏫 Интихоби муассиса:</label>
                 <select id="parent-school-select" class="parent-select"></select>
+                <div id="parent-school-rank" class="parent-school-rank" hidden></div>
                 <div id="parent-class-grid" class="parent-class-grid"></div>
                 <p id="parent-empty" class="parent-empty" hidden>Синфҳо барои ин муассиса ёфт нашуданд.</p>
             </div>
@@ -415,7 +424,23 @@
         var select = document.getElementById('parent-school-select');
         var grid = document.getElementById('parent-class-grid');
         var empty = document.getElementById('parent-empty');
+        var rankEl = document.getElementById('parent-school-rank');
+        var rankTotal = DATA.rank_total || 0;
         var populated = false;
+
+        function renderRank(sid) {
+            var school = null;
+            (DATA.schools || []).forEach(function (s) {
+                if (String(s.id) === String(sid)) school = s;
+            });
+            if (school && school.rank && rankTotal) {
+                rankEl.innerHTML = '🏅 Ҷойи ' + school.rank + '-ум аз ' + rankTotal +
+                    ' мактаб<small>аз рӯи фаъолияти кор дар низоми электронӣ</small>';
+                rankEl.hidden = false;
+            } else {
+                rankEl.hidden = true;
+            }
+        }
 
         function renderClasses(sid) {
             grid.innerHTML = '';
@@ -428,6 +453,7 @@
                 a.textContent = c;
                 grid.appendChild(a);
             });
+            renderRank(sid);
         }
 
         window.openParentModal = function () {

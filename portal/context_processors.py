@@ -64,8 +64,24 @@ def parent_portal(request):
             if name:
                 classes_map.setdefault(row['school_id'], set()).add(name)
 
+    # «Ҷойи мактаб дар ноҳия» — school-level journal-activity rank, served
+    # read-only from the warmed teacher-norm cache (the refresh_rankings
+    # cron computes it); a cold cache just hides the line — the context
+    # processor never computes inside a request.
+    norm = {}
+    try:
+        from .views import _ranking_or_empty, rankings_read_only
+        with rankings_read_only():
+            from .teacher_rating import school_norm_ranks
+            norm = _ranking_or_empty(school_norm_ranks) or {}
+    except Exception:
+        norm = {}
+    ranks = norm.get('ranks', {})
+
     data = {
-        'schools': [{'id': s.id, 'name': s.name} for s in schools],
+        'schools': [{'id': s.id, 'name': s.name,
+                     'rank': ranks.get(s.id)} for s in schools],
+        'rank_total': norm.get('total', 0),
         'classes': {
             str(sid): sorted(names, key=lambda c: (class_numeric_part(c), c))
             for sid, names in classes_map.items()

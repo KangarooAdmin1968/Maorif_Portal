@@ -358,13 +358,6 @@
     <img src="{% static 'assets/flag.gif' %}" alt="Парчам">
 </div>
 
-{% if not request.user.is_authenticated %}
-<section class="card" style="max-width:1000px;margin:0 auto 1rem;padding:.8rem 1rem;text-align:center;">
-    <a href="{% url 'search' %}" class="btn" style="font-size:1.05rem;padding:.7rem 1.6rem;">👨‍👩‍👧 Фарзанди ман</a>
-    <p style="margin:.5rem 0 0;color:#4b5563;font-size:.92rem;">Баҳоҳо, давомот ва ҳолати электрони журнали фарзанди шумо</p>
-</section>
-{% endif %}
-
 {% if teacher_norm %}
 <section class="card" style="max-width:1000px;margin:0 auto 1rem;padding:.6rem 1rem;">
     <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:center;">

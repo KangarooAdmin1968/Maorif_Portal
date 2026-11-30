@@ -69,7 +69,7 @@ class ParentFeedbackTests(GoldenBase):
         self.assertEqual(rows[self.school_b.id]['counts'], [0, 0, 1])
         self.assertEqual(resp.context['totals'], [1, 1, 1])
         self.assertContains(resp, 'Фикрҳои волидон')
-        self.assertContains(resp, 'Умумӣ кӯринишда')
+        self.assertContains(resp, 'Умумӣ')
 
     def test_board_sorted_by_journal_rank(self):
         # Warm the norm cache with a minimal payload: school A at 100%

@@ -339,6 +339,25 @@
     </table>
     {% endif %}
 </div>
+{% if parent_feedback %}
+<div class="doc-card">
+    <h2>Фикрҳои волидон <span style="font-weight:400; font-size:.8rem; color:#6b7280;">(аз саҳифаи «Фарзанди ман» — фикрҳо, на омори таъйидшуда)</span></h2>
+    <table class="nz-table">
+        <thead><tr>
+            <th>Интихоб</th>
+            <th class="center" style="width:110px;">Миқдор</th>
+        </tr></thead>
+        <tbody>
+            {% for row in parent_feedback %}
+            <tr>
+                <td>{{ row.label }}</td>
+                <td class="center">{{ row.count }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
 {% else %}
 <p>Муассиса интихоб нашудааст.</p>
 {% endif %}

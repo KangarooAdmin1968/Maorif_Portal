@@ -217,6 +217,9 @@
 <section class="profile-hero">
     <div class="profile-avatar">👤</div>
     <div class="profile-info">
+        {% if not request.user.is_authenticated %}
+        <div style="font-size:0.85rem; font-weight:700; letter-spacing:0.03em; opacity:0.85; margin-bottom:0.15rem;">👨‍👩‍👧 ФАРЗАНДИ МАН</div>
+        {% endif %}
         <h1>{{ student.full_name }}</h1>
         <div class="profile-meta">🏫 {{ student.school.name }} &nbsp;|&nbsp; 🎓 Синф {{ student.class_name }}</div>
         {% if student.is_archived %}
@@ -575,5 +578,30 @@ new Chart(document.getElementById('conductChart').getContext('2d'), {
     </div>
 </section>
 {% endif %}
+
+<section class="chart-card" style="margin-top:1.5rem;">
+    <h2>💬 Фикри шумо барои маориф</h2>
+    <p style="margin:0.4rem 0 0.9rem; color:#4b5563; font-size:0.95rem;">
+        Ҳурматли падар ё модар! Фикри шумо барои беҳтар намудани ҳамкории
+        мактаб ва оила муҳим аст. Интихоби шумо ба шуъбаи маориф мерасад.
+    </p>
+    {% if feedback_done %}
+        <p style="margin:0; color:#166534; font-weight:700;">✅ Ташаккур! Фикри шумо расид.</p>
+    {% else %}
+    <form method="post" style="margin:0;">
+        {% csrf_token %}
+        <input type="hidden" name="quarter" value="{{ selected_quarter }}">
+        {% for value, label in feedback_choices %}
+        <label style="display:flex; align-items:flex-start; gap:0.55rem; padding:0.55rem 0.75rem; margin-bottom:0.45rem; border:1px solid #e5e7eb; border-radius:10px; cursor:pointer; background:#fafafa;">
+            <input type="radio" name="feedback_choice" value="{{ value }}" required
+                   {% if my_feedback == value %}checked{% endif %}
+                   style="margin-top:0.25rem;">
+            <span style="font-size:0.95rem; line-height:1.4;">{{ label }}</span>
+        </label>
+        {% endfor %}
+        <button type="submit" class="btn" style="margin-top:0.4rem; width:100%;">Фиристодан</button>
+    </form>
+    {% endif %}
+</section>
 
 {% endblock %}

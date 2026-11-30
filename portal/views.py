@@ -32,7 +32,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.views.decorators.http import require_POST
 
-from .models import School, Teacher, Student, Grade, QuarterGrade, QuarterLock, ClassSubject, UserProfile, TeacherProfile, TeacherTabelMonth, SubjectDeactivationRequest, Lesson, Assessment, TeachingGroup, SubjectGroupMembership, Subject, SubjectAvailability, StudentMovement, StudentExemption, DailyActivity, CLASS_LETTERS, CLASS_NAME_RE
+from .models import School, Teacher, Student, Grade, QuarterGrade, QuarterLock, ClassSubject, UserProfile, TeacherProfile, TeacherTabelMonth, SubjectDeactivationRequest, Lesson, Assessment, TeachingGroup, SubjectGroupMembership, Subject, SubjectAvailability, StudentMovement, StudentExemption, DailyActivity, ParentFeedback, CLASS_LETTERS, CLASS_NAME_RE
 from .forms import LoginForm, SchoolForm, TeacherForm, StudentForm, GradeForm, ClassSubjectForm
 from .utils import (
     normalize_class_name, normalize_subject, is_litsey, class_numeric_part,
@@ -6956,6 +6956,21 @@ def student_detail(request, student_id):
     if request.user.is_authenticated and not has_school_access(request.user, student.school):
         return redirect('dashboard')
 
+    # «Фикри шумо барои маориф» — fixed-choice parent feedback. One row
+    # per student: resubmitting replaces the choice, so a determined
+    # revote cannot inflate school counts. The school is taken from the
+    # student, never from the form — a vote can only target the child's
+    # own school. PRG keeps a refresh from re-posting.
+    if request.method == 'POST':
+        choice = (request.POST.get('feedback_choice') or '').strip()
+        if choice in dict(ParentFeedback.CHOICES):
+            ParentFeedback.objects.update_or_create(
+                student=student,
+                defaults={'school': student.school, 'choice': choice})
+        return redirect(
+            f"{request.path}?quarter="
+            f"{(request.POST.get('quarter') or '').strip() or ''}&fb=1")
+
     non_graded = is_non_graded(student.class_name)
 
     today = datetime.date.today()
@@ -7182,6 +7197,12 @@ def student_detail(request, student_id):
         'today_behavior_status': today_behavior_status,
         'behavior_trend': behavior_trend,
         'behavior_trend_class': behavior_trend_class,
+        'feedback_choices': ParentFeedback.CHOICES,
+        'feedback_done': request.GET.get('fb') == '1',
+        'my_feedback': (
+            ParentFeedback.objects
+            .filter(student=student).values_list('choice', flat=True)
+            .first()),
     }
     return render(request, 'portal/student_detail.html', context)
 
@@ -10256,6 +10277,18 @@ def nazorat(request):
         teacher_table = _ranking_or_empty(
             lambda: school_norm_table(school.id)
             if school is not None else [])
+    # «Фикрҳои волидон» — anonymous parent opinions for this school.
+    # Raw counts by fixed choice; shown to staff only, treated as
+    # signals not verified statistics (no strict one-person-one-vote).
+    parent_feedback = []
+    if school is not None:
+        counts = {
+            c: n for c, n in
+            ParentFeedback.objects.filter(school=school)
+            .values_list('choice').annotate(n=Count('id'))}
+        parent_feedback = [
+            {'label': label, 'count': counts.get(v, 0)}
+            for v, label in ParentFeedback.CHOICES]
     return render(request, 'portal/nazorat.html', {
         'school': school,
         'schools': schools,
@@ -10271,6 +10304,7 @@ def nazorat(request):
         'absence_min_options': ABSENCE_MIN_OPTIONS,
         'abm': abm,
         'behavior': behavior,
+        'parent_feedback': parent_feedback,
         'norm_tree': norm_tree,
     })
 

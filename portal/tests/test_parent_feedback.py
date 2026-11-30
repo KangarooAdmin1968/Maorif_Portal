@@ -1,0 +1,71 @@
+"""«Фикри шумо барои маориф» — anonymous parent feedback on the public
+student page. One row per student: a resubmission replaces the choice,
+never duplicates. The school is inferred from the student, so a vote
+can only land on the child's own school."""
+from django.test import Client
+
+from portal.models import ParentFeedback
+from portal.tests.helpers import GoldenBase
+
+
+class ParentFeedbackTests(GoldenBase):
+    """Feedback submit/revote/report flow."""
+
+    def setUp(self):
+        super().setUp()
+        self.client = Client()
+        self.url = f'/student/{self.s1.id}/'
+
+    def test_post_creates_row(self):
+        resp = self.client.post(
+            self.url, {'feedback_choice': ParentFeedback.CHOICE_SUPPORT})
+        self.assertEqual(resp.status_code, 302)
+        fb = ParentFeedback.objects.get(student=self.s1)
+        self.assertEqual(fb.choice, ParentFeedback.CHOICE_SUPPORT)
+        # School comes from the student, never from the form.
+        self.assertEqual(fb.school, self.s1.school)
+
+    def test_revote_replaces_choice(self):
+        self.client.post(
+            self.url, {'feedback_choice': ParentFeedback.CHOICE_SUPPORT})
+        self.client.post(
+            self.url, {'feedback_choice': ParentFeedback.CHOICE_PORTAL_HARD})
+        self.assertEqual(ParentFeedback.objects.count(), 1)
+        self.assertEqual(
+            ParentFeedback.objects.get(student=self.s1).choice,
+            ParentFeedback.CHOICE_PORTAL_HARD)
+
+    def test_invalid_choice_writes_nothing(self):
+        resp = self.client.post(
+            self.url, {'feedback_choice': 'bogus'})
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(ParentFeedback.objects.count(), 0)
+
+    def test_get_renders_form(self):
+        resp = self.client.get(self.url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Фикри шумо барои маориф')
+        self.assertContains(resp, 'feedback_choice')
+
+    def test_thanks_after_submit(self):
+        resp = self.client.get(self.url + '?fb=1')
+        self.assertContains(resp, 'Фикри шумо расид')
+
+    def test_nazorat_shows_counts_for_admin(self):
+        ParentFeedback.objects.create(
+            student=self.s1, school=self.s1.school,
+            choice=ParentFeedback.CHOICE_REGULAR_JOURNAL)
+        ParentFeedback.objects.create(
+            student=self.s2, school=self.s2.school,
+            choice=ParentFeedback.CHOICE_REGULAR_JOURNAL)
+        self.client.force_login(self.admin)
+        resp = self.client.get(
+            f'/nazorat/?school_id={self.school_a.id}')
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Фикрҳои волидон')
+        rows = {r['label']: r['count'] for r in
+                resp.context['parent_feedback']}
+        self.assertEqual(rows[dict(ParentFeedback.CHOICES)[
+            ParentFeedback.CHOICE_REGULAR_JOURNAL]], 2)
+        self.assertEqual(rows[dict(ParentFeedback.CHOICES)[
+            ParentFeedback.CHOICE_SUPPORT]], 0)

@@ -1055,3 +1055,51 @@ class NewsPhoto(models.Model):
 
     def __str__(self):
         return f"Акс #{self.pk} — {self.news_id}"
+
+
+class ParentFeedback(models.Model):
+    """One feedback row per student page (soft one-vote-per-student).
+
+    Anonymous parents pick a fixed choice from the public student_detail
+    page. The school is inferred from the student — the parent never
+    selects it — so a vote can only target the child's own school.
+    Re-submitting replaces the previous choice (unique student), which
+    keeps the table bounded and prevents count inflation. These rows are
+    'opinions of parents', not verified statistics: anonymous visitors
+    cannot be guaranteed strict one-person-one-vote.
+    """
+    CHOICE_SUPPORT = 'support'
+    CHOICE_REGULAR_JOURNAL = 'regular_journal'
+    CHOICE_PORTAL_HARD = 'portal_hard'
+    CHOICE_SUGGESTION = 'suggestion'
+    CHOICES = [
+        (CHOICE_SUPPORT,
+         'Ман портали электрониро дастгирӣ мекунам ва фарзанди худро '
+         'назорат менамоям'),
+        (CHOICE_REGULAR_JOURNAL,
+         'Мехоҳам омӯзгорон журнали электрониро мунтазам пур кунанд'),
+        (CHOICE_PORTAL_HARD,
+         'Истифодаи портал барои ман душвор аст'),
+        (CHOICE_SUGGESTION,
+         'Ман пешниҳод ё савол дорам'),
+    ]
+
+    student = models.OneToOneField(
+        Student, on_delete=models.CASCADE, related_name='parent_feedback',
+        verbose_name='Хонанда')
+    school = models.ForeignKey(
+        School, on_delete=models.CASCADE, related_name='parent_feedback',
+        verbose_name='Муассиса')
+    choice = models.CharField('Интихоб', max_length=20, choices=CHOICES)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Фикри волид'
+        verbose_name_plural = 'Фикрҳои волидон'
+        indexes = [
+            models.Index(fields=['school', 'choice']),
+        ]
+
+    def __str__(self):
+        return f"{self.student_id} — {self.get_choice_display()}"

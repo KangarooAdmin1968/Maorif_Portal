@@ -10,8 +10,17 @@
     .fb-table { width: 100%; border-collapse: collapse; margin-top: .8rem; font-size: .92rem; }
     .fb-table th, .fb-table td { border: 1px solid #e2e8f0; padding: .45rem .6rem; text-align: center; }
     .fb-table th { background: #f1f5f9; color: #334155; font-size: .82rem; line-height: 1.35; vertical-align: bottom; }
-    .fb-table td.school { text-align: left; font-weight: 600; color: #0f172a; white-space: nowrap; }
+    .fb-table td.school { text-align: left; font-weight: 600; color: #0f172a; }
     .fb-table tr.total td { background: #f8fafc; font-weight: 700; }
+    .th-short { display: none; }
+    @media (max-width: 700px) {
+        .fb-wrap { padding: .4rem; }
+        .fb-card { padding: .7rem .6rem; }
+        .fb-table { font-size: .78rem; }
+        .fb-table th, .fb-table td { padding: .3rem .32rem; }
+        .th-full { display: none; }
+        .th-short { display: inline; }
+    }
 </style>
 
 <div class="fb-wrap">
@@ -23,14 +32,14 @@
         <thead>
             <tr>
                 <th style="text-align:left;">Муассиса</th>
-                {% for value, label in choices %}<th>{{ label }}</th>{% endfor %}
-                <th>Ҷойгоҳ аз рӯйи фаъолияти муассиса дар низоми электронии маориф</th>
+                {% for value, label, short in choices %}<th title="{{ label }}"><span class="th-full">{{ label }}</span><span class="th-short">{{ short }}</span></th>{% endfor %}
+                <th title="Ҷойгоҳ аз рӯйи фаъолияти муассиса дар низоми электронии маориф"><span class="th-full">Ҷойгоҳ аз рӯйи фаъолияти муассиса дар низоми электронии маориф</span><span class="th-short">Ҷойгоҳ</span></th>
             </tr>
         </thead>
         <tbody>
             {% for row in rows %}
             <tr>
-                <td class="school">{{ row.school.name }}</td>
+                <td class="school">{{ row.short_name }}</td>
                 {% for n in row.counts %}<td>{{ n }}</td>{% endfor %}
                 <td>{% if row.rank %}{{ row.rank }}{% else %}—{% endif %}</td>
             </tr>

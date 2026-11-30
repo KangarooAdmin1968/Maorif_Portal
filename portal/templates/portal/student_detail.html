@@ -376,6 +376,26 @@
     {% endif %}
 </section>
 
+{% if subject_grade_counts %}
+<section class="chart-card" style="margin-top:1.5rem;">
+    <h2>📋 Сабтшуда дар чоряки {{ selected_quarter }}</h2>
+    <p style="margin:0 0 .75rem; font-size:.9rem; color:#4b5563;">Баҳоҳои воридшуда дар электрони журнал аз рӯи фанҳо</p>
+    <table class="data-table">
+        <thead>
+            <tr><th>Фан</th><th>Баҳоҳои сабтшуда</th></tr>
+        </thead>
+        <tbody>
+            {% for row in subject_grade_counts %}
+            <tr>
+                <td>{{ row.subject }}</td>
+                <td>{{ row.count }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
+
 {% if subjects %}
 {{ subjects|json_script:"subjects-data" }}
 {{ scores|json_script:"scores-data" }}

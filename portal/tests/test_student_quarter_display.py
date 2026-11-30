@@ -197,3 +197,60 @@ class StudentQuarterChartTests(GoldenBase):
         mk_grade(self.s1, score=1, subject=GEOGRAPHY, assessment=a)
         ctx = self._ctx(quarter=1)
         self.assertEqual(self._subject_scores(ctx)[GEOGRAPHY], 3)
+
+
+class SubjectGradeCountsTests(GoldenBase):
+    """«Сабтшуда дар чоряк» — per-subject entered-grade counts.
+
+    The parent's fact view on the public student page: every graded
+    class-subject listed, 0 where nothing was entered; scored rows only,
+    canonical dedup; the selected quarter scopes the window.
+    """
+
+    def _ctx(self, quarter=1, student=None):
+        resp = self.client.get(
+            reverse('student_detail', args=[(student or self.s1).id])
+            + f'?quarter={quarter}')
+        self.assertEqual(resp.status_code, 200)
+        return resp.context
+
+    def _counts(self, ctx):
+        return {r['subject']: r['count']
+                for r in ctx['subject_grade_counts']}
+
+    def test_counts_scored_rows_per_subject(self):
+        mk_grade(self.s1, score=8)
+        mk_grade(self.s1, score=9, date=D_Q1_B)
+        ctx = self._ctx(quarter=1)
+        self.assertEqual(self._counts(ctx)[MATH], 2)
+
+    def test_subject_with_no_grades_shows_zero(self):
+        # The ClassSubject exists but no marks were entered — 0 listed.
+        ctx = self._ctx(quarter=1)
+        counts = self._counts(ctx)
+        self.assertIn(MATH, counts)
+        self.assertEqual(counts[MATH], 0)
+
+    def test_quarter_isolation(self):
+        mk_grade(self.s1, score=8, date=D_Q1)
+        mk_grade(self.s1, score=9, date=D_Q2)
+        self.assertEqual(self._counts(self._ctx(quarter=1))[MATH], 1)
+        self.assertEqual(self._counts(self._ctx(quarter=2))[MATH], 1)
+
+    def test_duplicate_cell_counts_once(self):
+        # Same logical cell written twice (student, subject, period,
+        # date, assessment, lesson) must count once — same dedup every
+        # norm/journal consumer applies.
+        mk_grade(self.s1, score=9)
+        mk_grade(self.s1, score=9)
+        self.assertEqual(self._counts(self._ctx(quarter=1))[MATH], 1)
+
+    def test_attendance_only_rows_not_counted(self):
+        Grade.objects.create(student=self.s1, subject=MATH, period=PERIOD,
+                             date=D_Q1, attendance='-')
+        self.assertEqual(self._counts(self._ctx(quarter=1))[MATH], 0)
+
+    def test_block_renders_heading(self):
+        resp = self.client.get(
+            reverse('student_detail', args=[self.s1.id]) + '?quarter=1')
+        self.assertContains(resp, 'Сабтшуда дар чоряки')

@@ -6972,6 +6972,35 @@ def student_detail(request, student_id):
         subject_scores, live_subjects = _student_subject_quarter_scores(
             student, selected_quarter)
     subjects = sorted(subject_scores.keys())
+
+    # «Сабтшуда дар чоряк» — per-subject entered-grade counts, the
+    # parent's fact view. One quarter-scoped query with canonical dedup
+    # so a same-cell double write never inflates the count. Subjects
+    # with no entry show 0 — a bare fact, never a verdict.
+    if non_graded:
+        subject_grade_counts = []
+    else:
+        q_start, q_end = academic_year_quarter_windows(
+            academic_year_start(today))[selected_quarter]
+        counts = defaultdict(int)
+        for g in canonical_grade_rows(
+                Grade.objects.filter(
+                    student=student, score__isnull=False,
+                    date__range=(q_start, q_end)).iterator()):
+            counts[normalize_subject(g.subject)] += 1
+        expected = []
+        for cs in ClassSubject.objects.filter(
+                school=student.school, class_name=student.class_name,
+                is_active=True).order_by('subject'):
+            subj = normalize_subject(cs.subject)
+            if subj not in expected and subj not in UNGRADED_SUBJECTS:
+                expected.append(subj)
+        subject_grade_counts = [
+            {'subject': s, 'count': counts.get(s, 0)} for s in expected]
+        # Rare legacy subject with marks but no ClassSubject row.
+        for s, n in sorted(counts.items()):
+            if s not in expected:
+                subject_grade_counts.append({'subject': s, 'count': n})
     scores = [subject_scores[s] for s in subjects]
     score_live = [s in live_subjects for s in subjects]
 
@@ -7135,6 +7164,7 @@ def student_detail(request, student_id):
         'subjects': subjects,
         'scores': scores,
         'score_live': score_live,
+        'subject_grade_counts': subject_grade_counts,
         'has_live_scores': bool(live_subjects),
         'selected_quarter': selected_quarter,
         'quarter_choices': (1, 2, 3, 4),

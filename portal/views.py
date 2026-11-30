@@ -10335,6 +10335,9 @@ def parent_feedback_board(request):
             totals[i] += n
         rows.append({'school': s, 'rank': ranks.get(s.id),
                      'counts': count_list})
+    # Ҷадвал аз рӯи ҷойгоҳ ҷойгир мешавад — ҷойи 1 дар сатри аввал;
+    # мактабҳои бе рейтинг дар поён мемонанд.
+    rows.sort(key=lambda r: (r['rank'] is None, r['rank']))
     return render(request, 'portal/parent_feedback.html', {
         'rows': rows,
         'choices': ParentFeedback.CHOICES,

@@ -71,6 +71,24 @@ class ParentFeedbackTests(GoldenBase):
         self.assertContains(resp, 'Фикрҳои волидон')
         self.assertContains(resp, 'Умумӣ кӯринишда')
 
+    def test_board_sorted_by_journal_rank(self):
+        # Warm the norm cache with a minimal payload: school A at 100%
+        # (rank 1), school B at 0% (rank 2) — the board must list A first.
+        import time
+        from django.core.cache import cache
+        from portal.teacher_rating import TEACHER_NORM_CACHE_KEY
+        payload = {'teachers': {
+            1: {'school_id': self.school_a.id, 'met': 1, 'total': 1},
+            2: {'school_id': self.school_b.id, 'met': 0, 'total': 1},
+        }, 'school_order': {}}
+        cache.set(TEACHER_NORM_CACHE_KEY, (time.time() + 1, payload))
+        resp = self.client.get('/fikri-volidon/')
+        rows = resp.context['rows']
+        self.assertEqual(rows[0]['school'], self.school_a)
+        self.assertEqual(rows[1]['school'], self.school_b)
+        self.assertEqual(rows[0]['rank'], 1)
+        self.assertEqual(rows[1]['rank'], 2)
+
     def test_nazorat_shows_counts_for_admin(self):
         ParentFeedback.objects.create(
             student=self.s1, school=self.s1.school,

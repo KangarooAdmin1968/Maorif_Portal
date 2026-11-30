@@ -32,7 +32,7 @@
             <tr>
                 <td class="school">{{ row.school.name }}</td>
                 {% for n in row.counts %}<td>{{ n }}</td>{% endfor %}
-                <td>{% if row.rank %}{{ row.rank }} аз {{ rank_total }}{% else %}—{% endif %}</td>
+                <td>{% if row.rank %}{{ row.rank }}{% else %}—{% endif %}</td>
             </tr>
             {% endfor %}
         </tbody>

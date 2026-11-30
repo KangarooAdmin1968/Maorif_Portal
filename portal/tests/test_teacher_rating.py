@@ -199,7 +199,9 @@ class SchoolNormRanksTests(GoldenBase):
         from portal.teacher_rating import (
             TEACHER_NORM_CACHE_KEY, collect_teacher_norm_ratings)
         cache.set(TEACHER_NORM_CACHE_KEY, (
-            time.time(),
+            # +1s: on coarse timer resolutions the dirty stamp can land on
+            # the same tick as this set, which reads as a miss.
+            time.time() + 1,
             collect_teacher_norm_ratings(
                 [self.school_a, self.school_b], today=self.today)))
 

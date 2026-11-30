@@ -1071,7 +1071,6 @@ class ParentFeedback(models.Model):
     CHOICE_SUPPORT = 'support'
     CHOICE_REGULAR_JOURNAL = 'regular_journal'
     CHOICE_PORTAL_HARD = 'portal_hard'
-    CHOICE_SUGGESTION = 'suggestion'
     CHOICES = [
         (CHOICE_SUPPORT,
          'Ман портали электрониро дастгирӣ мекунам ва фарзанди худро '
@@ -1080,8 +1079,6 @@ class ParentFeedback(models.Model):
          'Мехоҳам омӯзгорон журнали электрониро мунтазам пур кунанд'),
         (CHOICE_PORTAL_HARD,
          'Истифодаи портал барои ман душвор аст'),
-        (CHOICE_SUGGESTION,
-         'Ман пешниҳод ё савол дорам'),
     ]
 
     student = models.OneToOneField(

@@ -10309,6 +10309,40 @@ def nazorat(request):
     })
 
 
+def parent_feedback_board(request):
+    """💬 Фикрҳои волидон — public district board: per-school counts of the
+    fixed parent choices plus the school's journal-activity rank (same
+    read-only norm cache as the parent modal). Opinions are signals, not
+    verified statistics — the page says so."""
+    from .maorif_report import _district_sort_key
+    schools = sorted(academic_schools(), key=_district_sort_key)
+    counts = {}
+    for sid, choice, n in (ParentFeedback.objects
+            .values_list('school_id', 'choice')
+            .annotate(n=Count('id'))):
+        counts[(sid, choice)] = n
+    with rankings_read_only():
+        from .teacher_rating import school_norm_ranks
+        norm = _ranking_or_empty(school_norm_ranks) or {}
+    ranks = norm.get('ranks', {})
+    rows = []
+    totals = [0] * len(ParentFeedback.CHOICES)
+    for s in schools:
+        count_list = []
+        for i, (v, _) in enumerate(ParentFeedback.CHOICES):
+            n = counts.get((s.id, v), 0)
+            count_list.append(n)
+            totals[i] += n
+        rows.append({'school': s, 'rank': ranks.get(s.id),
+                     'counts': count_list})
+    return render(request, 'portal/parent_feedback.html', {
+        'rows': rows,
+        'choices': ParentFeedback.CHOICES,
+        'totals': totals,
+        'rank_total': norm.get('total', 0),
+    })
+
+
 def _movement_scope(request):
     """(school, district_view, schools, allowed) for the Омад-рафт pages.
 

@@ -84,6 +84,8 @@ path('schools/home-education/edit/', views.home_education_edit, name='home_educa
     path('schools/documents/maorif-report/grades-district/', views.maorif_report_grades_district_export, name='maorif_report_grades_district_export'),
     path('monitoring-dashboard/', views.monitoring_dashboard, name='monitoring_dashboard'),
     path('nazorat/', views.nazorat, name='nazorat'),
+    path('fikri-volidon/', views.parent_feedback_board,
+         name='parent_feedback'),
     path('reports/', views.reports_view, name='reports'),
     path('reports/export/', views.reports_export, name='reports_export'),
     path('video-lessons/', views.video_lessons, name='video_lessons'),

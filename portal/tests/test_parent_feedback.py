@@ -51,6 +51,26 @@ class ParentFeedbackTests(GoldenBase):
         resp = self.client.get(self.url + '?fb=1')
         self.assertContains(resp, 'Фикри шумо расид')
 
+    def test_board_groups_counts_per_school(self):
+        ParentFeedback.objects.create(
+            student=self.s1, school=self.s1.school,
+            choice=ParentFeedback.CHOICE_SUPPORT)
+        ParentFeedback.objects.create(
+            student=self.s2, school=self.s2.school,
+            choice=ParentFeedback.CHOICE_REGULAR_JOURNAL)
+        ParentFeedback.objects.create(
+            student=self.s3, school=self.s3.school,
+            choice=ParentFeedback.CHOICE_PORTAL_HARD)
+        resp = self.client.get('/fikri-volidon/')
+        self.assertEqual(resp.status_code, 200)
+        # counts lists follow CHOICES order: support, regular, hard.
+        rows = {r['school'].id: r for r in resp.context['rows']}
+        self.assertEqual(rows[self.school_a.id]['counts'], [1, 1, 0])
+        self.assertEqual(rows[self.school_b.id]['counts'], [0, 0, 1])
+        self.assertEqual(resp.context['totals'], [1, 1, 1])
+        self.assertContains(resp, 'Фикрҳои волидон')
+        self.assertContains(resp, 'Умумӣ кӯринишда')
+
     def test_nazorat_shows_counts_for_admin(self):
         ParentFeedback.objects.create(
             student=self.s1, school=self.s1.school,

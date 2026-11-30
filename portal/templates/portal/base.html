@@ -434,8 +434,11 @@
                 if (String(s.id) === String(sid)) school = s;
             });
             if (school && school.rank && rankTotal) {
-                rankEl.innerHTML = '🏅 Ҷойи ' + school.rank + '-ум аз ' + rankTotal +
-                    ' мактаб<small>аз рӯи фаъолияти кор дар низоми электронӣ</small>';
+                rankEl.textContent = '🏅 ' + school.name + ' — ҷойи ' + school.rank +
+                    '-ум аз ' + rankTotal + ' муассиса';
+                var small = document.createElement('small');
+                small.textContent = 'Ҷойгоҳ аз рӯйи фаъолияти муассиса дар низоми электронии маориф';
+                rankEl.appendChild(small);
                 rankEl.hidden = false;
             } else {
                 rankEl.hidden = true;

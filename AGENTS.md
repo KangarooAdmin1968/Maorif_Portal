@@ -62,3 +62,17 @@ the rules below govern how the agent works.
   when placed outside the project dir (e.g. `/tmp`).
 - Production DB is SQLite under a live gunicorn - wrap remote writes in
   small transactions with `PRAGMA busy_timeout` + retry (`database is locked` errors are transient).
+- Zero-downtime code reload: upload the changed file via sftp, run remote
+  `manage.py check`, then `kill -HUP $(systemctl show -p MainPID --value gunicorn)` -
+  old workers finish in-flight requests; preferred over `systemctl restart`.
+- `refresh_rankings` cron (root crontab, server TZ is CET): `*/15` during
+  quiet hours, every 30 min during peaks (04:00-06:59 and 13:00-17:59 CET
+  = 08:00-10:59 and 17:00-21:59 TJT). Moving it fully to night is wrong -
+  ranking shadows live only 6h, so blocks would render empty by morning.
+- Peak load: ~09:00 TJT (journal saves) and 18:00-21:30 TJT (browsing).
+  The box is CPU-bound there (6 vCPU, load 7-9), not I/O or SQLite-locked.
+- `class_list` GPA scan is grouped school-wide and cached as
+  `cls-gpa:v1:<school>:<ay>` keyed on `RANKING_DIRTY_KEY` (instant
+  invalidation on any grade save; TTL is only a backstop).
+- No git on PATH; use GitHub Desktop's bundled git at
+  `%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`.

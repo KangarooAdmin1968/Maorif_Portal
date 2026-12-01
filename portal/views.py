@@ -3223,6 +3223,12 @@ def school_add(request):
     return render(request, 'portal/school_form.html', {'form': form})
 
 
+# Class-list GPA scan: shared cache lifetime. Long enough to collapse the
+# evening burst of identical page loads into one scan, short enough that a
+# grade saved a moment ago still shows up promptly.
+CLASS_LIST_GPA_TTL = 90
+
+
 def class_list(request, school_id=None):
     user_school = get_user_school(request.user)
     role = get_user_role(request.user)
@@ -3276,8 +3282,66 @@ def class_list(request, school_id=None):
     # and attestation rows by their academic_year key — a grade earned in
     # this class this year counts toward this class; legacy NULL-year and
     # prior-year rows never count (same rule as the ranking engines).
+    # Three school-wide scans grouped by the stored class name, shared by
+    # every class below and cached through the ranking dirty stamp — the
+    # previous per-class loop issued ~3 queries per class (~75 per page)
+    # and made this the heaviest read at peak. A grade save re-stamps
+    # RANKING_DIRTY_KEY at commit, so the entry invalidates instantly;
+    # the TTL is only the backstop for writes that bypass signals.
     ay_start, ay_end = academic_year_bounds()
     ay = academic_year_start()
+    gpa_cache_key = f'cls-gpa:v1:{getattr(school, "id", None)}:{ay}'
+    totals = None
+    try:
+        entry = cache.get(gpa_cache_key)
+        dirty = cache.get(RANKING_DIRTY_KEY) or 0.0
+        if (isinstance(entry, tuple) and entry[0] > dirty):
+            totals = entry[1]
+    except Exception:
+        totals = None
+    if totals is None:
+        # Stamp at scan start — a save committing mid-scan bumps the
+        # dirty marker past it and the result is never served fresh.
+        started = time.time()
+        totals = defaultdict(lambda: [0.0, 0])
+        grade_rows = (Grade.objects
+                      .filter(student__school=school,
+                              student__is_archived=False,
+                              score__isnull=False,
+                              date__range=(ay_start, ay_end))
+                      .order_by()
+                      .values('pk', 'student_id', 'subject', 'period', 'date',
+                              'assessment_id', 'lesson_id', 'score',
+                              'student__class_name'))
+        for g in canonical_grade_values(grade_rows.iterator()):
+            t = totals[g['student__class_name']]
+            t[0] += float(g['score'])
+            t[1] += 1
+        for cls, s, n in (QuarterGrade.objects
+                .filter(student__school=school, student__is_archived=False,
+                        academic_year=ay, quarter__in=(1, 2, 3, 4),
+                        grade__isnull=False)
+                .order_by().values('class_name')
+                .annotate(t=Sum('grade'), n=Count('id'))
+                .values_list('class_name', 't', 'n')):
+            acc = totals[cls]
+            acc[0] += float(s)
+            acc[1] += n
+        for cls, s, n in (QuarterGrade.objects
+                .filter(student__school=school, student__is_archived=False,
+                        academic_year=ay, quarter=0, att_grade__isnull=False)
+                .order_by().values('class_name')
+                .annotate(t=Sum('att_grade'), n=Count('id'))
+                .values_list('class_name', 't', 'n')):
+            acc = totals[cls]
+            acc[0] += float(s)
+            acc[1] += n
+        totals = dict(totals)
+        try:
+            cache.set(gpa_cache_key, (started, totals), CLASS_LIST_GPA_TTL)
+        except Exception:
+            pass
+
     for cname in class_names:
         if is_non_graded(cname):
             label = 'Стикерҳо' if str(class_numeric_part(cname)) == '1' else 'Ғайрибаҳо'
@@ -3289,29 +3353,7 @@ def class_list(request, school_id=None):
             })
             continue
 
-        total = 0.0
-        count = 0
-        for g in canonical_grade_rows(Grade.objects.filter(
-                student__school=school, student__class_name=cname,
-                student__is_archived=False,
-                score__isnull=False,
-                date__range=(ay_start, ay_end))):
-            total += float(g.score)
-            count += 1
-        for q in QuarterGrade.objects.filter(
-                student__school=school, class_name=cname,
-                student__is_archived=False,
-                academic_year=ay,
-                quarter__in=(1, 2, 3, 4), grade__isnull=False):
-            total += float(q.grade)
-            count += 1
-        for q in QuarterGrade.objects.filter(
-                student__school=school, class_name=cname,
-                student__is_archived=False,
-                academic_year=ay,
-                quarter=0, att_grade__isnull=False):
-            total += float(q.att_grade)
-            count += 1
+        total, count = totals.get(cname, (0.0, 0))
 
         gpa = round(total / count, 2) if count else 0.0
         graded_stats.append({

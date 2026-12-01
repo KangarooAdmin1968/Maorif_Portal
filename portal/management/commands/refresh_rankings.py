@@ -3,12 +3,15 @@
 Requests serve rankings read-only (rankings_read_only scope): a fresh or
 shadow cache entry, else an empty block — they never run the memory-heavy
 full-year Grade scans that OOM-killed Gunicorn workers. This command is
-the only place those refreshes are meant to run; schedule it from cron
-every few minutes:
+the only place those refreshes are meant to run; production schedules it
+from cron every 15 min, thinned to every 30 min during the morning and
+evening usage peaks (root crontab, server CET):
 
-    */5 * * * * cd /var/www/maorif_zafarobod && \\
+    */15 0-3,7-12,18-23 * * * cd /var/www/maorif_zafarobod && \\
+        nice -n 19 ionice -c3 \\
         /var/www/maorif_zafarobod/venv/bin/python \\
         manage.py refresh_rankings >> /var/log/refresh_rankings.log 2>&1
+    10,40 4-6,13-17 * * * <same command>
 
 All four leaderboard computes share one current-year Grade scan via
 sharing_ranking_grade_scan(). Each key still refreshes under its own

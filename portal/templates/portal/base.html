@@ -51,6 +51,20 @@
             font-size: 0.9rem;
             opacity: 0.8;
         }
+        .app-refresh-btn {
+            margin-top: 0.6rem;
+            padding: 0.3rem 0.9rem;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.75);
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        .app-refresh-btn:hover {
+            color: #fff;
+            border-color: rgba(255,255,255,0.7);
+        }
         .footer-social {
             text-align: center;
             margin-top: 1.5rem;
@@ -299,6 +313,8 @@
             </div>
             <div class="footer-bottom">
                 <p>© {% now 'Y' %} Шуъбаи маорифи ноҳияи Зафаробод</p>
+                <p><button type="button" class="app-refresh-btn" onclick="appHardRefresh()"
+                   title="Агар саҳифа кӯҳна ё хато кўринса — кэш ва эсдаликни тозалаб, янгилайди">🔄 Иловани янгилаш</button></p>
             </div>
         </div>
     </footer>
@@ -321,6 +337,38 @@
         window.addEventListener('load', function () {
             navigator.serviceWorker.register('{% url "service_worker" %}').catch(function () {});
         });
+    }
+    </script>
+    <script>
+    // One-tap client reset (footer button): clears everything the browser
+    // remembered about the app — localStorage (incl. the offline pending
+    // queue), sessionStorage, CacheStorage and the service worker — then
+    // reloads. Fixes stale-page bugs (e.g. a missing «Сабт кардан» bar)
+    // without asking the user to dig through browser settings. The
+    // confirm warns that unsaved queued edits are dropped too.
+    function appHardRefresh() {
+        if (!confirm('Диққат: кэш ва сабтнашуда тағйиротлар тозаланиб, саҳифа аз нав кушода мешавад. Давом этсизми?')) return;
+        try { localStorage.clear(); } catch (e) {}
+        try { sessionStorage.clear(); } catch (e) {}
+        try {
+            if ('caches' in window) {
+                caches.keys().then(function (ks) {
+                    ks.forEach(function (k) { caches.delete(k); });
+                }).catch(function () {});
+            }
+        } catch (e) {}
+        try {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistrations().then(function (rs) {
+                    rs.forEach(function (r) { r.unregister(); });
+                }).catch(function () {});
+            }
+        } catch (e) {}
+        setTimeout(function () {
+            var u = new URL(window.location.href);
+            u.searchParams.set('_r', Date.now());
+            window.location.replace(u.toString());
+        }, 400);
     }
     </script>
     <script>

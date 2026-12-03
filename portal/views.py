@@ -5259,13 +5259,18 @@ def monthly_save(request):
 
     results = []
     saved = 0
+    # Per-batch memo like daily_save: permission, ClassSubject, scope and
+    # quarter-lock lookups are invariant within one request — resolving
+    # them once per distinct key keeps a full-month grid save from
+    # re-running the same checks for every cell.
+    ctx = {}
     from .signals import defer_quarter_recalc  # local import avoids cycles
     deferred = set()
     try:
         with defer_quarter_recalc() as deferred:
             for item in payload:
                 key = item.get('key') if isinstance(item, dict) else None
-                ok, message = _save_journal_cell(request.user, item)
+                ok, message = _save_journal_cell(request.user, item, ctx)
                 if ok:
                     saved += 1
                     results.append({'key': key, 'ok': True})

@@ -347,7 +347,7 @@
     // without asking the user to dig through browser settings. The
     // confirm warns that unsaved queued edits are dropped too.
     function appHardRefresh() {
-        if (!confirm('Диққат: кэш ва сабтнашуда тағйиротлар тозаланиб, саҳифа аз нав кушода мешавад. Давом этсизми?')) return;
+        if (!confirm('Диққат: кэш ва тағйироти сабтнашуда тоза карда мешаванд ва саҳифа аз нав кушода мешавад. Давом диҳем?')) return;
         try { localStorage.clear(); } catch (e) {}
         try { sessionStorage.clear(); } catch (e) {}
         try {

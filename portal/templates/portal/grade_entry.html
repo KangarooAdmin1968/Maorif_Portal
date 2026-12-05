@@ -325,7 +325,7 @@ tr.drow-active > td:nth-child(1), tr.drow-active > td:nth-child(2) { background:
 {% endif %}
 
 <div style="margin-top:1rem;">
-  <button type="submit" class="btn btn-primary">Сабт кардан</button>
+  <button type="submit" id="legacy-save-btn" class="btn btn-primary">Сабт кардан</button>
 </div>
 </form>
 
@@ -1233,6 +1233,11 @@ document.querySelectorAll('.q-input, .att-input').forEach(el => {
   el.addEventListener('blur', () => saveQuarter(el));
 });
 document.getElementById('grade-form').addEventListener('submit', handleFormSubmit);
+// The staged-save bar (N тағйирот) is the real save control — hide the
+// legacy whole-form button while JS runs. If JS is off/broken the button
+// stays visible and the classic full-form POST still saves everything.
+var lsb = document.getElementById('legacy-save-btn');
+if (lsb) lsb.style.display = 'none';
 restoreDrafts();
 backupDrafts();
 updateSaveBar();

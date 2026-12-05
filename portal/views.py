@@ -11676,16 +11676,15 @@ def reports_export(request):
     return response
 
 
-@login_required
 def video_lessons(request):
     """Дарсҳои видеоӣ — the Ministry e-library (marifat.tj) directory.
 
-    Open to every authenticated user — teachers, zavuch, maorif staff —
-    per the maorif director's request: the same archive that was
-    distributed to schools on hard drives, organized class-by-class and
-    subject-by-subject. Topics play inline on this page (files stream
-    from marifat.tj); a fallback link opens the source page. No grading
-    data is involved, so no school scoping is needed.
+    Public page (no login) like textbooks: students and parents watch
+    lessons here. The same archive that was distributed to schools on
+    hard drives, organized class-by-class and subject-by-subject. Topics
+    play inline on this page (files stream straight from marifat.tj —
+    no portal bandwidth is used for playback); a fallback link opens the
+    source page. No grading data is involved, so no scoping is needed.
     """
     from .video_lessons import (
         VIDEO_BASE, VIDEO_LESSON_CLASSES, VIDEO_LESSON_EXTRA)
@@ -11739,7 +11738,6 @@ def textbooks(request):
     })
 
 
-@login_required
 def video_download(request, filename):
     """Dev fallback for /video-dl/<file>. In production nginx intercepts
     this path and proxies marifat.tj while adding Content-Disposition:

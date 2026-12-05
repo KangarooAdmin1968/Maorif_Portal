@@ -213,6 +213,12 @@
 </style>
 
 <a href="{% url 'class_detail' student.school.id student.class_name %}" class="btn btn-secondary" style="margin-bottom:1rem;">← Бозгашт ба синф</a>
+{% if not request.user.is_authenticated %}
+<div style="margin:0 0 1rem; display:flex; gap:0.6rem; flex-wrap:wrap;">
+    <a href="{% url 'video_lessons' %}" class="btn btn-secondary">🎬 Дарсҳои видеоӣ</a>
+    <a href="{% url 'textbooks' %}" class="btn btn-secondary">📚 Китобхона</a>
+</div>
+{% endif %}
 
 <section class="profile-hero">
     <div class="profile-avatar">👤</div>

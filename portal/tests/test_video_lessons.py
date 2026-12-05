@@ -1,8 +1,8 @@
 """Дарсҳои видеоӣ — the marifat.tj video-lesson directory page.
 
-Open to every authenticated user (teacher, zavuch, maorif staff) per the
-maorif director's request; anonymous visitors are redirected to login.
-Subjects open an inline playlist whose topics stream marifat.tj files.
+Public page (no login) like textbooks — students and parents watch
+lessons too; playback streams straight from marifat.tj. Subjects open an
+inline playlist whose topics stream marifat.tj files.
 """
 from django.urls import reverse
 
@@ -12,10 +12,10 @@ from portal.video_lessons import VIDEO_LESSON_CLASSES, VIDEO_LESSON_EXTRA
 
 class VideoLessonsTests(GoldenBase):
 
-    def test_anonymous_redirected_to_login(self):
+    def test_anonymous_gets_page(self):
         r = self.client.get(reverse('video_lessons'))
-        self.assertEqual(r.status_code, 302)
-        self.assertIn('login', r['Location'])
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'Дарсҳои видеоӣ')
 
     def test_teacher_sees_all_class_tabs(self):
         self.client.force_login(self.teacher_a)

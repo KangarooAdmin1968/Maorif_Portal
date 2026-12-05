@@ -4,14 +4,14 @@ Requests serve rankings read-only (rankings_read_only scope): a fresh or
 shadow cache entry, else an empty block — they never run the memory-heavy
 full-year Grade scans that OOM-killed Gunicorn workers. This command is
 the only place those refreshes are meant to run; production schedules it
-from cron every 15 min, thinned to every 30 min during the morning and
+from cron every 15 min, thinned to once an hour during the morning and
 evening usage peaks (root crontab, server CET):
 
     */15 0-3,7-12,18-23 * * * cd /var/www/maorif_zafarobod && \\
         nice -n 19 ionice -c3 \\
         /var/www/maorif_zafarobod/venv/bin/python \\
         manage.py refresh_rankings >> /var/log/refresh_rankings.log 2>&1
-    10,40 4-6,13-17 * * * <same command>
+    40 4-6,13-17 * * * <same command>
 
 All four leaderboard computes share one current-year Grade scan via
 sharing_ranking_grade_scan(). Each key still refreshes under its own
@@ -21,10 +21,18 @@ previous-run refresh is handled by the existing machinery.
 
 import datetime
 import logging
+import time
 
 from django.core.management.base import BaseCommand
 
 logger = logging.getLogger(__name__)
+
+# A wanted quarter is always a PAST quarter — its grades are frozen once
+# the window closes, so re-warming its readiness/counts on every tick is
+# wasted minutes of CPU+disk during exactly the hours teachers save. The
+# shadow entry lives RANKING_STALE_TTL (6h); refresh at most once/hour —
+# a reopened quarter still picks up new grades within the hour.
+QUARTER_WARM_MIN_AGE = 3600
 
 
 class Command(BaseCommand):
@@ -110,6 +118,7 @@ class Command(BaseCommand):
                 excellent_ungraded_counts, report_counts_cache_key,
                 wanted_report_quarters)
             from portal.views import (
+                RANKING_STALE_SUFFIX, _ranking_cache_get,
                 academic_year_quarter_windows,
                 readiness_quarter_cache_key)
             for q, ay in sorted(wanted_report_quarters()):
@@ -117,6 +126,12 @@ class Command(BaseCommand):
                 if window is None:
                     continue
                 key = readiness_quarter_cache_key(q, ay)
+                # Frozen-quarter guard — see QUARTER_WARM_MIN_AGE.
+                shadow = _ranking_cache_get(key + RANKING_STALE_SUFFIX)
+                if (isinstance(shadow, tuple)
+                        and time.time() - shadow[0] < QUARTER_WARM_MIN_AGE):
+                    skipped.append(f'q{q}: fresh')
+                    continue
                 try:
                     _ranking_cached(
                         key,

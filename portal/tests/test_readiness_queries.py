@@ -54,9 +54,9 @@ class ReadinessZavuchLookupTests(GoldenBase):
 
 
 class ReadinessZavuchScopeTests(GoldenBase):
-    """Zavuch requests are server-side school-scoped; admin/staff stay
-    district-wide. The scope is applied via ``schools``/``school_ids``
-    before the expensive downstream queries run.
+    """Zavuch requests see the same district-wide leaderboard as staff —
+    every school ranks against the whole district; the viewer's own
+    school row is marked is_mine so the template highlights it.
     """
 
     def _get(self, user):
@@ -71,28 +71,32 @@ class ReadinessZavuchScopeTests(GoldenBase):
     def _activity_ids(self, resp):
         return {item['school'].id for item in resp.context['activity']}
 
-    def test_zavuch_sees_only_own_school(self):
+    def test_zavuch_sees_all_schools(self):
         resp = self._get(self.zavuch_a)
-        self.assertEqual(self._stats_ids(resp), {self.school_a.id})
-        self.assertEqual(self._activity_ids(resp), {self.school_a.id})
+        self.assertEqual(self._stats_ids(resp),
+                         {self.school_a.id, self.school_b.id})
+        self.assertEqual(self._activity_ids(resp),
+                         {self.school_a.id, self.school_b.id})
 
-    def test_zavuch_response_omits_other_school_rows(self):
-        """Only the own-school row is rendered.
-
-        (The global school *name* still appears inside the shared
-        parent-portal modal JSON on every page — so the check targets the
-        readiness table rows, not the whole HTML body.)
-        """
+    def test_zavuch_own_school_row_is_mine(self):
+        """Every school row renders; only the own one carries is_mine
+        (the my-school-row highlight + «Шумо» badge)."""
         resp = self._get(self.zavuch_a)
+        self.assertTrue(all(
+            item['is_mine'] == (item['school'].id == self.school_a.id)
+            for item in resp.context['activity']))
+        self.assertTrue(all(
+            item['is_mine'] == (item['school'].id == self.school_a.id)
+            for item in resp.context['stats']))
         body = resp.content.decode('utf-8')
-        # Tab 1 renders one "Завуч" cell per stats row; tab 2 one
-        # "school-row" per activity row.
-        self.assertEqual(body.count('data-label="Завуч"'), 1)
-        self.assertEqual(body.count('class="school-row'), 1)
-        self.assertContains(resp, self.school_a.name)
+        self.assertEqual(body.count('class="school-row'), 2)
+        # Own school highlighted once per tab (tab-1 row + tab-2 row);
+        # CSS rules don't match 'my-school-row"'.
+        self.assertEqual(body.count('my-school-row"'), 2)
+        self.assertEqual(body.count('mine-badge">'), 2)
 
     def test_zavuch_own_school_detail_fields_preserved(self):
-        """The scoped view keeps the full school detail surface: teacher
+        """The own-school row keeps the full detail surface: teacher
         rows, subjects, hours/norm, grades, fulfillment %, journal status."""
         make_teacher_profile(self.teacher_a, self.school_a,
                              full_name='Сангинов Аҳмад')
@@ -116,25 +120,6 @@ class ReadinessZavuchScopeTests(GoldenBase):
         self.assertEqual(teacher['journal'][0]['subject'], 'МАТЕМАТИКА')
         self.assertEqual(teacher['journal'][0]['status'], 'empty')
 
-    def test_zavuch_queries_never_reference_other_schools(self):
-        """Every school_id IN (...) filter must contain only own school."""
-        with CaptureQueriesContext(connection) as ctx:
-            resp = self._get(self.zavuch_a)
-        leaks = []
-        for q in ctx.captured_queries:
-            for m in re.finditer(r'school_id" IN \(([^)]*)\)', q['sql']):
-                ids = {x.strip() for x in m.group(1).split(',')}
-                if str(self.school_b.id) in ids:
-                    leaks.append(q['sql'])
-        self.assertEqual(leaks, [])
-
-    def test_zavuch_scoped_response_is_smaller_than_admin(self):
-        admin_resp = self._get(self.admin)
-        zavuch_resp = self._get(self.zavuch_a)
-        self.assertEqual(len(admin_resp.context['stats']), 2)
-        self.assertEqual(len(zavuch_resp.context['stats']), 1)
-        self.assertLess(len(zavuch_resp.content), len(admin_resp.content))
-
     def test_admin_sees_all_schools(self):
         resp = self._get(self.admin)
         self.assertEqual(self._stats_ids(resp),
@@ -148,25 +133,32 @@ class ReadinessZavuchScopeTests(GoldenBase):
         self.assertEqual(self._stats_ids(resp),
                          {self.school_a.id, self.school_b.id})
 
-    def test_zavuch_without_school_gets_empty_result(self):
+    def test_zavuch_without_school_sees_table_nothing_mine(self):
+        """A zavuch account with no school binding still gets the full
+        leaderboard — no row is flagged as theirs."""
         orphan = make_user('zavuch_9', role='teacher', school=None)
         resp = self._get(orphan)
-        self.assertEqual(list(resp.context['stats']), [])
-        self.assertEqual(list(resp.context['activity']), [])
+        self.assertEqual(self._stats_ids(resp),
+                         {self.school_a.id, self.school_b.id})
+        self.assertFalse(any(
+            item['is_mine'] for item in resp.context['activity']))
 
-    def test_zavuch_bound_to_nonacademic_school_gets_empty(self):
+    def test_zavuch_bound_to_nonacademic_school_sees_table(self):
+        """Same for a zavuch bound to a non-academic school: the table
+        lists academic schools only and nothing is marked theirs."""
         kindergarten = make_school(
             'Кӯдакистони Гулбарг',
             type='Муассисаи давлатии таълимии томактабӣ')
         zavuch_kg = make_user('zavuch_8', role='teacher', school=kindergarten)
         resp = self._get(zavuch_kg)
-        self.assertEqual(list(resp.context['stats']), [])
-        self.assertEqual(list(resp.context['activity']), [])
+        self.assertEqual(self._stats_ids(resp),
+                         {self.school_a.id, self.school_b.id})
+        self.assertFalse(any(
+            item['is_mine'] for item in resp.context['activity']))
 
-    def test_zavuch_label_is_singular(self):
+    def test_zavuch_label_is_plural(self):
         resp = self._get(self.zavuch_a)
-        self.assertContains(resp, '🏆 Рейтинг<')
-        self.assertNotContains(resp, 'Рейтинги муассисаҳо')
+        self.assertContains(resp, 'Рейтинги муассисаҳо')
 
     def test_admin_label_is_plural(self):
         resp = self._get(self.admin)

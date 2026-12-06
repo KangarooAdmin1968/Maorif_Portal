@@ -8974,16 +8974,12 @@ def school_readiness_rating(request):
     if not (request.user.is_superuser or request.user.is_staff or is_zavuch):
         return redirect('dashboard')
 
-    # Zavuchs get a school-scoped leaderboard: the binding comes from the
-    # profile FK (get_user_school), never from the zavuch_<n> username.
-    # Every downstream query is already driven by school_ids, so scoping
-    # here shrinks all district-wide work to one school server-side.
-    zavuch_scoped = is_zavuch and not (request.user.is_superuser or request.user.is_staff)
-    if zavuch_scoped:
-        user_school = get_user_school(request.user)
-        schools = [user_school] if user_school and is_academic_school(user_school) else []
-    else:
-        schools = [s for s in School.objects.all() if is_academic_school(s)]
+    # Zavuchs see the same district-wide table as staff: every school
+    # ranks against the whole district, and the viewer's own school is
+    # highlighted via the per-viewer is_mine stamp below. Their school
+    # binding still comes from the profile FK (get_user_school), never
+    # from the zavuch_<n> username.
+    schools = [s for s in School.objects.all() if is_academic_school(s)]
 
     # Use the exact same school-GPA formula as the academic leaderboard
     # (calculate_school_rankings) so all leaderboards show identical
@@ -9000,26 +8996,21 @@ def school_readiness_rating(request):
         gpa_map = None
 
     user_school = get_user_school(request.user)
-    if zavuch_scoped:
-        # One school is cheap enough to compute per request.
-        data, activity = _compute_school_readiness_payload(
-            schools, gpa_map)
-    else:
-        # The district-wide payload is shared by every staff/superuser
-        # viewer: run it through the same bounded-refresh cache as the
-        # other rankings so concurrent opens do not each rescan the
-        # quarter's Grade rows. A refresh busy past LOCK_WAIT renders
-        # empty blocks instead of hanging the request.
-        try:
-            data, activity = _ranking_cached(
-                READINESS_CACHE_KEY,
-                lambda: _compute_school_readiness_payload(
-                    schools, gpa_map))
-        except RankingRefreshBusy:
-            data, activity = [], []
+    # The district-wide payload is shared by every staff/superuser/zavuch
+    # viewer: run it through the same bounded-refresh cache as the
+    # other rankings so concurrent opens do not each rescan the
+    # quarter's Grade rows. A refresh busy past LOCK_WAIT renders
+    # empty blocks instead of hanging the request.
+    try:
+        data, activity = _ranking_cached(
+            READINESS_CACHE_KEY,
+            lambda: _compute_school_readiness_payload(
+                schools, gpa_map))
+    except RankingRefreshBusy:
+        data, activity = [], []
     # Per-viewer flag — stamped after the (possibly cached) payload is
     # retrieved so a cached value never carries another user's mark.
-    for item in activity:
+    for item in activity + data:
         item['is_mine'] = bool(
             user_school and item['school'].id == user_school.id)
 
@@ -9027,7 +9018,6 @@ def school_readiness_rating(request):
         'stats': data,
         'activity': activity,
         'min_norm_bands': MIN_GRADES_BANDS,
-        'zavuch_scope': zavuch_scoped,
     })
 
 

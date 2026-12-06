@@ -1,5 +1,5 @@
 {% extends 'portal/base.html' %}
-{% block title %}{% if zavuch_scope %}Рейтинг{% else %}Рейтинги муассисаҳо{% endif %}{% endblock %}
+{% block title %}Рейтинги муассисаҳо{% endblock %}
 {% block extra_head %}
 <style>
   /* Zero horizontal scrolling — everything fits the viewport width */
@@ -229,7 +229,7 @@
 </style>
 {% endblock %}
 {% block content %}
-<h1>{% if zavuch_scope %}🏆 Рейтинг{% else %}🏆 Рейтинги муассисаҳо{% endif %}</h1>
+<h1>🏆 Рейтинги муассисаҳо</h1>
 
 <div class="tab-bar">
     <button type="button" class="tab-btn active" data-tab="readiness">📚 Омодагии дарсҳо (0–100%)</button>
@@ -252,12 +252,13 @@
         </thead>
         <tbody>
             {% for s in stats %}
-            <tr>
+            <tr {% if s.is_mine %}class="my-school-row"{% endif %}>
                 <td class="rank-medal" data-label="Ҷой">
                     {% if s.rank == 1 %}🥇 1{% elif s.rank == 2 %}🥈 2{% elif s.rank == 3 %}🥉 3{% else %}{{ s.rank }}{% endif %}
                 </td>
                 <td data-label="Муассиса">
                     {{ s.school.name }}
+                    {% if s.is_mine %}<span class="mine-badge">Шумо</span>{% endif %}
                     {% if s.percentage == 100 %}<span class="done-check" title="Ҳама дарсҳо тақсим шудаанд">✅</span>{% endif %}
                 </td>
                 <td data-label="Завуч">{{ s.zavuch_username }}</td>

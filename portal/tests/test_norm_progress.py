@@ -226,9 +226,14 @@ class ReadinessTimeAwareTests(GoldenBase):
 
     def test_early_100_does_not_block_grading(self):
         # Metric at 100% — a normal daily save must still succeed.
-        for i in range(14):
-            make_grade(self.s1, subject=MATH, score=9,
-                       date=Q_START + datetime.timedelta(days=i))
+        # Both students reach the FULL quarter norm (7 each): the done
+        # count is per-student capped, so past mid-quarter one student's
+        # over-norm marks alone can no longer total the pair's expected
+        # share and 100% must come from genuinely complete coverage.
+        for i in range(7):
+            day = Q_START + datetime.timedelta(days=i)
+            make_grade(self.s1, subject=MATH, score=9, date=day)
+            make_grade(self.s2, subject=MATH, score=9, date=day)
         _, t = self._readiness()
         self.assertEqual(t['fulfillment'], 100.0)
         self.client.force_login(self.admin)

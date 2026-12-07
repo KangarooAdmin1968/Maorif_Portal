@@ -1,9 +1,38 @@
+import os
+
 from django import template
 from django.conf import settings
+from django.contrib.staticfiles import finders
+from django.templatetags.static import static
 
 from ..views import get_user_role, get_user_school
 
 register = template.Library()
+
+# Resolved on-disk paths don't change per request — memoize the finder
+# result and only stat() the file each call for the mtime version.
+_static_ver_paths = {}
+
+
+@register.simple_tag
+def static_ver(path):
+    """Static asset URL with a ``?v=<mtime>`` cache-busting suffix.
+
+    Browsers cache /static/ files aggressively under nginx expires headers;
+    appending the file mtime forces a fresh fetch after each deploy while
+    keeping normal caching between deploys.
+    """
+    url = static(path)
+    full = _static_ver_paths.get(path)
+    if not full:
+        full = finders.find(path)
+        _static_ver_paths[path] = full
+    if full:
+        try:
+            return f'{url}?v={int(os.path.getmtime(full))}'
+        except OSError:
+            pass
+    return url
 
 
 @register.filter

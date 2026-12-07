@@ -4,15 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Портали маориф — Зафаробод{% endblock %}</title>
-    {% load static %}
-    <link rel="stylesheet" href="{% static 'portal/css/style.css' %}">
-    <link rel="manifest" href="{% static 'portal/manifest.webmanifest' %}">
+    {% load static portal_extras %}
+    <link rel="stylesheet" href="{% static_ver 'portal/css/style.css' %}">
+    <link rel="manifest" href="{% static_ver 'portal/manifest.webmanifest' %}">
     <meta name="theme-color" content="#003366">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Маориф">
-    <link rel="apple-touch-icon" href="{% static 'portal/icons/apple-touch-icon.png' %}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'portal/icons/favicon-32.png' %}">
+    <link rel="apple-touch-icon" href="{% static_ver 'portal/icons/apple-touch-icon.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static_ver 'portal/icons/favicon-32.png' %}">
     <style>
         .site-footer {
             background: #003366;

@@ -334,6 +334,13 @@
             transition: background 0.18s ease;
         }
         .mnav-close:hover { background: rgba(255, 255, 255, 0.3); }
+        .mnav-head-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex: 0 0 auto;
+        }
+        a.mnav-close { text-decoration: none; }
         .mnav-body {
             flex: 1 1 auto;
             overflow-y: auto;
@@ -379,9 +386,9 @@
             font-size: 1.05rem;
             flex: 0 0 auto;
         }
+        .mnav-spacer { flex: 1 1 auto; }
         .mnav-foot {
             border-top: 1px solid #e8edf3;
-            margin-top: auto;
             padding: 0.4rem 0 calc(0.9rem + env(safe-area-inset-bottom, 0px));
         }
         .mnav-item.mnav-danger { color: #dc2626; }
@@ -536,7 +543,12 @@
                         </div>
                     {% endif %}
                 </div>
-                <button type="button" class="mnav-close" data-mnav-close aria-label="Менюни пӯшидан">✕</button>
+                <div class="mnav-head-actions">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'logout' %}" class="mnav-close" aria-label="Баромад" title="Баромад">🚪</a>
+                    {% endif %}
+                    <button type="button" class="mnav-close" data-mnav-close aria-label="Менюни пӯшидан">✕</button>
+                </div>
             </div>
             <nav class="mnav-body">
                 {% if user.is_authenticated %}
@@ -605,6 +617,7 @@
                         </button>
                     </div>
                 {% endif %}
+                <div class="mnav-spacer"></div>
                 <div class="mnav-group mnav-foot">
                     {% if user.is_authenticated %}
                         <div class="mnav-caption">Ҳисоб</div>

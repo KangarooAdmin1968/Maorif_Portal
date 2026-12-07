@@ -298,7 +298,7 @@
             {% for s in activity %}
             <tr class="school-row {% if s.is_mine %}my-school-row{% endif %}" data-target="tp-{{ forloop.counter }}" title="🔍 Омӯзгорон (муфассал)">
                 <td class="rank-medal" data-label="Ҷой">
-                    {% if s.rank == 1 %}🏆 1{% elif s.rank == 2 %}🥈 2{% elif s.rank == 3 %}🥉 3{% else %}{{ s.rank }}{% endif %}
+                    {% if s.rank is None %}—{% elif s.rank == 1 %}🏆 1{% elif s.rank == 2 %}🥈 2{% elif s.rank == 3 %}🥉 3{% else %}{{ s.rank }}{% endif %}
                 </td>
                 <td data-label="Муассиса">
                     <span class="caret">▶</span>
@@ -308,7 +308,7 @@
                 <td class="num-cell" data-label="Хонандагон">{{ s.students }}</td>
                 <td class="num-cell" data-label="Ҳамагӣ холҳо"><strong>{{ s.total_grades }}</strong></td>
                 <td class="num-cell" data-label="Иҷрои меъёр то имрӯз (%)">
-                    <span class="norm-badge {% if s.fulfillment >= 70 %}norm-high{% elif s.fulfillment >= 30 %}norm-mid{% else %}norm-low{% endif %}">{{ s.fulfillment }}%</span>
+                    {% if s.rank is None %}<span class="norm-badge norm-low">—</span>{% else %}<span class="norm-badge {% if s.fulfillment >= 70 %}norm-high{% elif s.fulfillment >= 30 %}norm-mid{% else %}norm-low{% endif %}">{{ s.fulfillment }}%</span>{% endif %}
                 </td>
                 <td class="num-cell" data-label="Баҳои миёна"><span class="gpa-badge">{{ s.gpa|floatformat:2 }}</span></td>
             </tr>

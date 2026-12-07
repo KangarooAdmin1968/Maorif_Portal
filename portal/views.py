@@ -9014,6 +9014,25 @@ def school_readiness_rating(request):
         item['is_mine'] = bool(
             user_school and item['school'].id == user_school.id)
 
+    # School score/rank — the same student-pace metric the «Ҷойгоҳ»
+    # column in Фикрҳои волидон shows: share of students meeting the
+    # to-date norm (met/total across each school's allocations),
+    # competition-ranked. One shared payload keeps the two boards
+    # identical; on a cold norm cache the payload's own fulfillment
+    # stays as fallback.
+    from .teacher_rating import school_norm_ranks
+    with rankings_read_only():
+        norm_board = _ranking_or_empty(school_norm_ranks) or {}
+    norm_pcts = norm_board.get('pcts', {})
+    norm_ranks = norm_board.get('ranks', {})
+    if norm_ranks:
+        for item in activity:
+            sid = item['school'].id
+            item['fulfillment'] = norm_pcts.get(sid, 0.0)
+            item['rank'] = norm_ranks.get(sid)
+        activity.sort(key=lambda x: (x['rank'] is None, x['rank'] or 0,
+                                     -x['total_grades']))
+
     return render(request, 'portal/school_readiness_rating.html', {
         'stats': data,
         'activity': activity,

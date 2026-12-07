@@ -3,8 +3,17 @@ from .models import School, Teacher, Student, Grade, ClassSubject
 
 
 class LoginForm(forms.Form):
-    username = forms.CharField(label='Номи корбар')
-    password = forms.CharField(label='Рамз', widget=forms.PasswordInput)
+    username = forms.CharField(
+        label='Номи корбар',
+        widget=forms.TextInput(attrs={
+            'autocapitalize': 'none',
+            'autocorrect': 'off',
+            'spellcheck': 'false',
+            'autocomplete': 'username',
+        }))
+    password = forms.CharField(
+        label='Рамз',
+        widget=forms.PasswordInput(attrs={'autocomplete': 'current-password'}))
 
 
 class SchoolForm(forms.ModelForm):

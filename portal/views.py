@@ -3121,7 +3121,7 @@ def login_view(request):
     if request.method == 'POST':
         form = LoginForm(request.POST)
         if form.is_valid():
-            username = form.cleaned_data['username']
+            username = form.cleaned_data['username'].strip()
             password = form.cleaned_data['password']
             ip_key, user_key = _login_fail_keys(request, username)
             if ((cache.get(ip_key) or 0) >= LOGIN_IP_FAIL_LIMIT
@@ -3130,8 +3130,21 @@ def login_view(request):
                     None, 'Кӯшишҳои номуваффақ аз ҳад зиёд. Пас аз '
                           f'{LOGIN_LOCK_SECONDS // 60} дақиқа боз кӯшиш кунед.')
             else:
-                user = authenticate(request, username=username,
-                                    password=password)
+                # Phone keyboards autocapitalize the first letter and add
+                # trailing spaces — all portal usernames are generated
+                # lowercase, so retry the common phone-artifacts before
+                # declaring the credentials wrong.
+                user = None
+                attempts = [(username, password)]
+                for cand in ((username.lower(), password),
+                             (username, password.strip()),
+                             (username.lower(), password.strip())):
+                    if cand not in attempts:
+                        attempts.append(cand)
+                for u, p in attempts:
+                    user = authenticate(request, username=u, password=p)
+                    if user:
+                        break
                 if user:
                     cache.delete(user_key)
                     login(request, user)

@@ -29,3 +29,9 @@ media/
 
 # Local server ops scripts — run manually, never pushed to the repo
 server_healthcheck.py
+
+# Throwaway deploy/diag scripts and local media dumps — underscore-prefixed
+# agent artifacts in the repo root, recreated per fix, never committed
+/_*.py
+/_*.mp4
+/_*/

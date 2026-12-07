@@ -279,10 +279,121 @@
                     </button>
                     <a href="{% url 'login' %}" class="btn">Вуруд</a>
                 {% endif %}
-                <button type="button" id="pwa-install-btn" class="btn btn-outline" hidden>📱 Илова ба экрани асосӣ</button>
+                <button type="button" id="pwa-install-btn" class="btn btn-outline js-pwa-install" hidden>📱 Илова ба экрани асосӣ</button>
+            </div>
+            <div class="nav-mobile-actions">
+                <a href="{% url 'search' %}" class="nav-icon-btn" aria-label="Ҷустуҷӯ" title="Ҷустуҷӯ">🔍</a>
+                <button type="button" class="nav-icon-btn nav-burger" id="mnav-toggle"
+                        aria-label="Меню" aria-expanded="false" aria-controls="mnav">
+                    <span></span><span></span><span></span>
+                </button>
             </div>
         </div>
     </nav>
+    <div class="mnav" id="mnav" aria-hidden="true">
+        <div class="mnav-backdrop" data-mnav-close></div>
+        <aside class="mnav-panel" role="dialog" aria-modal="true" aria-label="Меню">
+            <div class="mnav-head">
+                <div class="mnav-user">
+                    {% if user.is_authenticated %}
+                        <div class="mnav-avatar">{{ user.username|slice:":1"|upper }}</div>
+                        <div class="mnav-user-meta">
+                            <div class="mnav-username">{{ user.username }}</div>
+                            <div class="mnav-sub">
+                                {% if user.userprofile.school %}{{ user.userprofile.school.name }}
+                                {% else %}{{ user.userprofile.get_role_display }}{% endif %}
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="mnav-avatar">🏫</div>
+                        <div class="mnav-user-meta">
+                            <div class="mnav-username">Портали маориф</div>
+                            <div class="mnav-sub">ноҳияи Зафаробод</div>
+                        </div>
+                    {% endif %}
+                </div>
+                <button type="button" class="mnav-close" data-mnav-close aria-label="Менюни пӯшидан">✕</button>
+            </div>
+            <nav class="mnav-body">
+                {% if user.is_authenticated %}
+                    <div class="mnav-group">
+                        <div class="mnav-caption">Асосӣ</div>
+                        <a class="mnav-item" href="{% url 'dashboard' %}"><span class="mnav-ic">🏠</span>Асосӣ</a>
+                        <a class="mnav-item" href="{% url 'search' %}"><span class="mnav-ic">🔍</span>Ҷустуҷӯ</a>
+                        <a class="mnav-item" href="{% url 'video_lessons' %}"><span class="mnav-ic">🎬</span>Дарсҳои видеоӣ</a>
+                        <a class="mnav-item" href="{% url 'textbooks' %}"><span class="mnav-ic">📚</span>Китобхона</a>
+                        {% if user.is_superuser or user.is_staff or user_role == 'director' %}
+                            <a class="mnav-item" href="{% url 'news_admin' %}"><span class="mnav-ic">📰</span>Ахбор ва хабарҳо</a>
+                        {% else %}
+                            <a class="mnav-item" href="{% url 'news_archive' %}"><span class="mnav-ic">📰</span>Хабарҳо</a>
+                        {% endif %}
+                        <a class="mnav-item" href="{% url 'parent_feedback' %}"><span class="mnav-ic">💬</span>Фикрҳои волидон</a>
+                    </div>
+                    {% if user.is_superuser or user.is_staff or is_zavuch or can_monitor or user.userprofile.school or user_role == 'director' or user_role == 'principal' %}
+                        <div class="mnav-group">
+                            <div class="mnav-caption">Мактаб ишлари</div>
+                            {% if user.is_superuser %}
+                                <a class="mnav-item" href="{% url 'school_list' %}"><span class="mnav-ic">🏛️</span>Муассисаҳо</a>
+                            {% endif %}
+                            {% if user.userprofile.school %}
+                                <a class="mnav-item" href="{% url 'class_list' user.userprofile.school.id %}"><span class="mnav-ic">🏫</span>Синфҳо</a>
+                                {% if user.is_superuser or is_zavuch %}
+                                    <a class="mnav-item" href="{% url 'teacher_list' user.userprofile.school.id %}"><span class="mnav-ic">👨‍🏫</span>Омӯзгорон</a>
+                                {% endif %}
+                            {% endif %}
+                            {% if user.is_superuser or is_zavuch and user.userprofile.school %}
+                                <a class="mnav-item" href="{% url 'lesson_allocation' %}"><span class="mnav-ic">📋</span>Тақсимоти дарсҳо</a>
+                            {% endif %}
+                            {% if user.is_superuser or is_zavuch %}
+                                <a class="mnav-item" href="{% url 'home_education' %}"><span class="mnav-ic">🏡</span>Таҳсил дар хона</a>
+                            {% endif %}
+                            {% if user.is_superuser or user.is_staff or is_zavuch %}
+                                <a class="mnav-item" href="{% url 'school_readiness_rating' %}"><span class="mnav-ic">🏆</span>Рейтинги муассисаҳо</a>
+                            {% endif %}
+                            {% if user.is_superuser or user.is_staff or is_zavuch or user_role == 'director' or user_role == 'principal' %}
+                                <a class="mnav-item" href="{% url 'school_documents' %}"><span class="mnav-ic">📄</span>Ҳуҷҷатнигорӣ</a>
+                                <a class="mnav-item" href="{% url 'nazorat' %}"><span class="mnav-ic">🔎</span>Назорат</a>
+                                <a class="mnav-item" href="{% url 'academic_years' %}"><span class="mnav-ic">📁</span>Солҳои таҳсил</a>
+                                <a class="mnav-item" href="{% url 'conduct_list' %}"><span class="mnav-ic">⚠️</span>Рафтор</a>
+                            {% endif %}
+                            {% if can_monitor %}
+                                <a class="mnav-item" href="{% url 'monitoring_dashboard' %}"><span class="mnav-ic">📊</span>Мониторинг</a>
+                            {% endif %}
+                            {% if user.is_superuser %}
+                                <a class="mnav-item" href="/admin/"><span class="mnav-ic">⚙️</span>Admin</a>
+                                <a class="mnav-item" href="{% url 'deactivation_requests' %}"><span class="mnav-ic">📨</span>Дархостҳо</a>
+                                <a class="mnav-item" href="{% url 'backup_download' %}"><span class="mnav-ic">💾</span>Бэкап</a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="mnav-group">
+                        <div class="mnav-caption">Саҳифалар</div>
+                        <a class="mnav-item" href="{% url 'dashboard' %}"><span class="mnav-ic">🏠</span>Асосӣ</a>
+                        <a class="mnav-item" href="{% url 'search' %}"><span class="mnav-ic">🔍</span>Ҷустуҷӯ</a>
+                        <a class="mnav-item" href="{% url 'news_archive' %}"><span class="mnav-ic">📰</span>Хабарҳо</a>
+                        <a class="mnav-item" href="{% url 'video_lessons' %}"><span class="mnav-ic">🎬</span>Дарсҳои видеоӣ</a>
+                        <a class="mnav-item" href="{% url 'textbooks' %}"><span class="mnav-ic">📚</span>Китобхона</a>
+                        <a class="mnav-item" href="{% url 'parent_feedback' %}"><span class="mnav-ic">💬</span>Фикрҳои волидон</a>
+                        <button type="button" class="mnav-item"
+                                onclick="if(window.mnavClose)mnavClose();openParentModal()">
+                            <span class="mnav-ic">👨‍👩‍👧</span>Барои волидон ва хонандагон
+                        </button>
+                    </div>
+                {% endif %}
+            </nav>
+            <div class="mnav-foot">
+                {% if user.is_authenticated %}
+                    <a class="mnav-item" href="{% url 'password_change' %}"><span class="mnav-ic">🔑</span>Ивази рамз</a>
+                    <button type="button" class="mnav-item js-pwa-install" hidden><span class="mnav-ic">📱</span>Илова ба экрани асосӣ</button>
+                    <a class="mnav-item mnav-danger" href="{% url 'logout' %}"><span class="mnav-ic">🚪</span>Баромад</a>
+                {% else %}
+                    <button type="button" class="mnav-item js-pwa-install" hidden><span class="mnav-ic">📱</span>Илова ба экрани асосӣ</button>
+                    <a class="mnav-item mnav-login" href="{% url 'login' %}"><span class="mnav-ic">🔐</span>Вуруд</a>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
     <main class="container">
         {% if messages %}
             {% for message in messages %}
@@ -380,11 +491,15 @@
     // Chromium: beforeinstallprompt -> native prompt on user click.
     // Other browsers: a small Tajik manual-instruction dialog.
     (function () {
-        var btn = document.getElementById('pwa-install-btn');
+        var btns = document.querySelectorAll('.js-pwa-install');
         var modal = document.getElementById('install-modal');
         var steps = document.getElementById('install-steps');
         var closeBtn = document.getElementById('install-close');
-        if (!btn || !modal || !steps || !closeBtn) return;
+        if (!btns.length || !modal || !steps || !closeBtn) return;
+
+        function setBtnsHidden(h) {
+            for (var i = 0; i < btns.length; i++) btns[i].hidden = h;
+        }
 
         var deferredPrompt = null;
         var ua = navigator.userAgent || '';
@@ -400,16 +515,16 @@
         // Desktop Firefox has no PWA install path — keep the button hidden.
         if (isFirefox && !isAndroid && !isIOS) return;
 
-        btn.hidden = false;
+        setBtnsHidden(false);
 
         window.addEventListener('beforeinstallprompt', function (e) {
             e.preventDefault();
             deferredPrompt = e;
-            btn.hidden = false;
+            setBtnsHidden(false);
         });
         window.addEventListener('appinstalled', function () {
             deferredPrompt = null;
-            btn.hidden = true;
+            setBtnsHidden(true);
         });
 
         function instruction() {
@@ -427,28 +542,84 @@
             modal.hidden = false;
             closeBtn.focus();
         }
-        function closeModal() { modal.hidden = true; btn.focus(); }
+        function closeModal() { modal.hidden = true; }
 
-        btn.addEventListener('click', function () {
-            if (deferredPrompt) {
-                var ev = deferredPrompt;
-                deferredPrompt = null;
-                ev.prompt();
-                ev.userChoice.then(function (choice) {
-                    if (choice && choice.outcome === 'accepted') {
-                        btn.hidden = true;
-                    }
-                }).catch(function () {});
-            } else {
-                openModal();
-            }
-        });
+        for (var b = 0; b < btns.length; b++) {
+            btns[b].addEventListener('click', function () {
+                if (deferredPrompt) {
+                    var ev = deferredPrompt;
+                    deferredPrompt = null;
+                    ev.prompt();
+                    ev.userChoice.then(function (choice) {
+                        if (choice && choice.outcome === 'accepted') {
+                            setBtnsHidden(true);
+                        }
+                    }).catch(function () {});
+                } else {
+                    openModal();
+                }
+            });
+        }
         closeBtn.addEventListener('click', closeModal);
         modal.addEventListener('click', function (e) {
             if (e.target.classList.contains('install-backdrop')) closeModal();
         });
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && !modal.hidden) closeModal();
+        });
+    })();
+    </script>
+    <script>
+    // Mobile navigation drawer: burger toggle, backdrop/Esc close, scroll
+    // lock, staggered item reveal and active-link highlighting.
+    (function () {
+        var root = document.getElementById('mnav');
+        var toggle = document.getElementById('mnav-toggle');
+        if (!root || !toggle) return;
+
+        var stagger = root.querySelectorAll('.mnav-caption, .mnav-item');
+        for (var i = 0; i < stagger.length; i++) {
+            stagger[i].style.setProperty('--d', Math.min(i * 18, 220) + 'ms');
+        }
+
+        var path = window.location.pathname;
+        var links = root.querySelectorAll('a.mnav-item');
+        for (var j = 0; j < links.length; j++) {
+            var href = links[j].getAttribute('href') || '';
+            if ((href !== '/' && path.indexOf(href) === 0) ||
+                (href === '/' && path === '/')) {
+                links[j].classList.add('active');
+            }
+        }
+
+        function open() {
+            root.classList.add('open');
+            toggle.classList.add('open');
+            toggle.setAttribute('aria-expanded', 'true');
+            root.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+        function close() {
+            root.classList.remove('open');
+            toggle.classList.remove('open');
+            toggle.setAttribute('aria-expanded', 'false');
+            root.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+        window.mnavClose = close;
+
+        toggle.addEventListener('click', function () {
+            if (root.classList.contains('open')) { close(); } else { open(); }
+        });
+        var closers = root.querySelectorAll('[data-mnav-close]');
+        for (var k = 0; k < closers.length; k++) {
+            closers[k].addEventListener('click', close);
+        }
+        for (var m = 0; m < links.length; m++) {
+            links[m].addEventListener('click', close);
+        }
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && root.classList.contains('open')) close();
         });
     })();
     </script>

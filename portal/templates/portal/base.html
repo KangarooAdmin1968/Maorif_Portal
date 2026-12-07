@@ -851,12 +851,32 @@
             }
         }
 
+        // On pinch-zoomed pages position:fixed anchors to the layout
+        // viewport (wider than the screen) — re-anchor the panel to the
+        // visible visual viewport's right edge instead.
+        var panel = root.querySelector('.mnav-panel');
+        function positionPanel() {
+            var vv = window.visualViewport;
+            if (!vv || !panel) return;
+            panel.style.left = 'auto';
+            panel.style.right = Math.max(0,
+                window.innerWidth - vv.offsetLeft - vv.width) + 'px';
+        }
+        function unpositionPanel() {
+            if (panel) { panel.style.right = ''; panel.style.left = ''; }
+        }
+
         function open() {
             root.classList.add('open');
             toggle.classList.add('open');
             toggle.setAttribute('aria-expanded', 'true');
             root.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
+            positionPanel();
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', positionPanel);
+                window.visualViewport.addEventListener('scroll', positionPanel);
+            }
         }
         function close() {
             root.classList.remove('open');
@@ -864,6 +884,11 @@
             toggle.setAttribute('aria-expanded', 'false');
             root.setAttribute('aria-hidden', 'true');
             document.body.style.overflow = '';
+            if (window.visualViewport) {
+                window.visualViewport.removeEventListener('resize', positionPanel);
+                window.visualViewport.removeEventListener('scroll', positionPanel);
+            }
+            unpositionPanel();
         }
         window.mnavClose = close;
 

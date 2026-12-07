@@ -372,6 +372,7 @@
         .mnav-item:hover { background: #f1f5fb; color: #003366; }
         .mnav-item:active { background: #e8eef7; }
         .mnav-item.active { background: #e7f0fd; color: #003366; }
+        .mnav-item[hidden] { display: none; }
         .mnav-ic {
             width: 26px;
             text-align: center;
@@ -503,6 +504,9 @@
             </div>
             <div class="nav-mobile-actions">
                 <a href="{% url 'search' %}" class="nav-icon-btn" aria-label="Ҷустуҷӯ" title="Ҷустуҷӯ">🔍</a>
+                {% if not user.is_authenticated %}
+                    <a href="{% url 'login' %}" class="nav-icon-btn" aria-label="Вуруд" title="Вуруд">👤</a>
+                {% endif %}
                 <button type="button" class="nav-icon-btn nav-burger" id="mnav-toggle"
                         aria-label="Меню" aria-expanded="false" aria-controls="mnav">
                     <span></span><span></span><span></span>
@@ -551,7 +555,7 @@
                     </div>
                     {% if user.is_superuser or user.is_staff or is_zavuch or can_monitor or user.userprofile.school or user_role == 'director' or user_role == 'principal' %}
                         <div class="mnav-group">
-                            <div class="mnav-caption">Мактаб ишлари</div>
+                            <div class="mnav-caption">Корҳои мактаб</div>
                             {% if user.is_superuser %}
                                 <a class="mnav-item" href="{% url 'school_list' %}"><span class="mnav-ic">🏛️</span>Муассисаҳо</a>
                             {% endif %}

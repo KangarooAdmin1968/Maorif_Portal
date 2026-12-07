@@ -446,12 +446,46 @@
         </div>
     </div>
     <script>
-    // PWA service worker registration — inert, fail-silent, post-load.
+    // PWA service worker registration — fail-silent, post-load. The
+    // visibilitychange nudge re-checks for a new sw.js when an installed
+    // PWA resumes without a real navigation, so fixes reach the device
+    // without asking users to refresh.
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
             navigator.serviceWorker.register('{% url "service_worker" %}').catch(function () {});
         });
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden || !navigator.serviceWorker.getRegistration) return;
+            navigator.serviceWorker.getRegistration().then(function (r) {
+                if (r) r.update();
+            }).catch(function () {});
+        });
     }
+    </script>
+    <script>
+    // Stale-CSS self-heal: if the stylesheet a browser served from cache
+    // predates the mobile-drawer rules, swap in a cache-busting URL once
+    // (no page reload — in-flight form input is preserved).
+    window.addEventListener('load', function () {
+        function hasFreshCss() {
+            for (var i = 0; i < document.styleSheets.length; i++) {
+                var rules;
+                try { rules = document.styleSheets[i].cssRules; } catch (e) { continue; }
+                if (!rules) continue;
+                for (var j = 0; j < rules.length; j++) {
+                    if (rules[j].selectorText === '.mnav-panel') return true;
+                }
+            }
+            return false;
+        }
+        if (hasFreshCss()) return;
+        try {
+            if (sessionStorage.getItem('css_retry')) return;
+            sessionStorage.setItem('css_retry', '1');
+        } catch (e) {}
+        var link = document.querySelector('link[rel="stylesheet"]');
+        if (link) link.href = link.href.split('?')[0] + '?v=' + Date.now();
+    });
     </script>
     <script>
     // One-tap client reset (footer button): clears everything the browser

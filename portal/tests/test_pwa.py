@@ -1,8 +1,10 @@
-"""Phase 1 PWA support: manifest, icons, and the inert service worker.
+"""PWA support: manifest, icons, and the service worker.
 
-The service worker must stay inert (no caching, no fetch interception, no
-offline data). These tests also pin the manifest contract needed for the
-browser's native Install / Add-to-Home-Screen flow.
+The service worker routes navigations and /static/ assets network-first
+so deploys reach clients even through stale HTTP caches; pages are never
+written to CacheStorage and there is no offline data layer. These tests
+also pin the manifest contract needed for the browser's native Install /
+Add-to-Home-Screen flow.
 """
 import json
 import re
@@ -68,13 +70,18 @@ class ServiceWorkerTests(TestCase):
         self.assertEqual(r['Service-Worker-Allowed'], '/')
         self.assertEqual(r['Cache-Control'], 'no-cache')
 
-    def test_sw_is_inert_no_caching_no_interception(self):
+    def test_sw_network_first_no_offline_data(self):
         with open(find(SW_STATIC), encoding='utf-8') as f:
             src = f.read()
-        # No CacheStorage, no offline stores, no respondWith interception.
-        self.assertNotIn('caches.', src)
+        # Navigations bypass the HTTP cache entirely — deploys propagate.
+        self.assertIn("req.mode === 'navigate'", src)
+        self.assertIn("cache: 'no-cache'", src)
+        self.assertIn('skipWaiting', src)
+        self.assertIn('clients.claim()', src)
+        # Only /static/ assets may fall back to CacheStorage; pages never
+        # get stored — there is still no offline data layer.
+        self.assertIn("/static/", src)
         self.assertNotIn('indexedDB', src)
-        self.assertNotIn('respondWith', src)
         self.assertNotIn('localStorage', src)
 
 
@@ -126,8 +133,10 @@ class InstallUiTests(TestCase):
         self.assertIn('beforeinstallprompt', self.html)
         self.assertIn('preventDefault', self.html)
         self.assertIn('appinstalled', self.html)
-        # The stored event is only prompted from a user click.
-        self.assertIn("btn.addEventListener('click'", self.html)
+        # The stored event is only prompted from a user click — the
+        # handler binds every .js-pwa-install button (desktop nav + drawer).
+        self.assertIn('js-pwa-install', self.html)
+        self.assertIn("addEventListener('click'", self.html)
         self.assertIn('deferredPrompt', self.html)
 
     def test_standalone_state_hides_button(self):

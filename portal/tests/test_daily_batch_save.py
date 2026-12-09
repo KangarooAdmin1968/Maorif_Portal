@@ -5,8 +5,10 @@ into the existing localStorage pending queue and flushes them in ONE POST
 to daily_save. These tests cover the server contract: per-item results
 keyed by input name, identical write semantics to save_grade_ajax /
 monthly_save, permission/scope/lock enforcement, partial failures, and
-batch atomicity. Assessment-linked and quarterly writes stay on their own
-endpoints and are never sent here.
+batch atomicity. Assessment-linked cells (the Назорат mode's
+ascore_/aatt_/abeh_ inputs) ride the same batch via an explicit
+`assessment_id` with the work type's component semantics; quarterly
+writes stay on their own endpoint and are never sent here.
 """
 import datetime
 import json
@@ -19,8 +21,8 @@ from django.urls import reverse
 
 from portal import views
 from portal.models import (
-    Assessment, Grade, StudentExemption, SubjectGroupMembership,
-    TeachingGroup,
+    Assessment, Grade, QuarterGrade, StudentExemption,
+    SubjectGroupMembership, TeachingGroup,
 )
 from portal.tests.helpers import (
     D_Q1, D_Q1_B, MATH, TAJIK, GoldenBase, lock_quarter, make_grade,
@@ -296,13 +298,30 @@ class DailyBatchSaveTests(GoldenBase):
             Grade.objects.filter(student=self.s1, date=D).count(), 1)
 
     def test_extra_keys_ignored(self):
-        # Old-queue compatibility: params-shaped items keep working.
+        # Old-queue compatibility: params-shaped items keep working and
+        # unrelated extra keys are ignored.
         resp = self._post([self._item(self.s1, 'score', '8')
-                           | {'quarter': '3', 'assessment_id': '5'}])
+                           | {'quarter': '3', 'bogus_key': 'x'}])
         data = resp.json()
         self.assertEqual(data['saved'], 1)
         g = Grade.objects.get(student=self.s1, date=D)
-        self.assertIsNone(g.assessment_id)   # assessment key never binds
+        self.assertIsNone(g.assessment_id)
+
+    def test_unknown_assessment_id_rejected_per_item(self):
+        # assessment_id is authoritative now — a bogus/forged id rejects
+        # only that item, never binds a stray plain row.
+        resp = self._post([
+            self._item(self.s1, 'score', '8') | {'assessment_id': '999999'},
+            self._item(self.s2, 'score', '7'),
+        ])
+        data = resp.json()
+        self.assertEqual(data['saved'], 1)
+        self.assertFalse(data['results'][0]['ok'])
+        self.assertIn('Санҷиш', data['results'][0]['message'])
+        self.assertFalse(
+            Grade.objects.filter(student=self.s1, date=D).exists())
+        self.assertEqual(
+            Grade.objects.get(student=self.s2, date=D).score, 7)
 
     # -- payload robustness ------------------------------------------------------
 
@@ -424,6 +443,200 @@ class DailyBatchSaveTests(GoldenBase):
 
 
 # ---------------------------------------------------------------------------
+# Assessment-linked cells (Назорат mode) in the same batched POST
+# ---------------------------------------------------------------------------
+
+class DailyBatchAssessmentTests(GoldenBase):
+    """ascore_/aatt_/abeh_ items carry an explicit assessment_id and apply
+    the work type's component semantics — identical outcome to the old
+    per-cell save_grade_ajax path, one transaction for the whole batch."""
+
+    def setUp(self):
+        super().setUp()
+        self.client.force_login(self.teacher_a)
+
+    def _post(self, items):
+        return self.client.post(
+            DAILY_SAVE_URL, {'payload': json.dumps(items)})
+
+    def _item(self, student=None, field='score', value='8', key=None,
+              lesson=None, subject=MATH, date=D):
+        sid = student.id if student else self.s1.id
+        item = {
+            'key': key if key is not None else f'{field}_{sid}',
+            'student_id': sid,
+            'subject': subject,
+            'date': date.isoformat() if date else '',
+            'type': 'daily',
+            'lesson_id': str(lesson) if lesson else '',
+        }
+        item[field] = value
+        return item
+
+    def _aitem(self, student, assessment, field='score', value='8',
+               key=None, lesson=None, subject=MATH, date=None, extra=None):
+        item = {
+            'key': key or 'a%s_%s_%s' % (
+                (field or 'pts')[:3], assessment.id, student.id),
+            'student_id': student.id,
+            'subject': subject,
+            'date': (date or assessment.date).isoformat(),
+            'type': 'daily',
+            'lesson_id': str(lesson) if lesson else '',
+            'assessment_id': str(assessment.id),
+        }
+        if field:
+            item[field] = value
+        if extra:
+            item.update(extra)
+        return item
+
+    def test_untyped_assessment_score(self):
+        a = make_control(self.cs_a, date=D, number=1)
+        resp = self._post([self._aitem(self.s1, a)])
+        data = resp.json()
+        self.assertEqual(data['saved'], 1)
+        g = Grade.objects.get(student=self.s1, assessment=a)
+        self.assertEqual(g.score, 8)
+        res = data['results'][0]
+        self.assertEqual(res['score'], 8)
+        self.assertEqual(res['display'], '8')
+
+    def test_assessment_attendance_and_behavior(self):
+        a = make_control(self.cs_a, date=D, number=1)
+        resp = self._post([
+            self._aitem(self.s1, a, 'attendance', '-'),
+            self._aitem(self.s1, a, 'behavior_score', '4',
+                        key=f'abeh_{a.id}_{self.s1.id}'),
+        ])
+        data = resp.json()
+        self.assertEqual(data['saved'], 2)
+        g = Grade.objects.get(student=self.s1, assessment=a)
+        self.assertEqual(g.attendance, '-')
+        self.assertEqual(g.behavior_score, 4)
+
+    def test_paired_work_accepts_slash(self):
+        a = make_control(self.cs_a, date=D, number=1)
+        a.work_type = 'retelling'
+        a.save(update_fields=['work_type'])
+        resp = self._post([self._aitem(self.s1, a, 'score', '8/9')])
+        data = resp.json()
+        self.assertEqual(data['saved'], 1)
+        g = Grade.objects.get(student=self.s1, assessment=a)
+        self.assertEqual(g.score, 8.5)
+        self.assertEqual(len(g.components), 2)
+        res = data['results'][0]
+        self.assertEqual(res['score'], 8.5)
+        self.assertEqual(res['display'], '8/9')
+
+    def test_single_semantics_rejects_slash(self):
+        a = make_control(self.cs_a, date=D, number=1)
+        a.work_type = 'dictation'
+        a.save(update_fields=['work_type'])
+        resp = self._post([self._aitem(self.s1, a, 'score', '8/9')])
+        data = resp.json()
+        self.assertEqual(data['saved'], 0)
+        self.assertFalse(data['results'][0]['ok'])
+        self.assertFalse(
+            Grade.objects.filter(student=self.s1, assessment=a).exists())
+
+    def test_test_points_converted(self):
+        a = make_control(self.cs_a, date=D, number=1)
+        a.work_type = 'test'
+        a.save(update_fields=['work_type'])
+        resp = self._post([self._aitem(
+            self.s1, a, field=None,
+            extra={'points_achieved': '18', 'points_possible': '20'})])
+        data = resp.json()
+        self.assertEqual(data['saved'], 1)
+        g = Grade.objects.get(student=self.s1, assessment=a)
+        self.assertEqual(g.points_achieved, 18)
+        self.assertEqual(g.points_possible, 20)
+        self.assertEqual(g.score, 9)   # 90% -> conversion band 9
+
+    def test_points_rejected_for_untyped_work(self):
+        a = make_control(self.cs_a, date=D, number=1)
+        resp = self._post([self._aitem(
+            self.s1, a, field=None,
+            extra={'points_achieved': '18', 'points_possible': '20'})])
+        data = resp.json()
+        self.assertEqual(data['saved'], 0)
+        self.assertFalse(data['results'][0]['ok'])
+
+    def test_assessment_date_authoritative(self):
+        # A forged/mismatched item date is ignored — the row lands on the
+        # assessment's own date.
+        a = make_control(self.cs_a, date=D, number=1)
+        resp = self._post([self._aitem(self.s1, a, date=D_Q1_B)])
+        self.assertEqual(resp.json()['saved'], 1)
+        g = Grade.objects.get(student=self.s1, assessment=a)
+        self.assertEqual(g.date, D)
+
+    def test_foreign_school_assessment_rejected(self):
+        a = make_control(self.cs_b, date=D, number=1)
+        resp = self._post([self._aitem(self.s1, a)])
+        data = resp.json()
+        self.assertEqual(data['saved'], 0)
+        self.assertIn('тааллуқ', data['results'][0]['message'])
+
+    def test_locked_quarter_rejected(self):
+        a = make_control(self.cs_a, date=D, number=1)
+        lock_quarter(self.school_a, '7-А', MATH, quarter=1)
+        resp = self._post([self._aitem(self.s1, a)])
+        data = resp.json()
+        self.assertEqual(data['saved'], 0)
+        self.assertIn('баста', data['results'][0]['message'])
+
+    def test_two_assessments_same_slot_disambiguated(self):
+        a1 = make_control(self.cs_a, date=D, number=1)
+        a2 = make_control(self.cs_a, date=D, number=2)
+        resp = self._post([
+            self._aitem(self.s1, a1, 'score', '8'),
+            self._aitem(self.s1, a2, 'score', '5',
+                        key=f'ascore_{a2.id}_{self.s1.id}'),
+        ])
+        data = resp.json()
+        self.assertEqual(data['saved'], 2)
+        self.assertEqual(
+            Grade.objects.get(student=self.s1, assessment=a1).score, 8)
+        self.assertEqual(
+            Grade.objects.get(student=self.s1, assessment=a2).score, 5)
+
+    def test_mixed_daily_and_assessment_items(self):
+        a = make_control(self.cs_a, date=D_Q1_B, number=1)
+        resp = self._post([
+            self._item(self.s1, 'score', '9'),
+            self._aitem(self.s2, a, 'score', '6'),
+        ])
+        data = resp.json()
+        self.assertEqual(data['saved'], 2)
+        self.assertEqual(
+            Grade.objects.get(student=self.s1, date=D,
+                              assessment__isnull=True).score, 9)
+        self.assertEqual(
+            Grade.objects.get(student=self.s2, assessment=a).score, 6)
+
+    def test_clearing_score_deletes_row_and_echoes_empty(self):
+        a = make_control(self.cs_a, date=D, number=1)
+        resp = self._post([self._aitem(self.s1, a, 'score', '8')])
+        self.assertEqual(resp.json()['saved'], 1)
+        resp = self._post([self._aitem(self.s1, a, 'score', '')])
+        data = resp.json()
+        self.assertEqual(data['saved'], 1)
+        self.assertIsNone(data['results'][0]['score'])
+        self.assertFalse(
+            Grade.objects.filter(student=self.s1, assessment=a).exists())
+
+    def test_quarter_grade_recalculated(self):
+        a = make_control(self.cs_a, date=D, number=1)
+        resp = self._post([self._aitem(self.s1, a, 'score', '8')])
+        self.assertTrue(resp.json()['success'])
+        qg = QuarterGrade.objects.get(
+            student=self.s1, subject=MATH, quarter=1)
+        self.assertEqual(qg.grade, 8)
+
+
+# ---------------------------------------------------------------------------
 # grade_entry page wiring — batched-save UI must be present in the template
 # ---------------------------------------------------------------------------
 
@@ -467,9 +680,18 @@ class DailyBatchWiringTests(GoldenBase):
             self.assertIn(marker, html)
 
     def test_legacy_single_save_endpoint_still_wired(self):
-        # Assessment-linked and quarterly cells keep the per-cell endpoint.
+        # Quarterly cells keep the per-cell endpoint.
         html = self.client.get(self.url).content.decode()
         self.assertIn(reverse('save_grade_ajax'), html)
+
+    def test_assessment_cells_ride_the_daily_batch(self):
+        # Назорат (ascore_/aatt_/abeh_) edits stage into the same pending
+        # queue and flush through the batch payload with assessment_id.
+        html = self.client.get(self.url).content.decode()
+        self.assertIn("item.params.type === 'daily'", html)
+        self.assertNotIn("!item.params.assessment_id", html)
+        self.assertIn("params.assessment_id = assessmentId", html)
+        self.assertIn("assessment_id: p.assessment_id || ''", html)
 
     def test_writes_use_immutable_page_date(self):
         # Cancelled date navigation must never desync writes: saveDaily's
@@ -497,7 +719,7 @@ class DailyBatchWiringTests(GoldenBase):
         # The pending field styling is applied before the connectivity
         # check, so offline edits show the amber state immediately.
         html = self.client.get(self.url).content.decode()
-        branch = html.index('if (!assessmentId) {')
+        branch = html.index('pushPending({name: input.name')
         pending = html.index("input.classList.add('field-pending')", branch)
         offline = html.index(
             'if (!navigator.onLine) showOfflineBanner();', branch

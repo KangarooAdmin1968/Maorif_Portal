@@ -604,7 +604,7 @@
                     {% endif %}
                 {% else %}
                     <div class="mnav-group">
-                        <div class="mnav-caption">Саҳифалар</div>
+                        <div class="mnav-caption">Саҳифаҳо</div>
                         <a class="mnav-item" href="{% url 'dashboard' %}"><span class="mnav-ic">🏠</span>Асосӣ</a>
                         <a class="mnav-item" href="{% url 'search' %}"><span class="mnav-ic">🔍</span>Ҷустуҷӯ</a>
                         <a class="mnav-item" href="{% url 'news_archive' %}"><span class="mnav-ic">📰</span>Хабарҳо</a>
@@ -729,7 +729,7 @@
     // One-tap client reset (footer button): clears everything the browser
     // remembered about the app — localStorage (incl. the offline pending
     // queue), sessionStorage, CacheStorage and the service worker — then
-    // reloads. Fixes stale-page bugs (e.g. a missing «Сабт кардан» bar)
+    // reloads. Fixes stale-page bugs (e.g. a missing unsaved-changes bar)
     // without asking the user to dig through browser settings. The
     // confirm warns that unsaved queued edits are dropped too.
     function appHardRefresh() {

@@ -879,10 +879,13 @@ class PendingQueueContractTests(GoldenBase):
 
     def test_deterministic_rejections_drop_pending(self):
         js = self._js()
-        # saveDaily + saveQuarter drop the item on success, 4xx, and
-        # business rejection; syncPending on success, 4xx, business.
-        self.assertGreaterEqual(js.count('removePending(input.name)'), 5)
+        # saveQuarter drops the item on success, 4xx, and business
+        # rejection; syncPending on success, 4xx, business. Daily and
+        # assessment cells drop inside flushDailyBatch via
+        # removePending(name) once the batch reports them saved.
+        self.assertGreaterEqual(js.count('removePending(input.name)'), 3)
         self.assertGreaterEqual(js.count('removePending(item.name)'), 3)
+        self.assertIn('removePending(name)', js)
 
     def test_offline_banner_only_for_network_errors(self):
         js = self._js()

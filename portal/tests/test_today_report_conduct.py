@@ -619,13 +619,13 @@ class JournalFrontendPinTests(GoldenBase):
             Path(settings.BASE_DIR) / 'portal' / 'templates' / 'portal' / name
         ).read_text(encoding='utf-8')
 
-    def test_inflight_guard_in_grade_entry(self):
-        # One edit -> one request: change+blur double-fire is suppressed
-        # by the in-flight marker, not by removing the blur handler.
+    def test_batch_dedup_in_grade_entry(self):
+        # One edit -> one queued item -> one request: change+blur
+        # double-fire is suppressed by pushPending replacing the pending
+        # entry with the same input name (not by removing the blur handler).
         src = self._src('grade_entry.html')
-        self.assertIn("input.dataset.inflight === value", src)
-        self.assertIn("input.dataset.inflight = value", src)
-        self.assertIn("delete input.dataset.inflight", src)
+        self.assertIn("state.pending.filter(p => p.name !== item.name)", src)
+        self.assertIn("pushPending({name: input.name", src)
         self.assertIn("'blur', () => saveDaily(el)", src)
 
     def test_untouched_behavior_excluded_from_batch_submit(self):

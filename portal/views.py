@@ -1181,9 +1181,15 @@ def _apply_grade_fields(grade, values):
 
 
 def _assessment_label(assessment):
-    """Teacher-facing Tajik label for a control assessment."""
-    label = f"Назоратӣ №{assessment.number} — {assessment.date.strftime('%d.%m')}" if assessment.number \
-        else f"Назоратӣ — {assessment.date.strftime('%d.%m')}"
+    """Teacher-facing Tajik label for a control assessment.
+
+    A typed work is named by its catalog label («Кори назоратӣ №2 —
+    15.12») so teachers never hand-type a title; untyped assessments keep
+    the legacy «Назоратӣ №N» wording.
+    """
+    base = work_type_label(assessment.work_type) or 'Назоратӣ'
+    label = f"{base} №{assessment.number} — {assessment.date.strftime('%d.%m')}" if assessment.number \
+        else f"{base} — {assessment.date.strftime('%d.%m')}"
     if assessment.title:
         label += f" {assessment.title}"
     if assessment.is_ajm:
@@ -5049,8 +5055,6 @@ def export_journal_excel(request, school_id, class_name, subject):
         label = ''
         if g.assessment_id:
             label = _assessment_label(g.assessment)
-            if g.assessment.work_type:
-                label += f' [{work_type_label(g.assessment.work_type)}]'
         ws.cell(row=idx, column=6, value=label)
         ws.cell(
             row=idx, column=7,
@@ -5101,6 +5105,13 @@ def _save_journal_cell(user, item, ctx=None, affected=None):
     never cached: every item performs its own fetch-modify-write exactly
     as before. When ctx is omitted each item gets a fresh dict, which is
     identical to the old per-item lookups.
+
+    Items carrying `assessment_id` are explicit assessment-linked cells
+    (the daily journal's Назорат mode, batched like ordinary fields):
+    they resolve the assessment via _resolve_assessment_for_grade, apply
+    the work type's component semantics (paired 8/9, converted points)
+    exactly like the save_grade_ajax assessment branch, and report the
+    authoritative score/display echo back to the caller.
     """
     ctx = {} if ctx is None else ctx
     try:
@@ -5111,9 +5122,9 @@ def _save_journal_cell(user, item, ctx=None, affected=None):
                 pk=item.get('student_id'))
             ctx[skey] = student
     except (Student.DoesNotExist, AttributeError, ValueError, TypeError):
-        return False, 'Хонанда ёфт нашуд.'
+        return False, 'Хонанда ёфт нашуд.', {}
     if student.is_archived:
-        return False, 'Хонанда ба бойгонӣ гузаронида шудааст.'
+        return False, 'Хонанда ба бойгонӣ гузаронида шудааст.', {}
     subject = normalize_subject(str(item.get('subject', '')))
     class_name = normalize_class_name(student.class_name)
     pkey = ('can_edit', student.school_id, class_name, subject)
@@ -5123,7 +5134,7 @@ def _save_journal_cell(user, item, ctx=None, affected=None):
             user, student.school, class_name, subject)
         ctx[pkey] = allowed
     if not allowed:
-        return False, 'Дастрасӣ манъ аст.'
+        return False, 'Дастрасӣ манъ аст.', {}
     ckey = ('cs', student.school_id, class_name, subject)
     cs = ctx.get(ckey, _MEMO_MISS)
     if cs is _MEMO_MISS:
@@ -5164,53 +5175,125 @@ def _save_journal_cell(user, item, ctx=None, affected=None):
                 writable = frozenset(allowed)
             ctx[wkey] = writable
         if writable is not True and student.pk not in writable:
-            return False, 'Дастрасӣ манъ аст.'
+            return False, 'Дастрасӣ манъ аст.', {}
+    explicit_assessment_id = str(item.get('assessment_id') or '').strip()
     try:
-        date = datetime.date.fromisoformat(str(item.get('date', '')))
-        scope_key = (
-            'scope', student.school_id, class_name, subject,
-            date.isoformat(), str(item.get('lesson_id') or ''),
-        )
-        outcome = ctx.get(scope_key, _MEMO_MISS)
-        if outcome is _MEMO_MISS:
-            try:
-                outcome = (True, _resolve_daily_scope(
-                    student, subject, date, item.get('lesson_id') or '',
-                    user=user, allow_control=True,
-                ))
-            except ValueError as e:
-                outcome = (False, str(e))
-            ctx[scope_key] = outcome
-        if not outcome[0]:
-            raise ValueError(outcome[1])
-        lesson = outcome[1]
+        if explicit_assessment_id:
+            # Explicit assessment-linked cell — the Assessment is
+            # authoritative for date/quarter; the lesson-less slot pipeline
+            # below is skipped. Scope checks mirror save_grade_ajax.
+            akey = ('assessment_obj', explicit_assessment_id, student.pk,
+                    subject, str(item.get('lesson_id') or ''))
+            outcome = ctx.get(akey, _MEMO_MISS)
+            if outcome is _MEMO_MISS:
+                try:
+                    outcome = (True, _resolve_assessment_for_grade(
+                        student, subject, explicit_assessment_id,
+                        item.get('lesson_id') or '', user=user))
+                except ValueError as e:
+                    outcome = (False, str(e))
+                ctx[akey] = outcome
+            if not outcome[0]:
+                raise ValueError(outcome[1])
+            assessment, lesson = outcome[1]
+            date = assessment.date
+            if date > _journal_write_today():
+                raise ValueError('Санаи ояндада хол ё давомат гузошта намешавад.')
+            if not is_school_day(date):
+                raise ValueError('Дар рӯзи таътил хол ё давомат гузошта намешавад.')
+            lock_quarter = assessment.quarter
+        else:
+            date = datetime.date.fromisoformat(str(item.get('date', '')))
+            scope_key = (
+                'scope', student.school_id, class_name, subject,
+                date.isoformat(), str(item.get('lesson_id') or ''),
+            )
+            outcome = ctx.get(scope_key, _MEMO_MISS)
+            if outcome is _MEMO_MISS:
+                try:
+                    outcome = (True, _resolve_daily_scope(
+                        student, subject, date, item.get('lesson_id') or '',
+                        user=user, allow_control=True,
+                    ))
+                except ValueError as e:
+                    outcome = (False, str(e))
+                ctx[scope_key] = outcome
+            if not outcome[0]:
+                raise ValueError(outcome[1])
+            lesson = outcome[1]
+            lock_quarter = get_date_quarter(date)
         qkey = ('qlock', student.school_id, class_name, subject,
-                get_date_quarter(date), academic_year_start(date))
+                lock_quarter, academic_year_start(date))
         locked = ctx.get(qkey, _MEMO_MISS)
         if locked is _MEMO_MISS:
             locked = is_quarter_locked(
-                student.school, class_name, subject, get_date_quarter(date),
+                student.school, class_name, subject, lock_quarter,
                 academic_year_start(date))
             ctx[qkey] = locked
         if locked:
             raise ValueError('Ин чоряк баста шудааст.')
-        # Slot-mode resolution: when the (date, lesson) column is marked
-        # Назорат, the cell writes to the control assessment's linked row —
-        # a control slot can never acquire a stray plain row. Typed works
-        # keep their dedicated daily-journal entry (component semantics
-        # are never bypassed from the month grid).
-        assessment = None
-        if cs is not None:
-            akey = ('slot_ctl', student.school_id, class_name, subject,
-                    date.isoformat(), lesson.pk if lesson else None)
-            assessment = ctx.get(akey, _MEMO_MISS)
-            if assessment is _MEMO_MISS:
-                assessment = Assessment.objects.filter(
-                    class_subject=cs, category='control',
-                    date=date, lesson=lesson).first()
-                ctx[akey] = assessment
-            if assessment is not None and assessment.work_type:
-                raise ValueError('Ин сана кори санҷишии махсус дорад — холҳоро дар журнали ҳаррӯза ворид кунед.')
+        if not explicit_assessment_id:
+            # Slot-mode resolution: when the (date, lesson) column is marked
+            # Назорат, the cell writes to the control assessment's linked row —
+            # a control slot can never acquire a stray plain row. Typed works
+            # keep their dedicated daily-journal entry (component semantics
+            # are never bypassed from the month grid).
+            assessment = None
+            if cs is not None:
+                akey = ('slot_ctl', student.school_id, class_name, subject,
+                        date.isoformat(), lesson.pk if lesson else None)
+                assessment = ctx.get(akey, _MEMO_MISS)
+                if assessment is _MEMO_MISS:
+                    assessment = Assessment.objects.filter(
+                        class_subject=cs, category='control',
+                        date=date, lesson=lesson).first()
+                    ctx[akey] = assessment
+                if assessment is not None and assessment.work_type:
+                    raise ValueError('Ин сана кори санҷишии махсус дорад — холҳоро дар журнали ҳаррӯза ворид кунед.')
+        parsed_score = parsed_components = None
+        points_a = points_p = None
+        if explicit_assessment_id:
+            # Same write semantics as the save_grade_ajax assessment branch:
+            # score text is parsed under the work type's component rules,
+            # raw test points arrive via dedicated keys and convert through
+            # the configured band table. Parsing runs BEFORE the row exists
+            # so rejected input cannot leave an empty Grade behind.
+            wt = assessment.work_type or ''
+            wt_cfg = get_work_type(wt)
+            pa_raw = str(item.get('points_achieved', '')).strip()
+            pp_raw = str(item.get('points_possible', '')).strip()
+            if pa_raw or pp_raw:
+                if wt_cfg is None or not wt_cfg.get('points_allowed'):
+                    raise ValueError('Ин навъи кор холҳои хом қабул намекунад.')
+                try:
+                    points_a = float(pa_raw)
+                    points_p = float(pp_raw)
+                except ValueError:
+                    raise ValueError('Холҳо бояд рақам бошанд.')
+                if points_p <= 0 or not (0 <= points_a <= points_p):
+                    raise ValueError('Холҳои нодуруст.')
+            if 'score' in item:
+                parsed_score, parsed_components = parse_result_input(
+                    str(item.get('score', '')).strip(),
+                    work_type=wt or None)
+            if points_p is not None and wt_cfg['semantics'] == SEMANTIC_CONVERTED:
+                # Points are authoritative for tests — a typed score must
+                # not override the converted result.
+                parsed_score = convert_test_points(points_a, points_p)
+                parsed_components = None
+            values = {
+                k: item[k]
+                for k in ('attendance', 'behavior_score', 'sticker')
+                if k in item
+            }
+        else:
+            values = {
+                k: item[k]
+                for k in ('score', 'attendance', 'behavior_score', 'sticker')
+                if k in item
+            }
+            if not is_graded_subject(subject):
+                values.pop('score', None)
         grade, _ = get_or_create_grade(
             student=student,
             subject=subject,
@@ -5221,15 +5304,15 @@ def _save_journal_cell(user, item, ctx=None, affected=None):
             defaults={'score': None, 'attendance': None,
                       'behavior_score': None, 'sticker': None},
         )
-        values = {
-            k: item[k]
-            for k in ('score', 'attendance', 'behavior_score', 'sticker')
-            if k in item
-        }
-        if not is_graded_subject(subject):
-            values.pop('score', None)
+        if explicit_assessment_id and is_graded_subject(subject) and (
+                'score' in item or points_p is not None):
+            grade.score = parsed_score
+            grade.components = parsed_components
+            grade.points_achieved = points_a
+            grade.points_possible = points_p
         kept = _apply_grade_fields(grade, values)
-        if kept and assessment is not None and 'score' in values:
+        if kept and assessment is not None and not explicit_assessment_id \
+                and 'score' in values:
             # A grid cell is always a plain single score — stale slash
             # components or test points from an earlier entry must not
             # shadow the new value.
@@ -5240,14 +5323,28 @@ def _save_journal_cell(user, item, ctx=None, affected=None):
                 grade.points_possible = None
                 grade.save(update_fields=[
                     'components', 'points_achieved', 'points_possible'])
+        extra = {}
+        if explicit_assessment_id:
+            # Authoritative echo for the batched UI: the combined score and
+            # its journal display form ('8/9' for paired works, '7' for a
+            # converted test) — the same contract save_grade_ajax returns.
+            if not kept or (grade.score is None and not grade.components):
+                extra = {'score': None, 'display': ''}
+            else:
+                extra = {
+                    'score': grade.score,
+                    'display': result_display(grade),
+                }
     except (ValueError, TypeError) as e:
-        return False, str(e)
+        return False, str(e), {}
     if affected is not None:
         info = affected.setdefault(
             student.pk, {'student': student, 'subject': subject,
                          'quarters': set()})
-        info['quarters'].add(get_date_quarter(date))
-    return True, ''
+        info['quarters'].add(
+            assessment.quarter if explicit_assessment_id
+            else get_date_quarter(date))
+    return True, '', extra
 
 
 @login_required
@@ -5283,7 +5380,7 @@ def monthly_save(request):
         with defer_quarter_recalc() as deferred:
             for item in payload:
                 key = item.get('key') if isinstance(item, dict) else None
-                ok, message = _save_journal_cell(request.user, item, ctx)
+                ok, message, _echo = _save_journal_cell(request.user, item, ctx)
                 if ok:
                     saved += 1
                     results.append({'key': key, 'ok': True})
@@ -5358,11 +5455,12 @@ def daily_save(request):
                             'message': 'Формати нодуруст.',
                         })
                         continue
-                    ok, message = _save_journal_cell(request.user, item, ctx,
-                                                     affected)
+                    ok, message, echo = _save_journal_cell(
+                        request.user, item, ctx, affected)
                     if ok:
                         saved += 1
-                        results.append({'key': item.get('key'), 'ok': True})
+                        results.append(
+                            {'key': item.get('key'), 'ok': True, **echo})
                     else:
                         results.append({
                             'key': item.get('key'), 'ok': False,
@@ -6497,6 +6595,7 @@ def assessment_save(request):
             'work_type': assessment.work_type,
             'work_type_label': work_type_label(assessment.work_type),
             'summative_scope': assessment.summative_scope,
+            'semantics': result_semantics_for(assessment).get('semantics'),
             'lesson_id': assessment.lesson_id,
         }}, status=200)
     except Exception as e:

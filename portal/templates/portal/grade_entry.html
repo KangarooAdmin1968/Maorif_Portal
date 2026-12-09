@@ -148,6 +148,12 @@ tr.drow-active > td:nth-child(1), tr.drow-active > td:nth-child(2) { background:
     <label><input type="radio" name="grade_kind" value="control" onchange="setGradeKind('control')"> Назорат</label>
     <span id="assessment-picker" style="display:none;">
       <select id="assessment-select" onchange="onAssessmentChange()"></select>
+      <select id="quick-worktype" title="Навъи кор" onchange="quickSetWorkType()">
+        <option value="">— оддӣ —</option>
+        {% for code, label in work_type_choices %}
+        <option value="{{ code }}">{{ label }}</option>
+        {% endfor %}
+      </select>
       <button type="button" class="btn btn-secondary mini-btn" onclick="editSelectedAssessment()" title="Таҳрир">✏️</button>
       <button type="button" class="btn btn-secondary mini-btn" onclick="toggleAssessmentForm(true, null)">+ Нав</button>
       <button type="button" class="btn btn-secondary mini-btn" onclick="revertSlotToCurrent()" title="Назоратро ба ҷорӣ баргардонидан — холҳо ҳифз мемонанд">⟲</button>
@@ -540,10 +546,11 @@ function updateQuarterCell(studentId, quarter, value, isLive) {
 }
 let syncRunning = false;
 function isDailyBatchItem(item) {
-    // Batched daily fields are regular (non-assessment) daily writes only;
-    // quarterly cells and assessment-linked ascore_* items keep the
-    // existing one-request-per-field replay below.
-    return !!(item && item.params && item.params.type === 'daily' && !item.params.assessment_id);
+    // Batched daily fields are all type:'daily' writes — regular cells AND
+    // assessment-linked ascore_/aatt_/abeh_ items (the Назорат mode stages
+    // the same way and flushes through one POST). Quarterly cells keep
+    // the one-request-per-field replay below.
+    return !!(item && item.params && item.params.type === 'daily');
 }
 async function syncPending() {
     if (syncRunning || !state.pending.length) return;
@@ -664,22 +671,25 @@ function setGradeKind(kind) {
   if (kind === gradeKind) return;
   if (kind === 'current' && controlDateLocked()) { updateModeHint(); return; }
   backupDrafts();
-  if (kind === 'control' && hasPending()) {
-    // Staged Ҷорӣ edits are flushed BEFORE the slot switches to Назорат —
-    // the server then converts them into control results in the same step.
+  const apply = () => {
+    if (kind === 'control') enterControlMode(); else exitControlMode();
+    gradeKind = kind;
+  };
+  if (hasPending()) {
+    // Staged edits flush BEFORE the mode switch: Ҷорӣ edits then convert
+    // into control results on assessment creation, and staged ascore_*
+    // edits land on their own assessment before inputs are renamed back.
     savePendingNow(ok => {
       if (!ok) {
-        const r = document.querySelector('input[name="grade_kind"][value="current"]');
+        const r = document.querySelector('input[name="grade_kind"][value="' + gradeKind + '"]');
         if (r) r.checked = true;
         return;
       }
-      enterControlMode();
-      gradeKind = 'control';
+      apply();
     });
     return;
   }
-  if (kind === 'control') enterControlMode(); else exitControlMode();
-  gradeKind = kind;
+  apply();
 }
 function markInputs() {
   return Array.from(document.querySelectorAll('.daily-att, .daily-behavior'));
@@ -750,6 +760,11 @@ function autoCreateControl() {
   .catch(() => { revert(); showOfflineBanner(); });
 }
 function revertSlotToCurrent() {
+  if (hasPending()) {
+    // Staged ascore_* edits would target a deleted assessment — save first.
+    savePendingNow(ok => { if (ok) revertSlotToCurrent(); });
+    return;
+  }
   const onDate = assessments.filter(a => a.date === pageDate && String(a.lesson_id || '') === selectedLessonId);
   if (onDate.length !== 1) {
     alert('Ин сана чанд кори санҷишӣ дорад — аввал онҳоро дар рӯйхат идора кунед.');
@@ -782,6 +797,12 @@ function loadAssessmentValues() {
     inp.dataset.assessmentId = aid || '';
     inp.type = 'text';
     inp.value = map[inp.dataset.studentId] || '';
+    // An unsaved draft for this exact control field wins over the stored
+    // value — nothing staged is ever silently hidden (marks below get the
+    // same overlay).
+    if (state.draft && state.draft[inp.name] !== undefined) {
+      inp.value = state.draft[inp.name];
+    }
     inp.dataset.origValue = inp.value;
     inp.disabled = !aid || locked || inp.dataset.wasDisabled === '1';
   });
@@ -806,6 +827,11 @@ function loadAssessmentValues() {
     el.dataset.origValue = el.value;
     el.disabled = !aid || locked || el.dataset.wasDisabled === '1';
   });
+  const qw = document.getElementById('quick-worktype');
+  if (qw) {
+    qw.value = a ? (a.work_type || '') : '';
+    qw.disabled = !aid || locked;
+  }
 }
 function exitControlMode() {
   document.getElementById('assessment-picker').style.display = 'none';
@@ -830,8 +856,22 @@ function exitControlMode() {
 }
 function onAssessmentChange() {
   const sel = document.getElementById('assessment-select');
-  currentAssessmentId = sel.value || null;
-  loadAssessmentValues();
+  const nextId = sel.value || null;
+  if (String(nextId || '') === String(currentAssessmentId || '')) return;
+  const doSwitch = () => {
+    currentAssessmentId = nextId;
+    loadAssessmentValues();
+  };
+  if (hasPending()) {
+    // Staged edits belong to the previous assessment — flush them before
+    // the cells are re-rendered with the next assessment's values.
+    savePendingNow(ok => {
+      if (ok) doSwitch();
+      else sel.value = currentAssessmentId || '';
+    });
+    return;
+  }
+  doSwitch();
 }
 function toggleAssessmentForm(show, assessment) {
   const form = document.getElementById('assessment-form');
@@ -846,7 +886,55 @@ function toggleAssessmentForm(show, assessment) {
   form.style.display = 'flex';
 }
 function editSelectedAssessment() { toggleAssessmentForm(true, findAssessment(currentAssessmentId)); }
+function quickSetWorkType() {
+  const sel = document.getElementById('quick-worktype');
+  const a = findAssessment(currentAssessmentId);
+  if (!a) { if (sel) sel.value = ''; return; }
+  if (sel.value === (a.work_type || '')) return;
+  if (hasPending()) {
+    // Staged edits were typed under the previous work type's rules —
+    // save them first so '8/9' is never validated against a new type.
+    savePendingNow(ok => { if (ok) quickSetWorkType(); else sel.value = a.work_type || ''; });
+    return;
+  }
+  if (!navigator.onLine) { sel.value = a.work_type || ''; showOfflineBanner(); return; }
+  // Re-save through the existing endpoint preserving title/number/АҶМ —
+  // only the work type changes; the label is auto-named («Кори назоратӣ
+  // №2 — 15.12») so teachers never type a title.
+  const params = new URLSearchParams({
+    class_subject_id: classSubjectId,
+    assessment_id: a.id,
+    date: a.date,
+    title: a.title || '',
+    number: a.number || '',
+    is_ajm: a.is_ajm ? '1' : '0',
+    work_type: sel.value,
+    lesson_id: selectedLessonId,
+  });
+  if (journalGid) params.set('group_id', journalGid);
+  fetch(assessmentSaveUrl, {method: 'POST', headers: {'X-CSRFToken': csrfToken, 'X-Requested-With': 'XMLHttpRequest'}, body: params})
+  .then(r => r.json())
+  .then(resp => {
+    if (resp.success && resp.assessment) {
+      const na = resp.assessment;
+      const idx = assessments.findIndex(x => String(x.id) === String(na.id));
+      if (idx >= 0) assessments[idx] = Object.assign({}, assessments[idx], na);
+      renderAssessmentPicker();
+      document.getElementById('assessment-select').value = String(na.id);
+      loadAssessmentValues();
+    } else {
+      alert((resp && resp.message) || 'Хатo');
+      sel.value = a.work_type || '';
+    }
+  })
+  .catch(() => { sel.value = a.work_type || ''; showOfflineBanner(); });
+}
 function deleteSelectedAssessment() {
+  if (hasPending()) {
+    // Staged ascore_* edits would target a deleted assessment — save first.
+    savePendingNow(ok => { if (ok) deleteSelectedAssessment(); });
+    return;
+  }
   const a = findAssessment(currentAssessmentId);
   if (!a) return;
   if (!confirm('«' + a.label + '» ва холҳои алоқамандаш нест карда мешаванд. Идома додан?')) return;
@@ -972,11 +1060,6 @@ function saveDaily(input) {
     if (value && !Number.isInteger(Number(value))) return;
   }
   if (value === input.dataset.origValue && !points) return;
-  // An identical request is already in flight (change+blur fire together,
-  // and blur arrives before the response updates origValue) — sending a
-  // second copy could create a duplicate Grade row server-side.
-  if (!points && input.dataset.inflight === value) return;
-  const status = document.getElementById('daily-status-' + input.dataset.rowId);
   const params = {student_id: input.dataset.studentId, subject: input.dataset.subject, date: pageDate, type: 'daily'};
   if (assessmentId) params.assessment_id = assessmentId;
   if (selectedLessonId) params.lesson_id = selectedLessonId;
@@ -988,79 +1071,13 @@ function saveDaily(input) {
   }
   pushPending({name: input.name, value: value, rowId: input.dataset.rowId, params: params});
   backupDrafts();
-  if (!assessmentId) {
-    // Normal daily fields (score/attendance/behavior) are staged into the
-    // pending queue only — one batched POST on Сабт, nothing per-cell here.
-    // The pending visual state is applied even while offline so an unsaved
-    // edit is always visible; no request is attempted without connectivity.
-    input.classList.add('field-pending');
-    updateSaveBar();
-    if (!navigator.onLine) showOfflineBanner();
-    return;
-  }
-  if (!navigator.onLine) { updateSaveBar(); showOfflineBanner(); return; }
-  // Assessment-linked ascore_* cells keep the existing immediate per-cell
-  // save (they need the live quarter recalculation in the response).
-  input.dataset.inflight = value;
-  const data = new URLSearchParams(params);
-  fetch(saveUrl, {method: 'POST', headers: {'X-CSRFToken': csrfToken, 'X-Requested-With': 'XMLHttpRequest'}, body: data})
-  .then(r => {
-    if (r.status >= 500) { const e = new Error('server'); e.serverDown = true; throw e; }
-    if (!r.ok) {
-      // Deterministic 4xx — the server rejected this request for good;
-      // retrying cannot help, so drop the queued item instead of looping.
-      delete input.dataset.inflight;
-      removePending(input.name);
-      r.json().then(j => showStatus(status, (j && j.message) || 'Хатo'))
-              .catch(() => showStatus(status, 'Хатo'));
-      return null;
-    }
-    return r.json();
-  })
-  .then(resp => {
-    delete input.dataset.inflight;
-    if (!resp) return;
-    if (resp.success) {
-      if (assessmentId && resp.score !== undefined && field === 'score') {
-        // Backend-authoritative echo: the cell shows the combined numeric
-        // result (8/9 -> 8.5); components remain stored server-side.
-        const saved = resp.score == null ? '' : String(resp.score);
-        input.value = saved;
-        input.dataset.origValue = saved;
-        if (!assessmentGrades[assessmentId]) assessmentGrades[assessmentId] = {};
-        assessmentGrades[assessmentId][input.dataset.studentId] = saved;
-      } else {
-        input.value = value;
-        input.dataset.origValue = value;
-      }
-      if (assessmentId && (field === 'attendance' || field === 'behavior_score')) {
-        // Keep the in-memory marks map in sync so switching assessments and
-        // back re-renders the just-saved value without a reload.
-        if (!assessmentMarks[assessmentId]) assessmentMarks[assessmentId] = {};
-        const mk = assessmentMarks[assessmentId][input.dataset.studentId] || {};
-        if (field === 'attendance') mk.att = value; else mk.beh = value;
-        assessmentMarks[assessmentId][input.dataset.studentId] = mk;
-      }
-      if (resp.quarter !== undefined) {
-        updateQuarterCell(input.dataset.studentId, resp.quarter, resp.quarter_value, resp.quarter_live);
-      }
-      updateCalcSpans(input.dataset.rowId, resp);
-      removePending(input.name);
-      showStatus(status, '✔ Сабт шуд!');
-    } else {
-      // HTTP 200 + success:false is a deterministic business rejection —
-      // drop the queued item; it can never succeed on replay.
-      removePending(input.name);
-      showStatus(status, resp.message || 'Хатo');
-    }
-  })
-  .catch(err => {
-    // Network failure — the item stays in the offline queue; clearing the
-    // in-flight marker lets a later blur/manual save retry the same value.
-    delete input.dataset.inflight;
-    if (err && err.serverDown) { showStatus(status, 'Сервер дастрас нест — баъдтар такрор мешавад.'); }
-    else { showStatus(status, 'Хатo'); showOfflineBanner(); }
-  });
+  // Every daily-mode field — Ҷорӣ cells and Назорат ascore_/aatt_/abeh_
+  // cells alike — is staged into the pending queue only; one batched POST
+  // on Сабт (the batch response carries the quarter recalculation and the
+  // backend's authoritative score echo for assessment cells).
+  input.classList.add('field-pending');
+  updateSaveBar();
+  if (!navigator.onLine) showOfflineBanner();
 }
 function saveQuarter(input) {
   const scoreVal = toCleanInt(input.value);
@@ -1243,11 +1260,15 @@ backupDrafts();
 updateSaveBar();
 window.addEventListener('online', syncPending);
 // A date that already has a control assessment reopens in Назорат mode;
-// the Ҷорӣ radio is locked out with an explanatory hint.
+// the Ҷорӣ radio is locked out with an explanatory hint. enterControlMode
+// is called directly (not setGradeKind): staged pending edits for this
+// slot must stay queued — flushing now would needlessly require a
+// connection at page open.
 if (dateIsControl) {
   const onDate = scopedAssessments().find(a => a.date === pageDate);
   if (onDate) currentAssessmentId = onDate.id;
-  setGradeKind('control');
+  enterControlMode();
+  gradeKind = 'control';
   const rc = document.querySelector('input[name="grade_kind"][value="control"]');
   if (rc) rc.checked = true;
 }
@@ -1345,8 +1366,10 @@ function flushDailyBatch(onDone) {
     const out = {
       key: it.name, student_id: p.student_id, subject: p.subject,
       date: p.date, lesson_id: p.lesson_id || '',
+      assessment_id: p.assessment_id || '',
     };
-    ['score', 'attendance', 'behavior_score', 'sticker'].forEach(f => {
+    ['score', 'attendance', 'behavior_score', 'sticker',
+     'points_achieved', 'points_possible'].forEach(f => {
       if (Object.prototype.hasOwnProperty.call(p, f)) out[f] = p[f];
     });
     return out;
@@ -1378,9 +1401,30 @@ function flushDailyBatch(onDone) {
         if (cur && JSON.stringify(cur.params) === JSON.stringify(sent[name])) {
           removePending(name);
           if (el) {
-            const f = ['score', 'attendance', 'behavior_score', 'sticker']
-              .find(k => Object.prototype.hasOwnProperty.call(sent[name], k));
-            if (f !== undefined) { el.value = sent[name][f]; el.dataset.origValue = String(sent[name][f]); }
+            const p = sent[name];
+            const has = k => Object.prototype.hasOwnProperty.call(p, k);
+            if (p.assessment_id && res.score !== undefined && (has('score') || has('points_possible'))) {
+              // Backend-authoritative echo for Назорат score cells: '8/9'
+              // shows the combined result (8.5), a test's raw points show
+              // the converted score — identical to the old per-cell path.
+              const saved = res.score == null ? '' : String(res.score);
+              el.value = saved;
+              el.dataset.origValue = saved;
+              if (!assessmentGrades[p.assessment_id]) assessmentGrades[p.assessment_id] = {};
+              assessmentGrades[p.assessment_id][el.dataset.studentId] = saved;
+            } else {
+              const f = ['score', 'attendance', 'behavior_score', 'sticker']
+                .find(k => has(k));
+              if (f !== undefined) { el.value = p[f]; el.dataset.origValue = String(p[f]); }
+            }
+            if (p.assessment_id && (has('attendance') || has('behavior_score'))) {
+              // Keep the in-memory marks map in sync so switching
+              // assessments and back re-renders the just-saved value.
+              if (!assessmentMarks[p.assessment_id]) assessmentMarks[p.assessment_id] = {};
+              const mk = assessmentMarks[p.assessment_id][el.dataset.studentId] || {};
+              if (has('attendance')) mk.att = p.attendance; else mk.beh = p.behavior_score;
+              assessmentMarks[p.assessment_id][el.dataset.studentId] = mk;
+            }
             el.classList.remove('field-error');
           }
           if (st) showStatus(st, '✔ Сабт шуд!');

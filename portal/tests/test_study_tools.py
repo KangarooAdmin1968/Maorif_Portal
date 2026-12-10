@@ -15,6 +15,7 @@ class StudyToolsTests(TestCase):
         self.assertContains(r, reverse('mendeleev'))
         self.assertContains(r, reverse('tools'))
         self.assertContains(r, reverse('formulas'))
+        self.assertContains(r, reverse('countries'))
 
     def test_tools_public(self):
         r = self.client.get(reverse('tools'))
@@ -28,6 +29,13 @@ class StudyToolsTests(TestCase):
         for marker in ('Математика', 'Физика', 'Теоремаи Виет',
                        'Қонуни Ом', 'Формулаҳои кӯтоҳи зарб',
                        'Тригонометрия', 'Энергияи кинетикӣ'):
+            self.assertContains(r, marker)
+
+    def test_countries_public(self):
+        r = self.client.get(reverse('countries'))
+        self.assertEqual(r.status_code, 200)
+        for marker in ('Давлат', 'Пойтахт', 'Қитъа', 'Тоҷикистон',
+                       'Душанбе', 'Аврупо', 'Уқёнус'):
             self.assertContains(r, marker)
 
     def test_mendeleev_public(self):

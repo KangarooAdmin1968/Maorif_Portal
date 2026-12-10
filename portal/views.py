@@ -11926,3 +11926,9 @@ def formulas(request):
     Real stacked fractions via inline CSS — no MathJax, no queries."""
     return render(request, 'portal/formulas.html')
 
+
+def countries(request):
+    """🗺️ Давлатҳои ҷаҳон — static country table with continent
+    filter and search; data array lives in the template."""
+    return render(request, 'portal/countries.html')
+

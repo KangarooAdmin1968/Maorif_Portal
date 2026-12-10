@@ -1534,6 +1534,11 @@ def _move_student(school, student, new_class_name, new_full_name=None,
         QuarterGrade.objects.filter(student_id=old_id).update(**quarter_update)
         StudentExemption.objects.filter(student_id=old_id).update(
             student=new_student)
+        # Keep the mobility journal linked: arrival/departure rows follow
+        # the re-keyed student (snapshots stay frozen), so quarter-scoped
+        # roster math still sees when they actually joined.
+        StudentMovement.objects.filter(student_id=old_id).update(
+            student=new_student)
         Student.all_objects.filter(id=old_id).delete()
         # QuerySet.update() bypasses the Grade signals, so the moved rows'
         # quarters are re-derived here through the same bulk pass journal

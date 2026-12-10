@@ -16,6 +16,7 @@ from .curriculum_hours import UNGRADED_SUBJECTS
 from .exemptions import active_exemption_map
 from .maorif_report import LEVELS, QUARTER_WORD_ORDINALS
 from .models import ClassSubject, Grade, Student, StudentExemption, normalize_subject
+from .movements import expected_student_ids
 from .norm_pace import (ATTENDANCE_MARKS, PACE_BEHIND, PACE_CRITICAL,
                         PACE_EXEMPT, PACE_MET, PACE_UNGRADED,
                         absence_counts, norm_pace_context)
@@ -219,8 +220,11 @@ def collect_teacher_control(school, quarter, today=None):
                 .filter(school=school, is_active=True)
                 .select_related('teacher', 'allocated_teacher')
                 .order_by('class_name', 'subject'))
+    # Quarter-aware roster: students who joined after this quarter ended
+    # are not counted — they could never hold a mark for it.
+    expected = expected_student_ids(school.id, start, end)
     roster = {r['class_name']: r['n'] for r in
-              Student.objects.filter(school=school)
+              Student.objects.filter(school=school, id__in=expected)
               .exclude(class_name='')
               .values('class_name').annotate(n=Count('id'))}
     # Exempt students (дар давлати дигар таҳсил мекунад) stay on the
@@ -229,6 +233,7 @@ def collect_teacher_control(school, quarter, today=None):
     exempt_per_class = {r['student__class_name']: r['n'] for r in
                         StudentExemption.objects
                         .filter(student__school=school,
+                                student_id__in=expected,
                                 cancelled_at__isnull=True,
                                 start_date__lte=today)
                         .exclude(end_date__lt=today)
@@ -284,14 +289,21 @@ def collect_grading_control(school, quarter, today=None):
     Both derive from the same merged marks pass the reports use, so
     the numbers always agree with the А.Ҷ.Ч. exports.
     """
-    from .views import academic_year_start  # local import avoids cycles
+    from .views import (academic_year_start,  # local imports avoid cycles
+                        academic_year_quarter_windows)
 
     ay = academic_year_start(today)
+    q_start, q_end = academic_year_quarter_windows(ay)[quarter]
+    # Roster is quarter-aware: a student who joined after this quarter
+    # ended is not counted — they could never hold a mark for it.
+    expected = expected_student_ids(school.id, q_start, q_end)
     students = {}
     per_class = defaultdict(lambda: {'total': 0, 'ungraded': [], 'low': []})
     for row in Student.objects.filter(school=school).values(
             'id', 'full_name', 'class_name'):
         if class_numeric_part(row['class_name']) not in LEVELS:
+            continue
+        if row['id'] not in expected:
             continue
         students[row['id']] = row
         per_class[row['class_name']]['total'] += 1
@@ -303,7 +315,8 @@ def collect_grading_control(school, quarter, today=None):
         school=school, is_active=True).values_list(
         'subject', flat=True)} - UNGRADED_SUBJECTS
     marks = merged_quarter_marks(
-        Student.objects.filter(school=school), subjects, quarter, ay)
+        Student.objects.filter(school=school, id__in=expected),
+        subjects, quarter, ay)
     sums = {sid: [sum(map(float, m.values())), len(m)]
             for sid, m in marks.items() if m}
     # Exempt students stay counted in totals but never land in the

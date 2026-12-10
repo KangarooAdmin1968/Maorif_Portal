@@ -12,14 +12,14 @@ from django.test import override_settings
 from django.urls import reverse
 from openpyxl import load_workbook
 
-from portal.models import QuarterLock
+from portal.models import QuarterLock, StudentMovement
 from portal.quarter_close import (archive_path, auto_close_due,
                                   collect_quarter_close,
                                   save_quarter_archive)
 
-from .helpers import (GoldenBase, MATH, TAJIK, lock_quarter,
+from .helpers import (D_Q2, GoldenBase, MATH, TAJIK, lock_quarter,
                       make_class_subject, make_grade, make_quarter_grade,
-                      make_user)
+                      make_student, make_user)
 
 
 _TMP_MEDIA = tempfile.mkdtemp(prefix='qc_archive_')
@@ -55,6 +55,22 @@ class QuarterCloseTests(GoldenBase):
         math_row = next(r for r in qs['rows']
                         if r['subject'] == MATH)
         self.assertEqual(math_row['missing'], 0)
+
+    def test_late_arrival_not_counted_as_missing(self):
+        # A student who joined in Q2 is invisible to the Q1 close
+        # preview — they could never hold a Q1 mark.
+        s4 = make_student(self.school_a, '7-А', 'Наврӯз Аҳмадов')
+        StudentMovement.objects.create(
+            school=self.school_a, student=s4,
+            student_name=s4.full_name, class_name='7-А', gender='M',
+            movement_type='arrival', date=D_Q2)
+        make_quarter_grade(self.s1, quarter=1, grade=9)
+        make_quarter_grade(self.s2, quarter=1, grade=8)
+        qs = collect_quarter_close(self.school_a, 1, self.ay)
+        math_row = next(r for r in qs['rows']
+                        if r['subject'] == MATH)
+        self.assertEqual(math_row['missing'], 0)
+        self.assertEqual(math_row['total'], 2)
 
     # ---------------------------------------------------------- close
 

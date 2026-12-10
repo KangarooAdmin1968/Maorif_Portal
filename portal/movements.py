@@ -14,6 +14,45 @@ from .models import Student, StudentMovement
 from .utils import class_numeric_part
 
 
+def expected_student_ids(school_ids, quarter_start, quarter_end):
+    """Active-student IDs expected to hold grades inside a quarter window.
+
+    A student with no «Омад» record at the school belongs to the original
+    roster (entered at year start / imported) and counts toward every
+    quarter. Otherwise they count only when a presence span — arrival to
+    the next departure, or an open arrival — overlaps the quarter: a
+    mid-year arrival is invisible to earlier quarters' «баҳо
+    нагирифтаанд» math instead of polluting stats they could never
+    influence, and a gap between departure and re-arrival is skipped too.
+    """
+    if not isinstance(school_ids, (list, tuple, set)):
+        school_ids = [school_ids]
+    events = defaultdict(list)
+    for m in (StudentMovement.objects
+              .filter(school_id__in=school_ids, student__isnull=False)
+              .order_by('date', 'id')
+              .values('student_id', 'date', 'movement_type')):
+        events[m['student_id']].append(m)
+    spans = {}
+    for sid, evs in events.items():
+        open_from, cur_spans = None, []
+        for m in evs:
+            if m['movement_type'] == 'arrival':
+                if open_from is None:
+                    open_from = m['date']
+            elif open_from is not None:
+                cur_spans.append((open_from, m['date']))
+                open_from = None
+        if open_from is not None:
+            cur_spans.append((open_from, None))
+        spans[sid] = cur_spans
+    return {r['id'] for r in
+            Student.objects.filter(school_id__in=school_ids).values('id')
+            if not spans.get(r['id'])
+            or any(a <= quarter_end and (b is None or b > quarter_start)
+                   for a, b in spans[r['id']])}
+
+
 def collect_movements(school, quarter, today=None):
     """Per-class аввал/омад/рафт/охир counts + quarter's record list."""
     from .views import academic_year_start, academic_year_quarter_windows

@@ -278,11 +278,17 @@ def excellent_ungraded_counts(schools, quarter, today=None):
     from .maorif_report import LEVELS
     from .utils import (class_numeric_part, is_non_graded,
                         normalize_class_name, normalize_subject)
-    from .views import academic_year_start
+    from .movements import expected_student_ids
+    from .views import (academic_year_start,
+                        academic_year_quarter_windows)
 
     today = today or datetime.date.today()
     ay = academic_year_start(today)
     school_ids = [s.id for s in schools]
+    # Quarter-aware roster: a student who joined after this quarter ended
+    # is not counted — they could never hold a mark for it.
+    q_start, q_end = academic_year_quarter_windows(ay)[quarter]
+    expected_ids = expected_student_ids(school_ids, q_start, q_end)
 
     # expected[sid][norm_class] = set(norm_subject) — every active
     # graded class-subject (Аълохон scope). graded_cs keeps the raw
@@ -300,7 +306,9 @@ def excellent_ungraded_counts(schools, quarter, today=None):
         if class_numeric_part(cs.class_name) in LEVELS:
             graded_cs.append((cs.school_id, cs.class_name, norm_subject))
 
-    students = list(Student.objects.filter(school_id__in=school_ids)
+    students = list(Student.objects
+                    .filter(school_id__in=school_ids,
+                            id__in=expected_ids)
                     .exclude(class_name=''))
     all_subjects = {subj for exp in expected.values()
                     for subs in exp.values() for subj in subs}

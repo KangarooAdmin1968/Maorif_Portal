@@ -6,11 +6,11 @@ students for the selected quarter.
 """
 from django.urls import reverse
 
-from portal.models import QuarterGrade
+from portal.models import QuarterGrade, StudentMovement
 
 from .helpers import (
     D_Q1, D_Q1_B, D_Q2, GoldenBase, MATH, TAJIK, make_grade,
-    make_quarter_grade, make_user,
+    make_quarter_grade, make_student, make_user,
 )
 
 
@@ -284,3 +284,47 @@ class NazoratTests(GoldenBase):
         self.assertFalse(any(r['class_name'] == '7-Б' for r in rows))
         # Un-graded subjects (СОАТИ ТАРБИЯВӢ) never appear as a gap.
         self.assertFalse(any('ТАРБИЯВ' in r['subject'] for r in rows))
+
+    def test_q2_arrival_not_ungraded_for_q1(self):
+        # Students who joined in Q2 are invisible to Q1 stats — they were
+        # not enrolled and could never hold a Q1 mark.
+        s4 = make_student(self.school_a, '7-А', 'Наврӯз Аҳмадов')
+        StudentMovement.objects.create(
+            school=self.school_a, student=s4,
+            student_name=s4.full_name, class_name='7-А', gender='M',
+            movement_type='arrival', date=D_Q2)
+        make_quarter_grade(self.s1, '7-А', MATH, 1, grade=9)
+        make_quarter_grade(self.s2, '7-А', MATH, 1, grade=8)
+        self.client.force_login(self.zavuch_a)
+        stats = self.client.get(
+            reverse('nazorat'), {'quarter': 1}).context['stats']
+        self.assertEqual(stats['totals']['total'], 2)
+        self.assertEqual(stats['totals']['ungraded'], 0)
+        # In Q2 they ARE enrolled -> counted until they get marks.
+        stats2 = self.client.get(
+            reverse('nazorat'), {'quarter': 2}).context['stats']
+        self.assertEqual(stats2['totals']['total'], 3)
+        ungraded = [n for c in stats2['classes'] for n in c['ungraded']]
+        self.assertIn('Наврӯз Аҳмадов', ungraded)
+
+    def test_teacher_gap_excludes_late_arrival(self):
+        # Same rule on the teacher-gap card: the Q2 arrival must not make
+        # Q1 look under-graded (2/2 not 2/3).
+        s4 = make_student(self.school_a, '7-А', 'Наврӯз Аҳмадов')
+        StudentMovement.objects.create(
+            school=self.school_a, student=s4,
+            student_name=s4.full_name, class_name='7-А', gender='M',
+            movement_type='arrival', date=D_Q2)
+        make_grade(self.s1, subject=MATH, score=9, date=D_Q1)
+        make_grade(self.s2, subject=MATH, score=8, date=D_Q1)
+        self.client.force_login(self.zavuch_a)
+        resp = self.client.get(reverse('nazorat'), {'quarter': 1})
+        self.assertFalse(any(r['subject'] == MATH
+                             for r in resp.context['teachers']['rows']))
+        # In Q2 the gap returns while the new student is unmarked.
+        resp = self.client.get(reverse('nazorat'), {'quarter': 2})
+        rows = [r for r in resp.context['teachers']['rows']
+                if r['subject'] == MATH]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(
+            (rows[0]['graded'], rows[0]['total']), (0, 3))

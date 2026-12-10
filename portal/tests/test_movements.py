@@ -11,7 +11,8 @@ from openpyxl import load_workbook
 
 from portal.models import Student, StudentMovement
 
-from .helpers import D_Q1, D_Q1_B, GoldenBase
+from .helpers import (D_Q1, D_Q1_B, D_Q2, D_Q3, GoldenBase,
+                      make_student)
 
 
 class MovementRecordingTests(GoldenBase):
@@ -54,6 +55,24 @@ class MovementRecordingTests(GoldenBase):
              'class_name': '7-Б'})
         self.assertFalse(
             StudentMovement.objects.filter(school=self.school_a).exists())
+
+    def test_class_transfer_relinks_movement_history(self):
+        # A move re-keys the Student row; its arrival journal must follow
+        # the new row or quarter-aware roster math loses the history.
+        StudentMovement.objects.create(
+            school=self.school_a, student=self.s1,
+            student_name=self.s1.full_name, class_name='7-А', gender='M',
+            movement_type='arrival', date=D_Q1)
+        self.client.force_login(self.zavuch_a)
+        self.client.post(
+            reverse('edit_student', args=[self.school_a.id, '7-А']),
+            {'student_id': self.s1.id, 'full_name': 'Фирӯз Раҳимов',
+             'class_name': '7-Б'})
+        moved = Student.objects.get(
+            school=self.school_a, class_name='7-Б',
+            full_name='Фирӯз Раҳимов')
+        m = StudentMovement.objects.get(school=self.school_a)
+        self.assertEqual(m.student_id, moved.id)
 
 
 class MovementJournalTests(GoldenBase):
@@ -319,3 +338,48 @@ class MovementListExportTests(GoldenBase):
         self.client.force_login(self.teacher_a)
         resp = self.client.get(reverse('movements_export'), {'quarter': 1})
         self.assertEqual(resp.status_code, 302)
+
+class ExpectedRosterTests(GoldenBase):
+    """expected_student_ids — the quarter-aware roster shared by every
+    «баҳо нагирифтаанд» count (Назорат, quarter close, АЧЧ exports)."""
+
+    def _expected(self, quarter):
+        from portal.movements import expected_student_ids
+        from portal.views import (academic_year_quarter_windows,
+                                  academic_year_start)
+        ay = academic_year_start()
+        start, end = academic_year_quarter_windows(ay)[quarter]
+        return expected_student_ids(self.school_a.id, start, end)
+
+    def _arrival(self, student, date):
+        StudentMovement.objects.create(
+            school=self.school_a, student=student,
+            student_name=student.full_name, class_name='7-А', gender='M',
+            movement_type='arrival', date=date)
+
+    def test_no_movements_count_everywhere(self):
+        for q in (1, 2, 3, 4):
+            self.assertIn(self.s1.id, self._expected(q))
+
+    def test_late_arrival_invisible_to_earlier_quarters(self):
+        # Joined in Q2 -> counts from Q2 on, never in Q1 stats.
+        s4 = make_student(self.school_a, '7-А', 'Наврӯз Аҳмадов')
+        self._arrival(s4, D_Q2)
+        self.assertNotIn(s4.id, self._expected(1))
+        self.assertIn(s4.id, self._expected(2))
+        self.assertIn(s4.id, self._expected(3))
+        # Original-roster students are untouched.
+        self.assertIn(self.s1.id, self._expected(1))
+
+    def test_departure_gap_between_quarters_not_counted(self):
+        # Present in Q1, away during Q2, back for Q3 -> Q2 skips them.
+        s4 = make_student(self.school_a, '7-А', 'Наврӯз Аҳмадов')
+        self._arrival(s4, D_Q1)
+        StudentMovement.objects.create(
+            school=self.school_a, student=s4,
+            student_name=s4.full_name, class_name='7-А', gender='M',
+            movement_type='departure', date=D_Q1_B)
+        self._arrival(s4, D_Q3)
+        self.assertIn(s4.id, self._expected(1))
+        self.assertNotIn(s4.id, self._expected(2))
+        self.assertIn(s4.id, self._expected(3))

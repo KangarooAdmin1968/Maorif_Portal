@@ -21,6 +21,7 @@ from .exemptions import active_exemption_map
 from .maorif_report import LEVELS, QUARTER_WORD_ORDINALS
 from .models import (ClassSubject, Grade, QuarterLock, Student,
                      normalize_subject)
+from .movements import expected_student_ids
 from .tajik_sort import name_key
 from .utils import class_numeric_part, get_school_number
 
@@ -72,8 +73,12 @@ def collect_quarter_close(school, quarter, year, today=None):
         locked=False).aggregate(m=Min('reopened_until'))['m']
 
     graded_css = _graded_class_subjects(school)
-    students = list(Student.objects.filter(school=school)
-                    .exclude(class_name=''))
+    # Quarter-aware roster: a student who joined after this quarter ended
+    # is not counted as missing — they could never hold a mark for it.
+    expected = expected_student_ids(school.id, start, end)
+    students = [st for st in Student.objects.filter(school=school)
+                .exclude(class_name='')
+                if st.id in expected]
     roster = defaultdict(list)
     for st in students:
         roster[st.class_name].append(st)
@@ -241,9 +246,13 @@ def build_quarter_archive(school, quarter, year):
     fill = PatternFill('solid', fgColor='E8EEF7')
     center = Alignment(horizontal='center')
 
-    students = (Student.objects.filter(school=school)
+    # The frozen sheet lists the quarter's roster: a student who joined
+    # after the quarter ended does not belong in it.
+    expected = expected_student_ids(school.id, start, end)
+    students = [st for st in Student.objects.filter(school=school)
                 .exclude(class_name='')
-                .order_by('class_name', 'full_name'))
+                .order_by('class_name', 'full_name')
+                if st.id in expected]
     classes = defaultdict(list)
     for st in students:
         classes[st.class_name].append(st)

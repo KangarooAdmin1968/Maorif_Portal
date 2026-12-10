@@ -59,16 +59,23 @@ def collect_ungraded_students(school, quarter, today=None):
     value. Students gone abroad whose documents were never withdrawn
     still sit on the roster and appear here once per missing subject.
     """
-    from .views import academic_year_start  # local import avoids cycles
+    from .views import (academic_year_start,  # local imports avoid cycles
+                        academic_year_quarter_windows)
     from .quarter_close import _graded_class_subjects
     from .class_report import merged_quarter_marks
+    from .movements import expected_student_ids
 
     ay = academic_year_start(today)
     class_subjects = _graded_class_subjects(school)
     class_names = {cs.class_name for cs in class_subjects}
     subjects = {normalize_subject(cs.subject) for cs in class_subjects}
 
-    students = [s for s in Student.objects.filter(school=school)
+    # Quarter-aware roster: a student who joined after this quarter ended
+    # never lands here — they could not hold a mark for it.
+    q_start, q_end = academic_year_quarter_windows(ay)[quarter]
+    expected = expected_student_ids(school.id, q_start, q_end)
+    students = [s for s in Student.objects.filter(
+                    school=school, id__in=expected)
                 .exclude(class_name='')
                 if normalize_class_name(s.class_name) in class_names]
     marks = merged_quarter_marks(

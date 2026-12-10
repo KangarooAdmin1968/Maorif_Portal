@@ -25,6 +25,7 @@ from .class_report import (QUARTER_ORDINALS, _director_name,
 from .curriculum_hours import UNGRADED_SUBJECTS
 from .models import (ClassSubject, Student, StudentMovement,
                      normalize_subject)
+from .movements import expected_student_ids
 from .utils import class_numeric_part, is_non_graded
 
 TEMPLATE_PATH = (
@@ -368,14 +369,17 @@ def _sum_data(items):
     return out
 
 
-def _ungraded_by_class(school, marks):
+def _ungraded_by_class(school, marks, quarter_start, quarter_end):
     """class_name -> students without any quarter mark (stored or live
     provisional) — feeds the «Баҳо нагирифтаанд» footer. Non-graded
-    (1-ум) classes are excluded: they never receive marks."""
+    (1-ум) classes are excluded: they never receive marks. Students who
+    joined after the quarter ended are skipped too — they could never
+    hold a mark for it."""
+    expected = expected_student_ids(school.id, quarter_start, quarter_end)
     graded_ids = set(marks)
     counts = defaultdict(int)
-    for s in Student.objects.filter(school=school).values(
-            'id', 'class_name'):
+    for s in Student.objects.filter(
+            school=school, id__in=expected).values('id', 'class_name'):
         if s['class_name'] and not is_non_graded(s['class_name']) \
                 and s['id'] not in graded_ids:
             counts[s['class_name']] += 1
@@ -395,8 +399,9 @@ def build_zavuch_grades_workbook(school, quarter):
         raise ZavuchReportError('Чораки нодуруст.')
 
     ay = academic_year_start()
+    windows = academic_year_quarter_windows(ay)
     levels, class_counts, moved, graded, marks = _collect_level_stats(
-        school, quarter, ay, academic_year_quarter_windows(ay))
+        school, quarter, ay, windows)
 
     wb = Workbook()
     ws = wb.active
@@ -462,7 +467,7 @@ def build_zavuch_grades_workbook(school, quarter):
     ws.cell(row=note_r, column=1,
             value=f'Баҳо нагирифтаанд дар чоряки {ordinal_w}:'
             ).font = Font(bold=True)
-    ungraded = _ungraded_by_class(school, marks)
+    ungraded = _ungraded_by_class(school, marks, *windows[quarter])
     total_u = sum(ungraded.values())
     detail = ('Ҳамаи хонандагон баҳо гирифтаанд.' if not total_u else
               ', '.join(f'{cn} ({n})' for cn, n in sorted(

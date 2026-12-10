@@ -21,6 +21,7 @@ from .class_report import _school_short_name, merged_quarter_marks
 from .curriculum_hours import UNGRADED_SUBJECTS
 from .models import (ClassSubject, School, Student,
                      normalize_subject)
+from .movements import expected_student_ids
 from .utils import academic_schools, class_numeric_part, get_school_number
 from .zavuch_report import _band, _whole_grade
 
@@ -52,17 +53,24 @@ def collect_maorif_stats(quarter, today=None):
     Built so the future quarter-closure button can persist this payload
     verbatim; the workbook builder below only reads it.
     """
-    from .views import academic_year_start  # local import avoids cycles
+    from .views import (academic_year_start,  # local imports avoid cycles
+                        academic_year_quarter_windows)
 
     ay = academic_year_start(today)
     schools = sorted(academic_schools(), key=_district_sort_key)
     school_ids = [s.id for s in schools]
 
+    # Quarter-aware roster: a student who joined after this quarter ended
+    # is not counted — they could never hold a mark for it.
+    q_start, q_end = academic_year_quarter_windows(ay)[quarter]
+    expected = expected_student_ids(school_ids, q_start, q_end)
+
     # Roster: levels 2-11 feed the table; level 1 feeds the Эзоҳ note.
     where = {}                       # student_id -> (school_id, class_name)
     roster = {s.id: {'total': 0} for s in schools}
     level1_total = level1_girls = 0
-    for row in Student.objects.filter(school_id__in=school_ids).values(
+    for row in Student.objects.filter(
+            school_id__in=school_ids, id__in=expected).values(
             'id', 'school_id', 'class_name', 'gender'):
         lvl = class_numeric_part(row['class_name'])
         if lvl == 1:
@@ -76,7 +84,8 @@ def collect_maorif_stats(quarter, today=None):
     # Per-student quarter average -> band, attributed to the school.
     # Same merged source the Ҳисобот prints: stored QuarterGrade rows
     # win, gaps take the journal's live Ҷ value.
-    students_qs = Student.objects.filter(school_id__in=school_ids)
+    students_qs = Student.objects.filter(
+        school_id__in=school_ids, id__in=expected)
     subjects = {normalize_subject(s) for s in ClassSubject.objects.filter(
         school_id__in=school_ids, is_active=True).values_list(
         'subject', flat=True)} - UNGRADED_SUBJECTS

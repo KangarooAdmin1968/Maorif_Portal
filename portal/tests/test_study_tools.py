@@ -35,7 +35,8 @@ class StudyToolsTests(TestCase):
         r = self.client.get(reverse('countries'))
         self.assertEqual(r.status_code, 200)
         for marker in ('Давлат', 'Пойтахт', 'Қитъа', 'Тоҷикистон',
-                       'Душанбе', 'Аврупо', 'Уқёнус'):
+                       'Душанбе', 'Фаластин', 'Аврупо', 'Уқёнусия',
+                       'id="world-map"', 'data-view="map"', 'Ҳамсарҳадон'):
             self.assertContains(r, marker)
 
     def test_mendeleev_public(self):

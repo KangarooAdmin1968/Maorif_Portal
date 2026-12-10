@@ -1,0 +1,286 @@
+{% extends 'portal/base.html' %}
+{% block title %}Формулаҳо{% endblock %}
+{% block extra_head %}
+<style>
+  .fm-subj { display: flex; flex-wrap: wrap; gap: .4rem; margin: .9rem 0 1rem; }
+  .fm-subj button {
+    padding: .5rem 1.1rem; border-radius: .5rem; cursor: pointer;
+    border: 1px solid #cbd5e1; color: #1e3a5f; background: #fff;
+    font-weight: 600; font-size: .95rem;
+  }
+  .fm-subj button.active { background: #003366; color: #fff; border-color: #003366; }
+  .fm-pane { display: none; }
+  .fm-pane.active { display: block; }
+  .fm-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: 1rem; }
+  .fm-chips a {
+    font-size: .78rem; padding: .25rem .7rem; border-radius: 2rem;
+    border: 1px solid #cbd5e1; color: #1e3a5f; text-decoration: none;
+    background: #fff;
+  }
+  .fm-chips a:hover { border-color: #003366; background: #f0f6ff; }
+  .fm-sec { margin-bottom: 1.4rem; }
+  .fm-sec h2 {
+    font-size: 1.02rem; color: #003366; margin: 0 0 .5rem;
+    padding-bottom: .3rem; border-bottom: 2px solid #003366;
+    scroll-margin-top: .8rem;
+  }
+  .fr {
+    display: grid; grid-template-columns: minmax(140px, .9fr) minmax(0, 1.4fr);
+    gap: .8rem; align-items: center; padding: .5rem .3rem;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .fr:hover { background: #f8fafc; }
+  .fr .fn { font-size: .87rem; color: #334155; }
+  .fr .fn small { color: #94a3b8; }
+  .fx {
+    font-family: Georgia, 'Times New Roman', serif; font-size: 1.06rem;
+    color: #0f172a;
+  }
+  .fx i { font-style: italic; }
+  /* касри ҳақиқӣ */
+  .f {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; line-height: 1.15; margin: 0 .1em;
+  }
+  .f > .n { border-bottom: 1.5px solid currentColor; padding: 0 .3em; }
+  .f > .d { padding: 0 .3em; }
+  /* илдиз */
+  .rad { text-decoration: overline; }
+  .fm-search { margin: .6rem 0 1rem; }
+  .fm-search input {
+    padding: .5rem .8rem; border: 1px solid #cbd5e1; border-radius: .45rem;
+    font-size: .92rem; min-width: 240px; width: 100%; max-width: 340px;
+  }
+  .fm-none { color: #94a3b8; padding: .6rem .3rem; display: none; }
+  @media (max-width: 640px) {
+    .fr { grid-template-columns: 1fr; gap: .15rem; }
+    .fr .fn { font-weight: 600; }
+  }
+</style>
+{% endblock %}
+{% block content %}
+<h1>📐 Формулаҳо</h1>
+<p>Формулаҳои асосии математика ва физика — аз рӯи фанҳо ва мавзӯъҳо.</p>
+
+<div class="fm-search">
+  <input id="fm-q" type="text" placeholder="Ҷустуҷӯ: номи формула…" autocomplete="off">
+</div>
+
+<div class="fm-subj">
+  <button class="active" data-pane="math">📐 Математика</button>
+  <button data-pane="phys">⚡ Физика</button>
+</div>
+
+<div class="fm-pane active" id="pane-math">
+
+  <div class="fm-chips">
+    <a href="#m-arif">Арифметика</a>
+    <a href="#m-daraj">Дараҷа ва илдиз</a>
+    <a href="#m-kz">Кӯтоҳи зарб</a>
+    <a href="#m-kv">Муодилаи квадратӣ</a>
+    <a href="#m-prog">Прогрессияҳо</a>
+    <a href="#m-trig">Тригонометрия</a>
+    <a href="#m-geo">Геометрияи ҳамворӣ</a>
+    <a href="#m-vol">Ҷисмҳо</a>
+  </div>
+
+  <div class="fm-sec" id="m-arif">
+    <h2>Арифметика ва фоизҳо</h2>
+    <div class="fr"><span class="fn">Ҷамъи касрҳо</span><span class="fx"><span class="f"><span class="n">a</span><span class="d">b</span></span> + <span class="f"><span class="n">c</span><span class="d">d</span></span> = <span class="f"><span class="n">ad + cb</span><span class="d">bd</span></span></span></div>
+    <div class="fr"><span class="fn">Зарби касрҳо</span><span class="fx"><span class="f"><span class="n">a</span><span class="d">b</span></span> · <span class="f"><span class="n">c</span><span class="d">d</span></span> = <span class="f"><span class="n">ac</span><span class="d">bd</span></span></span></div>
+    <div class="fr"><span class="fn">Тақсими касрҳо</span><span class="fx"><span class="f"><span class="n">a</span><span class="d">b</span></span> : <span class="f"><span class="n">c</span><span class="d">d</span></span> = <span class="f"><span class="n">a</span><span class="d">b</span></span> · <span class="f"><span class="n">d</span><span class="d">c</span></span></span></div>
+    <div class="fr"><span class="fn">Пропорция</span><span class="fx"><span class="f"><span class="n">a</span><span class="d">b</span></span> = <span class="f"><span class="n">c</span><span class="d">d</span></span> ⇒ a·d = b·c</span></div>
+    <div class="fr"><span class="fn">Фоизи адад</span><span class="fx">p% аз N = <span class="f"><span class="n">N · p</span><span class="d">100</span></span></span></div>
+    <div class="fr"><span class="fn">Афзоиш бо p%</span><span class="fx">N · (1 + <span class="f"><span class="n">p</span><span class="d">100</span></span>)</span></div>
+    <div class="fr"><span class="fn">Камшавӣ бо p%</span><span class="fx">N · (1 − <span class="f"><span class="n">p</span><span class="d">100</span></span>)</span></div>
+  </div>
+
+  <div class="fm-sec" id="m-daraj">
+    <h2>Дараҷа ва илдиз</h2>
+    <div class="fr"><span class="fn">Зарби дараҷаҳо</span><span class="fx">a<sup>m</sup> · a<sup>n</sup> = a<sup>m+n</sup></span></div>
+    <div class="fr"><span class="fn">Тақсими дараҷаҳо</span><span class="fx">a<sup>m</sup> : a<sup>n</sup> = a<sup>m−n</sup></span></div>
+    <div class="fr"><span class="fn">Дараҷаи дараҷа</span><span class="fx">(a<sup>m</sup>)<sup>n</sup> = a<sup>mn</sup></span></div>
+    <div class="fr"><span class="fn">Дараҷаи зарб</span><span class="fx">(a·b)<sup>n</sup> = a<sup>n</sup>·b<sup>n</sup></span></div>
+    <div class="fr"><span class="fn">Дараҷаи манфӣ</span><span class="fx">a<sup>−n</sup> = <span class="f"><span class="n">1</span><span class="d">a<sup>n</sup></span></span> <small>(a ≠ 0)</small></span></div>
+    <div class="fr"><span class="fn">Дараҷаи нол</span><span class="fx">a<sup>0</sup> = 1 <small>(a ≠ 0)</small></span></div>
+    <div class="fr"><span class="fn">Илдизи зарб</span><span class="fx">√<span class="rad">ab</span> = √<span class="rad">a</span> · √<span class="rad">b</span></span></div>
+    <div class="fr"><span class="fn">Илдизи каср</span><span class="fx">√<span class="rad">a/b</span> = <span class="f"><span class="n">√<span class="rad">a</span></span><span class="d">√<span class="rad">b</span></span></span></span></div>
+    <div class="fr"><span class="fn">Дараҷаи касрӣ</span><span class="fx">a<sup>m/n</sup> = <sup>n</sup>√<span class="rad">a<sup>m</sup></span></span></div>
+    <div class="fr"><span class="fn">Илдиз аз квадрат</span><span class="fx">√<span class="rad">a<sup>2</sup></span> = |a|</span></div>
+  </div>
+
+  <div class="fm-sec" id="m-kz">
+    <h2>Формулаҳои кӯтоҳи зарб</h2>
+    <div class="fr"><span class="fn">Квадрати ҷамъ</span><span class="fx">(a + b)<sup>2</sup> = a<sup>2</sup> + 2ab + b<sup>2</sup></span></div>
+    <div class="fr"><span class="fn">Квадрати тафовут</span><span class="fx">(a − b)<sup>2</sup> = a<sup>2</sup> − 2ab + b<sup>2</sup></span></div>
+    <div class="fr"><span class="fn">Тафовути квадратҳо</span><span class="fx">a<sup>2</sup> − b<sup>2</sup> = (a − b)(a + b)</span></div>
+    <div class="fr"><span class="fn">Куби ҷамъ</span><span class="fx">(a + b)<sup>3</sup> = a<sup>3</sup> + 3a<sup>2</sup>b + 3ab<sup>2</sup> + b<sup>3</sup></span></div>
+    <div class="fr"><span class="fn">Куби тафовут</span><span class="fx">(a − b)<sup>3</sup> = a<sup>3</sup> − 3a<sup>2</sup>b + 3ab<sup>2</sup> − b<sup>3</sup></span></div>
+    <div class="fr"><span class="fn">Ҷамъи кубҳо</span><span class="fx">a<sup>3</sup> + b<sup>3</sup> = (a + b)(a<sup>2</sup> − ab + b<sup>2</sup>)</span></div>
+    <div class="fr"><span class="fn">Тафовути кубҳо</span><span class="fx">a<sup>3</sup> − b<sup>3</sup> = (a − b)(a<sup>2</sup> + ab + b<sup>2</sup>)</span></div>
+  </div>
+
+  <div class="fm-sec" id="m-kv">
+    <h2>Муодилаи квадратӣ — ax<sup>2</sup> + bx + c = 0</h2>
+    <div class="fr"><span class="fn">Дискриминант</span><span class="fx">D = b<sup>2</sup> − 4ac</span></div>
+    <div class="fr"><span class="fn">Решаҳо</span><span class="fx">x<sub>1,2</sub> = <span class="f"><span class="n">−b ± √<span class="rad">D</span></span><span class="d">2a</span></span></span></div>
+    <div class="fr"><span class="fn">Теоремаи Виет</span><span class="fx">x<sub>1</sub> + x<sub>2</sub> = −<span class="f"><span class="n">b</span><span class="d">a</span></span> ; x<sub>1</sub>·x<sub>2</sub> = <span class="f"><span class="n">c</span><span class="d">a</span></span></span></div>
+    <div class="fr"><span class="fn">Муодилаи овардашуда x<sup>2</sup>+px+q=0</span><span class="fx">x<sub>1</sub> + x<sub>2</sub> = −p ; x<sub>1</sub>·x<sub>2</sub> = q</span></div>
+    <div class="fr"><span class="fn">Ҳалли сеҳатӣ</span><span class="fx">ax<sup>2</sup> + bx + c = a(x − x<sub>1</sub>)(x − x<sub>2</sub>)</span></div>
+  </div>
+
+  <div class="fm-sec" id="m-prog">
+    <h2>Прогрессияҳо</h2>
+    <div class="fr"><span class="fn">Арифметикӣ — ҳади n-ум</span><span class="fx">a<sub>n</sub> = a<sub>1</sub> + (n − 1)d</span></div>
+    <div class="fr"><span class="fn">Арифметикӣ — ҷамъ</span><span class="fx">S<sub>n</sub> = <span class="f"><span class="n">a<sub>1</sub> + a<sub>n</sub></span><span class="d">2</span></span> · n</span></div>
+    <div class="fr"><span class="fn">Геометрикӣ — ҳади n-ум</span><span class="fx">b<sub>n</sub> = b<sub>1</sub> · q<sup>n−1</sup></span></div>
+    <div class="fr"><span class="fn">Геометрикӣ — ҷамъ</span><span class="fx">S<sub>n</sub> = <span class="f"><span class="n">b<sub>1</sub>(q<sup>n</sup> − 1)</span><span class="d">q − 1</span></span> <small>(q ≠ 1)</small></span></div>
+  </div>
+
+  <div class="fm-sec" id="m-trig">
+    <h2>Тригонометрия</h2>
+    <div class="fr"><span class="fn">Айнияти асосӣ</span><span class="fx">sin<sup>2</sup>α + cos<sup>2</sup>α = 1</span></div>
+    <div class="fr"><span class="fn">Тангенс</span><span class="fx">tg α = <span class="f"><span class="n">sin α</span><span class="d">cos α</span></span> ; tg α · ctg α = 1</span></div>
+    <div class="fr"><span class="fn">Синуси ҷамъ/тафовут</span><span class="fx">sin(α ± β) = sin α·cos β ± cos α·sin β</span></div>
+    <div class="fr"><span class="fn">Косинуси ҷамъ/тафовут</span><span class="fx">cos(α ± β) = cos α·cos β ∓ sin α·sin β</span></div>
+    <div class="fr"><span class="fn">Кунҷи дукарата</span><span class="fx">sin 2α = 2 sin α·cos α ; cos 2α = cos<sup>2</sup>α − sin<sup>2</sup>α</span></div>
+    <div class="fr"><span class="fn">Теоремаи синусҳо</span><span class="fx"><span class="f"><span class="n">a</span><span class="d">sin A</span></span> = <span class="f"><span class="n">b</span><span class="d">sin B</span></span> = <span class="f"><span class="n">c</span><span class="d">sin C</span></span> = 2R</span></div>
+    <div class="fr"><span class="fn">Теоремаи косинусҳо</span><span class="fx">a<sup>2</sup> = b<sup>2</sup> + c<sup>2</sup> − 2bc·cos α</span></div>
+  </div>
+
+  <div class="fm-sec" id="m-geo">
+    <h2>Геометрияи ҳамворӣ</h2>
+    <div class="fr"><span class="fn">Теоремаи Пифагор</span><span class="fx">a<sup>2</sup> + b<sup>2</sup> = c<sup>2</sup></span></div>
+    <div class="fr"><span class="fn">Масоҳати секунҷа</span><span class="fx">S = <span class="f"><span class="n">a·h</span><span class="d">2</span></span> = <span class="f"><span class="n">ab·sin C</span><span class="d">2</span></span></span></div>
+    <div class="fr"><span class="fn">Формулаи Герон <small>(p — нимпериметр)</small></span><span class="fx">S = √<span class="rad">p(p−a)(p−b)(p−c)</span>, p = <span class="f"><span class="n">a+b+c</span><span class="d">2</span></span></span></div>
+    <div class="fr"><span class="fn">Мураббаъ</span><span class="fx">P = 4a ; S = a<sup>2</sup></span></div>
+    <div class="fr"><span class="fn">Росткунҷа</span><span class="fx">P = 2(a + b) ; S = ab</span></div>
+    <div class="fr"><span class="fn">Параллелограмм</span><span class="fx">S = a·h</span></div>
+    <div class="fr"><span class="fn">Ромб <small>(d — диагоналҳо)</small></span><span class="fx">S = <span class="f"><span class="n">d<sub>1</sub>·d<sub>2</sub></span><span class="d">2</span></span></span></div>
+    <div class="fr"><span class="fn">Трапетсия</span><span class="fx">S = <span class="f"><span class="n">a + b</span><span class="d">2</span></span> · h</span></div>
+    <div class="fr"><span class="fn">Дарозии давра</span><span class="fx">C = 2πr = πd</span></div>
+    <div class="fr"><span class="fn">Масоҳати доира</span><span class="fx">S = πr<sup>2</sup></span></div>
+  </div>
+
+  <div class="fm-sec" id="m-vol">
+    <h2>Ҷисмҳои геометрӣ</h2>
+    <div class="fr"><span class="fn">Параллелепипед</span><span class="fx">V = a·b·c ; S = 2(ab + bc + ac)</span></div>
+    <div class="fr"><span class="fn">Куб</span><span class="fx">V = a<sup>3</sup> ; S = 6a<sup>2</sup></span></div>
+    <div class="fr"><span class="fn">Пирамида</span><span class="fx">V = <span class="f"><span class="n">1</span><span class="d">3</span></span> S·h</span></div>
+    <div class="fr"><span class="fn">Силиндр</span><span class="fx">V = πr<sup>2</sup>h ; S<sub>атраф</sub> = 2πrh</span></div>
+    <div class="fr"><span class="fn">Конус</span><span class="fx">V = <span class="f"><span class="n">1</span><span class="d">3</span></span> πr<sup>2</sup>h</span></div>
+    <div class="fr"><span class="fn">Кура</span><span class="fx">V = <span class="f"><span class="n">4</span><span class="d">3</span></span> πr<sup>3</sup> ; S = 4πr<sup>2</sup></span></div>
+  </div>
+</div>
+
+<div class="fm-pane" id="pane-phys">
+
+  <div class="fm-chips">
+    <a href="#p-kin">Кинематика</a>
+    <a href="#p-din">Динамика</a>
+    <a href="#p-fish">Фишор</a>
+    <a href="#p-en">Энергия</a>
+    <a href="#p-har">Ҳаророт</a>
+    <a href="#p-el">Электр</a>
+    <a href="#p-mav">Мавҷҳо ва оптика</a>
+  </div>
+
+  <div class="fm-sec" id="p-kin">
+    <h2>Кинематика <small style="font-weight:400;color:#64748b">(v — суръат, s — масофа, a — шитоб, t — вақт)</small></h2>
+    <div class="fr"><span class="fn">Суръати миёна</span><span class="fx">v = <span class="f"><span class="n">s</span><span class="d">t</span></span></span></div>
+    <div class="fr"><span class="fn">Шитоб</span><span class="fx">a = <span class="f"><span class="n">v − v<sub>0</sub></span><span class="d">t</span></span></span></div>
+    <div class="fr"><span class="fn">Суръат бо шитоби доимӣ</span><span class="fx">v = v<sub>0</sub> + at</span></div>
+    <div class="fr"><span class="fn">Масофа бо шитоби доимӣ</span><span class="fx">s = v<sub>0</sub>t + <span class="f"><span class="n">at<sup>2</sup></span><span class="d">2</span></span></span></div>
+    <div class="fr"><span class="fn">Масофа бо суръатҳо</span><span class="fx">v<sup>2</sup> = v<sub>0</sub><sup>2</sup> + 2as</span></div>
+    <div class="fr"><span class="fn">Афтиши озод <small>(g ≈ 9,8 м/с²)</small></span><span class="fx">v = gt ; h = <span class="f"><span class="n">gt<sup>2</sup></span><span class="d">2</span></span></span></div>
+    <div class="fr"><span class="fn">Шитоби марказгаро</span><span class="fx">a = <span class="f"><span class="n">v<sup>2</sup></span><span class="d">r</span></span> ; v = <span class="f"><span class="n">2πr</span><span class="d">T</span></span></span></div>
+  </div>
+
+  <div class="fm-sec" id="p-din">
+    <h2>Динамика ва импульс</h2>
+    <div class="fr"><span class="fn">Қонуни дуюми Нютон</span><span class="fx">F = ma</span></div>
+    <div class="fr"><span class="fn">Вазн</span><span class="fx">P = mg</span></div>
+    <div class="fr"><span class="fn">Қувваи соиш <small>(μ — коэфф., N — қувваи такя)</small></span><span class="fx">F<sub>соиш</sub> = μN</span></div>
+    <div class="fr"><span class="fn">Қонуни Гук <small>(k — таҳҷаҳиш)</small></span><span class="fx">F = kx</span></div>
+    <div class="fr"><span class="fn">Қувваи марказгаро</span><span class="fx">F = <span class="f"><span class="n">mv<sup>2</sup></span><span class="d">r</span></span></span></div>
+    <div class="fr"><span class="fn">Импульс</span><span class="fx">p = mv</span></div>
+    <div class="fr"><span class="fn">Ҳифзи импульс</span><span class="fx">m<sub>1</sub>v<sub>1</sub> + m<sub>2</sub>v<sub>2</sub> = m<sub>1</sub>v<sub>1</sub>′ + m<sub>2</sub>v<sub>2</sub>′</span></div>
+  </div>
+
+  <div class="fm-sec" id="p-fish">
+    <h2>Фишор ва қувваи Архимед</h2>
+    <div class="fr"><span class="fn">Фишор <small>(S — масоҳат)</small></span><span class="fx">p = <span class="f"><span class="n">F</span><span class="d">S</span></span></span></div>
+    <div class="fr"><span class="fn">Фишори моеъ <small>(ρ — зичӣ, h — умқ)</small></span><span class="fx">p = ρgh</span></div>
+    <div class="fr"><span class="fn">Қувваи Архимед</span><span class="fx">F<sub>A</sub> = ρgV</span></div>
+  </div>
+
+  <div class="fm-sec" id="p-en">
+    <h2>Кор, энергия ва қувват</h2>
+    <div class="fr"><span class="fn">Кор</span><span class="fx">A = Fs</span></div>
+    <div class="fr"><span class="fn">Қувват <small>(P ё N — тавон)</small></span><span class="fx">N = <span class="f"><span class="n">A</span><span class="d">t</span></span> = Fv</span></div>
+    <div class="fr"><span class="fn">Энергияи кинетикӣ</span><span class="fx">E<sub>к</sub> = <span class="f"><span class="n">mv<sup>2</sup></span><span class="d">2</span></span></span></div>
+    <div class="fr"><span class="fn">Энергияи потенсиалӣ</span><span class="fx">E<sub>п</sub> = mgh</span></div>
+    <div class="fr"><span class="fn">К.ф.к. <small>(коэффитсиенти кори фоиданок)</small></span><span class="fx">η = <span class="f"><span class="n">A<sub>фоиданок</sub></span><span class="d">A<sub>пурра</sub></span></span> · 100%</span></div>
+  </div>
+
+  <div class="fm-sec" id="p-har">
+    <h2>Ҳаророт <small style="font-weight:400;color:#64748b">(Q — гармӣ, c — гармӣғунҷоиши хос, m — масса)</small></h2>
+    <div class="fr"><span class="fn">Гармидиҳӣ ва сардкунӣ</span><span class="fx">Q = cm(t<sub>2</sub> − t<sub>1</sub>)</span></div>
+    <div class="fr"><span class="fn">Гудохтан / сангшавӣ <small>(λ — гармии хоси гудохтан)</small></span><span class="fx">Q = λm</span></div>
+    <div class="fr"><span class="fn">Бухоршавӣ / конденсатсия <small>(L — гармии хоси бухоршавӣ)</small></span><span class="fx">Q = Lm</span></div>
+    <div class="fr"><span class="fn">Сӯзиши сӯзишворӣ <small>(q — гармии хоси сӯзиш)</small></span><span class="fx">Q = qm</span></div>
+  </div>
+
+  <div class="fm-sec" id="p-el">
+    <h2>Электр <small style="font-weight:400;color:#64748b">(I — Ҷараён, U — шиддат, R — муқовимат, q — бор)</small></h2>
+    <div class="fr"><span class="fn">Ҷараён</span><span class="fx">I = <span class="f"><span class="n">q</span><span class="d">t</span></span></span></div>
+    <div class="fr"><span class="fn">Шиддат</span><span class="fx">U = <span class="f"><span class="n">A</span><span class="d">q</span></span></span></div>
+    <div class="fr"><span class="fn">Қонуни Ом</span><span class="fx">I = <span class="f"><span class="n">U</span><span class="d">R</span></span></span></div>
+    <div class="fr"><span class="fn">Муқовимати сим <small>(ρ — муқовимати махсус)</small></span><span class="fx">R = <span class="f"><span class="n">ρl</span><span class="d">S</span></span></span></div>
+    <div class="fr"><span class="fn">Пайвасти пайдарпай</span><span class="fx">R = R<sub>1</sub> + R<sub>2</sub> ; I яксон ; U = U<sub>1</sub> + U<sub>2</sub></span></div>
+    <div class="fr"><span class="fn">Пайвасти мувозӣ</span><span class="fx"><span class="f"><span class="n">1</span><span class="d">R</span></span> = <span class="f"><span class="n">1</span><span class="d">R<sub>1</sub></span></span> + <span class="f"><span class="n">1</span><span class="d">R<sub>2</sub></span></span> ; U яксон ; I = I<sub>1</sub> + I<sub>2</sub></span></div>
+    <div class="fr"><span class="fn">Қуввати Ҷараён</span><span class="fx">P = UI = I<sup>2</sup>R = <span class="f"><span class="n">U<sup>2</sup></span><span class="d">R</span></span></span></div>
+    <div class="fr"><span class="fn">Кори Ҷараён</span><span class="fx">A = UIt = Pt</span></div>
+    <div class="fr"><span class="fn">Қонуни Ҷоул–Ленс</span><span class="fx">Q = I<sup>2</sup>Rt</span></div>
+    <div class="fr"><span class="fn">Қонуни Кулон <small>(k ≈ 9·10<sup>9</sup>)</small></span><span class="fx">F = <span class="f"><span class="n">kq<sub>1</sub>q<sub>2</sub></span><span class="d">r<sup>2</sup></span></span></span></div>
+  </div>
+
+  <div class="fm-sec" id="p-mav">
+    <h2>Мавҷҳо ва оптика</h2>
+    <div class="fr"><span class="fn">Дарозии мавҷ <small>(λ — мавҷ, ν — басомад, T — давр)</small></span><span class="fx">λ = vT = <span class="f"><span class="n">v</span><span class="d">ν</span></span></span></div>
+    <div class="fr"><span class="fn">Басомад ва давр</span><span class="fx">ν = <span class="f"><span class="n">1</span><span class="d">T</span></span></span></div>
+    <div class="fr"><span class="fn">Қонуни шикасти рӯшноӣ</span><span class="fx">n = <span class="f"><span class="n">sin α</span><span class="d">sin β</span></span> = <span class="f"><span class="n">v<sub>1</sub></span><span class="d">v<sub>2</sub></span></span></span></div>
+    <div class="fr"><span class="fn">Линзаи тунук</span><span class="fx"><span class="f"><span class="n">1</span><span class="d">F</span></span> = <span class="f"><span class="n">1</span><span class="d">d</span></span> + <span class="f"><span class="n">1</span><span class="d">f</span></span></span></div>
+  </div>
+</div>
+
+<div class="fm-none" id="fm-none">Ҳеҷ чиз ёфт нашуд — ҷустуҷӯро кӯтоҳтар кунед.</div>
+
+<script>
+document.querySelectorAll('.fm-subj button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('.fm-subj button').forEach(function (x) {
+      x.classList.toggle('active', x === b); });
+    document.querySelectorAll('.fm-pane').forEach(function (p) {
+      p.classList.toggle('active', p.id === 'pane-' + b.dataset.pane); });
+  });
+});
+document.getElementById('fm-q').addEventListener('input', function () {
+  var q = this.value.trim().toLowerCase();
+  var any = false;
+  document.querySelectorAll('.fr').forEach(function (r) {
+    var hit = !q || r.querySelector('.fn').textContent.toLowerCase()
+      .indexOf(q) !== -1;
+    r.style.display = hit ? '' : 'none';
+    if (hit) any = true;
+  });
+  document.getElementById('fm-none').style.display = any ? 'none' : 'block';
+  document.querySelectorAll('.fm-sec').forEach(function (s) {
+    var vis = false;
+    s.querySelectorAll('.fr').forEach(function (r) {
+      if (r.style.display !== 'none') vis = true; });
+    s.style.display = vis ? '' : 'none';
+  });
+});
+</script>
+{% endblock %}

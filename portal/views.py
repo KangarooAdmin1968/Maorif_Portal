@@ -11920,3 +11920,9 @@ def tools(request):
     Everything runs in the browser; the page is one static template."""
     return render(request, 'portal/tools.html')
 
+
+def formulas(request):
+    """📐 Формулаҳо — математика ва физика аз рӯи мавзӯъҳо.
+    Real stacked fractions via inline CSS — no MathJax, no queries."""
+    return render(request, 'portal/formulas.html')
+

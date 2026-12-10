@@ -119,6 +119,7 @@ path('schools/home-education/edit/', views.home_education_edit, name='home_educa
     path('news/', views.news_archive, name='news_archive'),
     path('study/', views.study_tools, name='study_tools'),
     path('study/mendeleev/', views.mendeleev, name='mendeleev'),
+    path('study/tools/', views.tools, name='tools'),
     path('news/<int:pk>/', views.news_detail, name='news_detail'),
     path('news/manage/', views.news_admin, name='news_admin'),
     path('news/manage/new/', views.news_create, name='news_create'),

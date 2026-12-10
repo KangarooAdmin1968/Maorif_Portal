@@ -11914,3 +11914,9 @@ def mendeleev(request):
     client-side data array inside the template; zero queries."""
     return render(request, 'portal/mendeleev.html')
 
+
+def tools(request):
+    """🧮 Воситаҳо — ҳисобкунак, табдилдиҳии андозаҳо ва ҷадвали зарб.
+    Everything runs in the browser; the page is one static template."""
+    return render(request, 'portal/tools.html')
+

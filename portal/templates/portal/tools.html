@@ -1,0 +1,332 @@
+{% extends 'portal/base.html' %}
+{% block title %}Воситаҳо{% endblock %}
+{% block extra_head %}
+<style>
+  .tl-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: .9rem 0 1.25rem; }
+  .tl-tabs button {
+    padding: .45rem 1rem; border-radius: .5rem; cursor: pointer;
+    border: 1px solid #cbd5e1; color: #1e3a5f; background: #fff;
+    font-weight: 600; font-size: .92rem;
+  }
+  .tl-tabs button.active { background: #003366; color: #fff; border-color: #003366; }
+  .tl-pane { display: none; }
+  .tl-pane.active { display: block; }
+
+  /* Ҳисобкунак */
+  .calc { max-width: 300px; }
+  .calc-screen {
+    background: #0f172a; color: #fff; border-radius: .5rem; padding: .8rem .9rem;
+    text-align: right; font-size: 1.7rem; font-weight: 600; min-height: 2.6rem;
+    overflow-x: auto; white-space: nowrap; margin-bottom: .5rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
+  .calc-grid button {
+    padding: .75rem 0; font-size: 1.15rem; font-weight: 600; cursor: pointer;
+    border: 1px solid #cbd5e1; border-radius: .45rem; background: #fff;
+  }
+  .calc-grid button:hover { background: #f0f6ff; }
+  .calc-grid button.op { background: #e0f2fe; border-color: #7dd3fc; color: #075985; }
+  .calc-grid button.eq { background: #003366; color: #fff; border-color: #003366; }
+  .calc-grid button.fn { background: #f1f5f9; color: #475569; }
+
+  /* Табдилдиҳӣ */
+  .conv { max-width: 520px; }
+  .conv-cats { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .9rem; }
+  .conv-cats button {
+    padding: .4rem .9rem; border-radius: 2rem; cursor: pointer; font-size: .85rem;
+    border: 1px solid #cbd5e1; background: #fff; color: #1e3a5f; font-weight: 600;
+  }
+  .conv-cats button.active { background: #0ea5e9; color: #fff; border-color: #0ea5e9; }
+  .conv-row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+  .conv-row input, .conv-row select {
+    padding: .55rem .7rem; border: 1px solid #cbd5e1; border-radius: .45rem;
+    font-size: 1rem;
+  }
+  .conv-row input { width: 140px; font-variant-numeric: tabular-nums; }
+  .conv-result {
+    margin-top: .9rem; background: #f0fdf4; border: 1px solid #86efac;
+    border-radius: .5rem; padding: .7rem 1rem; font-size: 1.05rem; color: #166534;
+  }
+  .conv-result b { font-variant-numeric: tabular-nums; }
+
+  /* Ҷадвали зарб */
+  .mt-modes { display: flex; gap: .4rem; margin-bottom: .9rem; }
+  .mt-modes button {
+    padding: .4rem .9rem; border-radius: .5rem; cursor: pointer; font-size: .85rem;
+    border: 1px solid #cbd5e1; background: #fff; color: #1e3a5f; font-weight: 600;
+  }
+  .mt-modes button.active { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+  .mt-table { display: grid; grid-template-columns: repeat(11, minmax(34px,1fr));
+    gap: 2px; max-width: 560px; }
+  .mt-table div {
+    aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+    font-size: .78rem; border-radius: .25rem; font-variant-numeric: tabular-nums;
+  }
+  .mt-table .hd { background: #003366; color: #fff; font-weight: 700; }
+  .mt-table .cl { background: #fff; border: 1px solid #e5e7eb; }
+  .mt-table .cl.lit { background: #ede9fe; border-color: #a78bfa; font-weight: 700; }
+  .mt-quiz { max-width: 420px; }
+  .mt-q {
+    font-size: 2rem; font-weight: 700; text-align: center; color: #003366;
+    margin: 1rem 0 .6rem; font-variant-numeric: tabular-nums;
+  }
+  .mt-quiz .row { display: flex; gap: .5rem; }
+  .mt-quiz input {
+    flex: 1; padding: .6rem .8rem; font-size: 1.2rem; text-align: center;
+    border: 1px solid #cbd5e1; border-radius: .45rem;
+  }
+  .mt-quiz button.go {
+    padding: .6rem 1.2rem; font-size: 1rem; font-weight: 700; cursor: pointer;
+    background: #7c3aed; color: #fff; border: none; border-radius: .45rem;
+  }
+  .mt-msg { min-height: 1.4rem; margin-top: .6rem; font-weight: 600; }
+  .mt-msg.ok { color: #16a34a; }
+  .mt-msg.bad { color: #dc2626; }
+  .mt-score { color: #64748b; font-size: .9rem; margin-top: .3rem; }
+</style>
+{% endblock %}
+{% block content %}
+<h1>🧮 Воситаҳо</h1>
+<p>Ҳама воситаҳо дар браузери шумо кор мекунанд — фавран ва бе интернет (пас аз бори аввал кушодан).</p>
+
+<div class="tl-tabs">
+  <button class="active" data-pane="calc">🧮 Ҳисобкунак</button>
+  <button data-pane="conv">📏 Андозаҳо</button>
+  <button data-pane="mult">✖️ Ҷадвали зарб</button>
+</div>
+
+<div class="tl-pane active" id="pane-calc">
+  <div class="calc">
+    <div class="calc-screen" id="calc-screen">0</div>
+    <div class="calc-grid" id="calc-grid"></div>
+  </div>
+</div>
+
+<div class="tl-pane" id="pane-conv">
+  <div class="conv">
+    <div class="conv-cats" id="conv-cats"></div>
+    <div class="conv-row">
+      <input id="conv-val" type="number" value="1" inputmode="decimal">
+      <select id="conv-from"></select>
+      <span>ба</span>
+      <select id="conv-to"></select>
+    </div>
+    <div class="conv-result" id="conv-result"></div>
+  </div>
+</div>
+
+<div class="tl-pane" id="pane-mult">
+  <div class="mt-modes">
+    <button class="active" data-mode="table">Ҷадвал</button>
+    <button data-mode="quiz">Машқ</button>
+  </div>
+  <div id="mt-table-box"><div class="mt-table" id="mt-table"></div></div>
+  <div id="mt-quiz-box" style="display:none">
+    <div class="mt-quiz">
+      <div class="mt-q" id="mt-q"></div>
+      <div class="row">
+        <input id="mt-ans" type="number" inputmode="numeric" placeholder="Ҷавоб">
+        <button class="go" id="mt-go">Ҷавоб</button>
+      </div>
+      <div class="mt-msg" id="mt-msg"></div>
+      <div class="mt-score">Дуруст: <b id="mt-ok">0</b> · Хато: <b id="mt-no">0</b></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- табҳо ---
+document.querySelectorAll('.tl-tabs button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('.tl-tabs button').forEach(function (x) {
+      x.classList.toggle('active', x === b); });
+    document.querySelectorAll('.tl-pane').forEach(function (p) {
+      p.classList.toggle('active', p.id === 'pane-' + b.dataset.pane); });
+  });
+});
+
+// --- ҳисобкунак ---
+(function () {
+  var screen = document.getElementById('calc-screen');
+  var expr = '';
+  var KEYS = [
+    ['C', 'fn'], ['⌫', 'fn'], ['%', 'op'], ['÷', 'op'],
+    ['7', ''], ['8', ''], ['9', ''], ['×', 'op'],
+    ['4', ''], ['5', ''], ['6', ''], ['−', 'op'],
+    ['1', ''], ['2', ''], ['3', ''], ['+', 'op'],
+    ['±', 'fn'], ['0', ''], ['.', ''], ['=', 'eq']
+  ];
+  function show(v) { screen.textContent = v === '' ? '0' : v; }
+  function calc() {
+    var e = expr.replace(/×/g, '*').replace(/−/g, '-').replace(/÷/g, '/')
+      .replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+    if (!/^[0-9+\-*/.() ]+$/.test(e)) return null;
+    try {
+      var r = Function('"use strict"; return (' + e + ')')();
+      if (typeof r !== 'number' || !isFinite(r)) return null;
+      return Math.round(r * 1e10) / 1e10;
+    } catch (err) { return null; }
+  }
+  KEYS.forEach(function (k) {
+    var b = document.createElement('button');
+    b.textContent = k[0];
+    if (k[1]) b.className = k[1];
+    b.addEventListener('click', function () {
+      var t = k[0];
+      if (t === 'C') expr = '';
+      else if (t === '⌫') expr = expr.slice(0, -1);
+      else if (t === '±') expr = expr.startsWith('-') ? expr.slice(1) : '-' + expr;
+      else if (t === '=') {
+        var r = calc();
+        if (r === null) { screen.textContent = 'Хато'; return; }
+        expr = String(r);
+      }
+      else expr += t;
+      show(expr);
+    });
+    document.getElementById('calc-grid').appendChild(b);
+  });
+})();
+
+// --- табдилдиҳии андозаҳо ---
+(function () {
+  var CATS = {
+    len:  { name: 'Дарозӣ', base: 'метр',
+            u: { 'мм': .001, 'см': .01, 'дм': .1, 'м': 1, 'км': 1000 } },
+    mass: { name: 'Масса', base: 'грамм',
+            u: { 'мг': .001, 'г': 1, 'кг': 1000, 'т': 1e6 } },
+    vol:  { name: 'Ҳаҷм', base: 'литр',
+            u: { 'мл': .001, 'л': 1, 'м³': 1000 } },
+    time: { name: 'Вақт', base: 'сония',
+            u: { 'сония': 1, 'дақиқа': 60, 'соат': 3600,
+                 'рӯз': 86400, 'ҳафта': 604800 } },
+    temp: { name: 'Ҳарорат', u: { '°C': 1, '°F': 1, 'K': 1 } }
+  };
+  var cat = 'len';
+  var catsBox = document.getElementById('conv-cats');
+  var from = document.getElementById('conv-from');
+  var to = document.getElementById('conv-to');
+  var val = document.getElementById('conv-val');
+  var res = document.getElementById('conv-result');
+
+  Object.keys(CATS).forEach(function (k) {
+    var b = document.createElement('button');
+    b.textContent = CATS[k].name;
+    b.dataset.cat = k;
+    if (k === cat) b.classList.add('active');
+    b.addEventListener('click', function () {
+      cat = k;
+      catsBox.querySelectorAll('button').forEach(function (x) {
+        x.classList.toggle('active', x === b); });
+      fillUnits(); convert();
+    });
+    catsBox.appendChild(b);
+  });
+
+  function fillUnits() {
+    from.innerHTML = ''; to.innerHTML = '';
+    Object.keys(CATS[cat].u).forEach(function (u) {
+      from.add(new Option(u, u)); to.add(new Option(u, u));
+    });
+    to.selectedIndex = Math.min(1, to.options.length - 1);
+  }
+
+  function fmt(n) {
+    if (n === 0) return '0';
+    var s = Math.abs(n) >= 1e6 || Math.abs(n) < 1e-4
+      ? n.toExponential(6) : String(Math.round(n * 1e8) / 1e8);
+    return s;
+  }
+
+  function convert() {
+    var v = parseFloat(val.value);
+    if (isNaN(v)) { res.innerHTML = 'Ададро ворид кунед'; return; }
+    var out;
+    if (cat === 'temp') {
+      var c = from.value === '°C' ? v :
+              from.value === '°F' ? (v - 32) * 5 / 9 : v - 273.15;
+      out = to.value === '°C' ? c :
+            to.value === '°F' ? c * 9 / 5 + 32 : c + 273.15;
+    } else {
+      var u = CATS[cat].u;
+      out = v * u[from.value] / u[to.value];
+    }
+    res.innerHTML = '<b>' + fmt(out) + '</b> ' + to.value +
+      ' <span style="color:#64748b;font-weight:400">= ' + fmt(v) + ' ' +
+      from.value + '</span>';
+  }
+
+  [val, from, to].forEach(function (el) {
+    el.addEventListener('input', convert);
+    el.addEventListener('change', convert);
+  });
+  fillUnits(); convert();
+})();
+
+// --- ҷадвали зарб ---
+(function () {
+  var table = document.getElementById('mt-table');
+  table.appendChild(headCell('×'));
+  for (var i = 1; i <= 10; i++) table.appendChild(headCell(i));
+  for (var r = 1; r <= 10; r++) {
+    table.appendChild(headCell(r));
+    for (var c = 1; c <= 10; c++) {
+      var d = document.createElement('div');
+      d.className = 'cl';
+      d.textContent = r * c;
+      (function (rr, cc, cell) {
+        cell.addEventListener('click', function () {
+          document.querySelectorAll('#mt-table .cl.lit').forEach(function (x) {
+            x.classList.remove('lit'); });
+          cell.classList.add('lit');
+        });
+      })(r, c, d);
+      table.appendChild(d);
+    }
+  }
+  function headCell(t) {
+    var d = document.createElement('div');
+    d.className = 'hd'; d.textContent = t; return d;
+  }
+
+  // машқ
+  var qBox = document.getElementById('mt-q'), msg = document.getElementById('mt-msg');
+  var ans = document.getElementById('mt-ans');
+  var okN = 0, noN = 0, a = 0, b = 0;
+  function next() {
+    a = 2 + Math.floor(Math.random() * 9);
+    b = 2 + Math.floor(Math.random() * 9);
+    qBox.textContent = a + ' × ' + b + ' = ?';
+    ans.value = ''; msg.textContent = ''; ans.focus();
+  }
+  function check() {
+    if (ans.value === '') return;
+    if (parseInt(ans.value, 10) === a * b) {
+      okN++; msg.textContent = 'Дуруст! ' + a + ' × ' + b + ' = ' + (a * b);
+      msg.className = 'mt-msg ok';
+    } else {
+      noN++; msg.textContent = 'Нодуруст. Ҷавоби дуруст: ' + (a * b);
+      msg.className = 'mt-msg bad';
+    }
+    document.getElementById('mt-ok').textContent = okN;
+    document.getElementById('mt-no').textContent = noN;
+    setTimeout(next, 900);
+  }
+  document.getElementById('mt-go').addEventListener('click', check);
+  ans.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') check(); });
+
+  document.querySelectorAll('.mt-modes button').forEach(function (bt) {
+    bt.addEventListener('click', function () {
+      document.querySelectorAll('.mt-modes button').forEach(function (x) {
+        x.classList.toggle('active', x === bt); });
+      var quiz = bt.dataset.mode === 'quiz';
+      document.getElementById('mt-table-box').style.display = quiz ? 'none' : '';
+      document.getElementById('mt-quiz-box').style.display = quiz ? '' : 'none';
+      if (quiz && qBox.textContent === '') next();
+    });
+  });
+})();
+</script>
+{% endblock %}

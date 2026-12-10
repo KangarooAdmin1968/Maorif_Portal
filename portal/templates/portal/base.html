@@ -558,6 +558,7 @@
                         <a class="mnav-item" href="{% url 'search' %}"><span class="mnav-ic">🔍</span>Ҷустуҷӯ</a>
                         <a class="mnav-item" href="{% url 'video_lessons' %}"><span class="mnav-ic">🎬</span>Дарсҳои видеоӣ</a>
                         <a class="mnav-item" href="{% url 'textbooks' %}"><span class="mnav-ic">📚</span>Китобхона</a>
+                        <a class="mnav-item" href="{% url 'study_tools' %}"><span class="mnav-ic">📖</span>Маводи маълумотӣ</a>
                         {% if user.is_superuser or user.is_staff or user_role == 'director' %}
                             <a class="mnav-item" href="{% url 'news_admin' %}"><span class="mnav-ic">📰</span>Ахбор ва хабарҳо</a>
                         {% else %}
@@ -610,6 +611,7 @@
                         <a class="mnav-item" href="{% url 'news_archive' %}"><span class="mnav-ic">📰</span>Хабарҳо</a>
                         <a class="mnav-item" href="{% url 'video_lessons' %}"><span class="mnav-ic">🎬</span>Дарсҳои видеоӣ</a>
                         <a class="mnav-item" href="{% url 'textbooks' %}"><span class="mnav-ic">📚</span>Китобхона</a>
+                        <a class="mnav-item" href="{% url 'study_tools' %}"><span class="mnav-ic">📖</span>Маводи маълумотӣ</a>
                         <a class="mnav-item" href="{% url 'parent_feedback' %}"><span class="mnav-ic">💬</span>Фикрҳои волидон</a>
                         <button type="button" class="mnav-item"
                                 onclick="if(window.mnavClose)mnavClose();openParentModal()">

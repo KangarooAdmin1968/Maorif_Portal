@@ -1,0 +1,65 @@
+{% extends 'portal/base.html' %}
+{% block title %}Маводи маълумотӣ{% endblock %}
+{% block extra_head %}
+<style>
+  .st-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: .8rem; margin-top: 1.25rem;
+  }
+  .st-card {
+    display: flex; gap: .75rem; align-items: flex-start; background: #fff;
+    border: 1px solid #e5e7eb; border-radius: .7rem; padding: 1rem 1.1rem;
+    text-decoration: none; color: #1e3a5f;
+    transition: box-shadow .15s ease, border-color .15s ease;
+  }
+  .st-card:hover { border-color: #003366; box-shadow: 0 2px 10px rgba(0,51,102,.12); }
+  .st-card .ico { font-size: 1.6rem; line-height: 1.2; }
+  .st-card h3 { margin: 0 0 .25rem; font-size: 1rem; color: #003366; }
+  .st-card p { margin: 0; font-size: .85rem; color: #475569; }
+  .st-card.soon { opacity: .62; }
+  .st-card.soon:hover { border-color: #e5e7eb; box-shadow: none; cursor: default; }
+  .st-tag {
+    display: inline-block; margin-top: .4rem; font-size: .72rem; font-weight: 600;
+    color: #0369a1; background: #e0f2fe; border-radius: 1rem; padding: .1rem .55rem;
+  }
+</style>
+{% endblock %}
+{% block content %}
+<h1>📖 Маводи маълумотӣ</h1>
+<p>Маълумотномаҳо ва воситаҳои ройгон барои хонандагон, омӯзгорон ва волидон —
+бе воридшавӣ кор мекунад.</p>
+
+<div class="st-grid">
+  <a class="st-card" href="{% url 'mendeleev' %}">
+    <span class="ico">🧪</span>
+    <div>
+      <h3>Ҷадвали Менделеев</h3>
+      <p>118 элемент — ном, рақам, масса ва валентӣ; элементро пахш кунед.</p>
+    </div>
+  </a>
+  <div class="st-card soon">
+    <span class="ico">📐</span>
+    <div>
+      <h3>Формулаҳо</h3>
+      <p>Математика ва физика — аз рӯи синфҳо: 5–6, 7–9, 10–11.</p>
+      <span class="st-tag">Тайёр карда мешавад</span>
+    </div>
+  </div>
+  <div class="st-card soon">
+    <span class="ico">🧮</span>
+    <div>
+      <h3>Воситаҳо</h3>
+      <p>Ҳисобкунак, табдилдиҳии андозаҳо ва ҷадвали зарб.</p>
+      <span class="st-tag">Тайёр карда мешавад</span>
+    </div>
+  </div>
+  <div class="st-card soon">
+    <span class="ico">🗺️</span>
+    <div>
+      <h3>Давлатҳои ҷаҳон</h3>
+      <p>Ном, пойтахт, аҳолӣ ва масоҳати ҳар давлат.</p>
+      <span class="st-tag">Тайёр карда мешавад</span>
+    </div>
+  </div>
+</div>
+{% endblock %}

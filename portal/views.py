@@ -11260,7 +11260,7 @@ def backup_download(request):
     if not cache.add(lock_key, 1, 300):
         messages.warning(
             request,
-            'Бэкап тайёрланмоқда — бир дақиқадан сўнг такрор кунед.')
+            'Бэкап тайёр карда мешавад — пас аз як дақиқа такрор кунед.')
         return redirect('dashboard')
 
     try:
@@ -11269,7 +11269,7 @@ def backup_download(request):
         if shutil.disk_usage(backup_dir).free < db_size * 2:
             messages.error(
                 request,
-                'Дискда етарли жой йўқ — бэкап яратиб бўлмади.')
+                'Дар диск ҷойи кифоя нест — бэкап яратан ғайриимкон аст.')
             return redirect('dashboard')
 
         # Keep at most two snapshots on disk before writing another ~1GB.
@@ -11898,4 +11898,19 @@ def lib_download(request, filename):
         return HttpResponseBadRequest('invalid filename')
     return redirect(
         f'https://maorif.tj/storage/libraries/{filename}')
+
+
+def study_tools(request):
+    """📖 Маводи маълумотӣ — hub of free student reference tools.
+
+    Public (no login) like textbooks/video lessons — and every resource
+    is a plain static page: no database queries, no migrations, no load
+    on the shared box, works offline via the PWA service worker."""
+    return render(request, 'portal/study_index.html')
+
+
+def mendeleev(request):
+    """🧪 Interactive periodic table — all 118 elements live in a
+    client-side data array inside the template; zero queries."""
+    return render(request, 'portal/mendeleev.html')
 

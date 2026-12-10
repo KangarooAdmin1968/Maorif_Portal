@@ -1,0 +1,317 @@
+{% extends 'portal/base.html' %}
+{% block title %}Ҷадвали Менделеев{% endblock %}
+{% block extra_head %}
+<style>
+  .md-layout {
+    display: grid; grid-template-columns: minmax(0,1fr) 300px;
+    gap: 1.25rem; align-items: start;
+  }
+  .pt-scroll { overflow-x: auto; padding-bottom: .5rem; }
+  .pt-grid {
+    display: grid; grid-template-columns: repeat(18, minmax(46px, 1fr));
+    gap: 3px; min-width: 860px;
+  }
+  .pt-cell {
+    border: 1px solid #cbd5e1; border-radius: .3rem; padding: .15rem .2rem;
+    text-align: center; cursor: pointer; background: #fff;
+    display: flex; flex-direction: column; justify-content: space-between;
+    min-height: 52px; transition: transform .08s ease, box-shadow .08s ease;
+    user-select: none;
+  }
+  .pt-cell:hover { transform: scale(1.12); box-shadow: 0 2px 8px rgba(0,0,0,.18); z-index: 2; }
+  .pt-cell.selected { outline: 2.5px solid #003366; z-index: 1; }
+  .pt-cell.dim { opacity: .25; }
+  .pt-cell .z { font-size: .58rem; color: #475569; text-align: left; line-height: 1; }
+  .pt-cell .sym { font-weight: 700; font-size: .92rem; line-height: 1.15; }
+  .pt-cell .nm { font-size: .5rem; color: #334155; line-height: 1.05; word-break: break-word; }
+  .pt-gap {
+    border: 1px dashed #cbd5e1; border-radius: .3rem; min-height: 52px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: .55rem; color: #64748b; cursor: pointer;
+  }
+  .pt-gap:hover { background: #f1f5f9; }
+  .pt-gap b { font-size: .68rem; color: #334155; }
+  .pt-cell[data-cat="alk"] { background: #fecaca; border-color: #ef4444; }
+  .pt-cell[data-cat="aem"] { background: #fed7aa; border-color: #f97316; }
+  .pt-cell[data-cat="tm"]  { background: #bfdbfe; border-color: #3b82f6; }
+  .pt-cell[data-cat="ptm"] { background: #bae6fd; border-color: #0ea5e9; }
+  .pt-cell[data-cat="md"]  { background: #d9f99d; border-color: #84cc16; }
+  .pt-cell[data-cat="nm"]  { background: #bbf7d0; border-color: #22c55e; }
+  .pt-cell[data-cat="hal"] { background: #99f6e4; border-color: #14b8a6; }
+  .pt-cell[data-cat="ng"]  { background: #e9d5ff; border-color: #a855f7; }
+  .pt-cell[data-cat="lan"] { background: #fbcfe8; border-color: #ec4899; }
+  .pt-cell[data-cat="act"] { background: #fecdd3; border-color: #f43f5e; }
+
+  .el-card {
+    background: #fff; border: 2px solid #cbd5e1; border-radius: .7rem;
+    padding: 1rem 1.1rem; position: sticky; top: .75rem;
+  }
+  .el-card .head { display: flex; align-items: baseline; gap: .6rem; }
+  .el-card .big {
+    font-size: 2rem; font-weight: 700; line-height: 1; color: #003366;
+  }
+  .el-card .hname { font-size: 1.15rem; font-weight: 600; }
+  .el-card dl { display: grid; grid-template-columns: auto 1fr; gap: .2rem .7rem;
+    margin: .8rem 0 0; font-size: .86rem; }
+  .el-card dt { color: #64748b; }
+  .el-card dd { margin: 0; font-weight: 600; }
+  .el-hint { color: #64748b; font-size: .88rem; }
+
+  .pt-legend { display: flex; flex-wrap: wrap; gap: .45rem .9rem; margin: .9rem 0;
+    font-size: .78rem; }
+  .pt-legend span { display: inline-flex; align-items: center; gap: .3rem; }
+  .pt-legend i {
+    display: inline-block; width: .8rem; height: .8rem; border-radius: .2rem;
+    border: 1px solid #94a3b8;
+  }
+  .md-tools { display: flex; gap: .5rem; flex-wrap: wrap; margin: .8rem 0 .4rem; }
+  .md-tools input {
+    padding: .45rem .7rem; border: 1px solid #cbd5e1; border-radius: .45rem;
+    font-size: .9rem; min-width: 220px;
+  }
+  @media (max-width: 980px) {
+    .md-layout { grid-template-columns: 1fr; }
+    .el-card { position: static; }
+  }
+</style>
+{% endblock %}
+{% block content %}
+<h1>🧪 Ҷадвали Менделеев</h1>
+<p>118 элементи кимиёвӣ. Элементро пахш кунед — маълумоти пурра дар тарафи рост мебарояд.</p>
+
+<div class="pt-legend">
+  <span><i style="background:#fecaca"></i>Металлҳои ишқорӣ</span>
+  <span><i style="background:#fed7aa"></i>Металлҳои ишқории заминӣ</span>
+  <span><i style="background:#bfdbfe"></i>Металлҳои гузаранда</span>
+  <span><i style="background:#bae6fd"></i>Металлҳои пасгузаранда</span>
+  <span><i style="background:#d9f99d"></i>Нимметаллҳо</span>
+  <span><i style="background:#bbf7d0"></i>Ғайриметаллҳо</span>
+  <span><i style="background:#99f6e4"></i>Ҳалогенҳо</span>
+  <span><i style="background:#e9d5ff"></i>Газҳои инертӣ</span>
+  <span><i style="background:#fbcfe8"></i>Лантаноидҳо</span>
+  <span><i style="background:#fecdd3"></i>Актиноидҳо</span>
+</div>
+
+<div class="md-tools">
+  <input id="pt-search" type="text" placeholder="Ҷустуҷӯ: ном ё белгӣ…" autocomplete="off">
+</div>
+
+<div class="md-layout">
+  <div class="pt-scroll"><div class="pt-grid" id="pt-grid"></div></div>
+  <div class="el-card" id="el-card">
+    <div class="el-hint">Элементро аз ҷадвал интихоб кунед…</div>
+  </div>
+</div>
+
+<script>
+// [рақам, белгӣ, ном, масса, гурӯҳи-элементҳо, сутун, сатр, валентӣ]
+var EL = [
+[1,'H','Ҳидроген',1.008,'nm',1,1,'I'],
+[2,'He','Ҳелий',4.003,'ng',18,1,''],
+[3,'Li','Литий',6.94,'alk',1,2,'I'],
+[4,'Be','Бериллий',9.012,'aem',2,2,'II'],
+[5,'B','Бор',10.81,'md',13,2,'III'],
+[6,'C','Карбон',12.01,'nm',14,2,'II, IV'],
+[7,'N','Азот',14.01,'nm',15,2,'I–IV'],
+[8,'O','Оксиген',16.00,'nm',16,2,'II'],
+[9,'F','Фтор',19.00,'hal',17,2,'I'],
+[10,'Ne','Неон',20.18,'ng',18,2,''],
+[11,'Na','Натрий',22.99,'alk',1,3,'I'],
+[12,'Mg','Магний',24.31,'aem',2,3,'II'],
+[13,'Al','Алюминий',26.98,'ptm',13,3,'III'],
+[14,'Si','Кремний',28.09,'md',14,3,'IV'],
+[15,'P','Фосфор',30.97,'nm',15,3,'III, V'],
+[16,'S','Гӯгирд',32.06,'nm',16,3,'II, IV, VI'],
+[17,'Cl','Хлор',35.45,'hal',17,3,'I, V, VII'],
+[18,'Ar','Аргон',39.95,'ng',18,3,''],
+[19,'K','Калий',39.10,'alk',1,4,'I'],
+[20,'Ca','Калсий',40.08,'aem',2,4,'II'],
+[21,'Sc','Скандий',44.96,'tm',3,4,'III'],
+[22,'Ti','Титан',47.87,'tm',4,4,'II–IV'],
+[23,'V','Ванадий',50.94,'tm',5,4,'II–V'],
+[24,'Cr','Хром',52.00,'tm',6,4,'II, III, VI'],
+[25,'Mn','Марганец',54.94,'tm',7,4,'II, IV, VII'],
+[26,'Fe','Оҳан',55.85,'tm',8,4,'II, III'],
+[27,'Co','Кобалт',58.93,'tm',9,4,'II, III'],
+[28,'Ni','Никел',58.69,'tm',10,4,'II'],
+[29,'Cu','Мис',63.55,'tm',11,4,'I, II'],
+[30,'Zn','Руҳ',65.38,'tm',12,4,'II'],
+[31,'Ga','Галлий',69.72,'ptm',13,4,'III'],
+[32,'Ge','Германий',72.63,'md',14,4,'II, IV'],
+[33,'As','Маргимуш',74.92,'md',15,4,'III, V'],
+[34,'Se','Селен',78.97,'nm',16,4,'II, IV, VI'],
+[35,'Br','Бром',79.90,'hal',17,4,'I, V'],
+[36,'Kr','Криптон',83.80,'ng',18,4,''],
+[37,'Rb','Рубидий',85.47,'alk',1,5,'I'],
+[38,'Sr','Стронсий',87.62,'aem',2,5,'II'],
+[39,'Y','Иттрий',88.91,'tm',3,5,'III'],
+[40,'Zr','Сирконий',91.22,'tm',4,5,'IV'],
+[41,'Nb','Ниобий',92.91,'tm',5,5,'V'],
+[42,'Mo','Молибден',95.95,'tm',6,5,'VI'],
+[43,'Tc','Технесий',98,'tm',7,5,''],
+[44,'Ru','Рутений',101.07,'tm',8,5,''],
+[45,'Rh','Родий',102.91,'tm',9,5,''],
+[46,'Pd','Палладий',106.42,'tm',10,5,''],
+[47,'Ag','Нуқра',107.87,'tm',11,5,'I'],
+[48,'Cd','Кадмий',112.41,'tm',12,5,'II'],
+[49,'In','Индий',114.82,'ptm',13,5,'III'],
+[50,'Sn','Қалай',118.71,'ptm',14,5,'II, IV'],
+[51,'Sb','Сурма',121.76,'md',15,5,'III, V'],
+[52,'Te','Теллур',127.60,'md',16,5,'II, IV, VI'],
+[53,'I','Йод',126.90,'hal',17,5,'I, V, VII'],
+[54,'Xe','Ксенон',131.29,'ng',18,5,''],
+[55,'Cs','Сезий',132.91,'alk',1,6,'I'],
+[56,'Ba','Барий',137.33,'aem',2,6,'II'],
+[72,'Hf','Ҳафний',178.49,'tm',4,6,'IV'],
+[73,'Ta','Тантал',180.95,'tm',5,6,'V'],
+[74,'W','Волфрам',183.84,'tm',6,6,'VI'],
+[75,'Re','Рений',186.21,'tm',7,6,''],
+[76,'Os','Осмий',190.23,'tm',8,6,''],
+[77,'Ir','Иридий',192.22,'tm',9,6,''],
+[78,'Pt','Платина',195.08,'tm',10,6,'II, IV'],
+[79,'Au','Тилло',196.97,'tm',11,6,'I, III'],
+[80,'Hg','Симоб',200.59,'tm',12,6,'I, II'],
+[81,'Tl','Таллий',204.38,'ptm',13,6,'I, III'],
+[82,'Pb','Сурб',207.2,'ptm',14,6,'II, IV'],
+[83,'Bi','Висмут',208.98,'ptm',15,6,'III, V'],
+[84,'Po','Полоний',209,'ptm',16,6,''],
+[85,'At','Астатин',210,'hal',17,6,''],
+[86,'Rn','Радон',222,'ng',18,6,''],
+[87,'Fr','Франсий',223,'alk',1,7,'I'],
+[88,'Ra','Радий',226,'aem',2,7,'II'],
+[104,'Rf','Резерфордий',267,'tm',4,7,''],
+[105,'Db','Дубний',268,'tm',5,7,''],
+[106,'Sg','Сиборгий',269,'tm',6,7,''],
+[107,'Bh','Борий',270,'tm',7,7,''],
+[108,'Hs','Ҳассий',277,'tm',8,7,''],
+[109,'Mt','Мейтнерий',278,'tm',9,7,''],
+[110,'Ds','Дармштадтий',281,'tm',10,7,''],
+[111,'Rg','Рентгений',282,'tm',11,7,''],
+[112,'Cn','Копернисий',285,'tm',12,7,''],
+[113,'Nh','Ниҳоний',286,'ptm',13,7,''],
+[114,'Fl','Флеровий',289,'ptm',14,7,''],
+[115,'Mc','Московий',290,'ptm',15,7,''],
+[116,'Lv','Ливерморий',293,'ptm',16,7,''],
+[117,'Ts','Теннессин',294,'hal',17,7,''],
+[118,'Og','Оганесон',294,'ng',18,7,''],
+[57,'La','Лантан',138.91,'lan',3,9,'III'],
+[58,'Ce','Серий',140.12,'lan',4,9,''],
+[59,'Pr','Празеодим',140.91,'lan',5,9,''],
+[60,'Nd','Неодим',144.24,'lan',6,9,''],
+[61,'Pm','Прометий',145,'lan',7,9,''],
+[62,'Sm','Самарий',150.36,'lan',8,9,''],
+[63,'Eu','Европий',151.96,'lan',9,9,''],
+[64,'Gd','Гадолиний',157.25,'lan',10,9,''],
+[65,'Tb','Тербий',158.93,'lan',11,9,''],
+[66,'Dy','Диспрозий',162.50,'lan',12,9,''],
+[67,'Ho','Ҳолмий',164.93,'lan',13,9,''],
+[68,'Er','Эрбий',167.26,'lan',14,9,''],
+[69,'Tm','Тулий',168.93,'lan',15,9,''],
+[70,'Yb','Иттербий',173.05,'lan',16,9,''],
+[71,'Lu','Лютесий',174.97,'lan',17,9,''],
+[89,'Ac','Актиний',227,'act',3,10,''],
+[90,'Th','Торий',232.04,'act',4,10,''],
+[91,'Pa','Протактиний',231.04,'act',5,10,''],
+[92,'U','Уран',238.03,'act',6,10,'VI'],
+[93,'Np','Нептуний',237,'act',7,10,''],
+[94,'Pu','Плутоний',244,'act',8,10,''],
+[95,'Am','Америсий',243,'act',9,10,''],
+[96,'Cm','Кюрий',247,'act',10,10,''],
+[97,'Bk','Берклий',247,'act',11,10,''],
+[98,'Cf','Калифорний',251,'act',12,10,''],
+[99,'Es','Эйнштейний',252,'act',13,10,''],
+[100,'Fm','Фермий',257,'act',14,10,''],
+[101,'Md','Менделевий',258,'act',15,10,''],
+[102,'No','Нобелий',259,'act',16,10,''],
+[103,'Lr','Лоренсий',266,'act',17,10,'']
+];
+
+var CAT = {
+  alk: 'Металлҳои ишқорӣ',
+  aem: 'Металлҳои ишқории заминӣ',
+  tm:  'Металлҳои гузаранда',
+  ptm: 'Металлҳои пасгузаранда',
+  md:  'Нимметаллҳо',
+  nm:  'Ғайриметаллҳо',
+  hal: 'Ҳалогенҳо',
+  ng:  'Газҳои инертӣ',
+  lan: 'Лантаноидҳо',
+  act: 'Актиноидҳо'
+};
+var CAT_COLOR = {
+  alk: '#ef4444', aem: '#f97316', tm: '#3b82f6', ptm: '#0ea5e9',
+  md: '#84cc16', nm: '#22c55e', hal: '#14b8a6', ng: '#a855f7',
+  lan: '#ec4899', act: '#f43f5e'
+};
+
+var grid = document.getElementById('pt-grid');
+var card = document.getElementById('el-card');
+var cells = {};
+var selected = null;
+
+function makeCell(e) {
+  var c = document.createElement('div');
+  c.className = 'pt-cell';
+  c.dataset.cat = e[4];
+  c.style.gridColumn = e[5];
+  c.style.gridRow = e[6];
+  c.innerHTML = '<span class="z">' + e[0] + '</span>' +
+    '<span class="sym">' + e[1] + '</span>' +
+    '<span class="nm">' + e[2] + '</span>';
+  c.addEventListener('click', function () { showElement(e, c); });
+  grid.appendChild(c);
+  cells[e[0]] = c;
+}
+
+EL.forEach(makeCell);
+
+// ҷойи лантаноидҳо ва актиноидҳо дар ҷадвали асосӣ
+[[3, 6, '57–71', 'Лантаноидҳо', 'lan'], [3, 7, '89–103', 'Актиноидҳо', 'act']]
+.forEach(function (g) {
+  var d = document.createElement('div');
+  d.className = 'pt-gap';
+  d.style.gridColumn = g[0];
+  d.style.gridRow = g[1];
+  d.innerHTML = '<b>' + g[2] + '</b><span>' + g[3] + '</span>';
+  d.addEventListener('click', function () {
+    var cell = cells[g[4] === 'lan' ? 57 : 89];
+    cell.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    cell.click();
+  });
+  grid.appendChild(d);
+});
+
+function periodOf(e) {
+  if (e[6] === 9) return 6;
+  if (e[6] === 10) return 7;
+  return e[6];
+}
+
+function showElement(e, cell) {
+  if (selected) selected.classList.remove('selected');
+  cell.classList.add('selected');
+  selected = cell;
+  card.style.borderColor = CAT_COLOR[e[4]];
+  card.innerHTML =
+    '<div class="head"><span class="big">' + e[1] + '</span>' +
+    '<span class="hname">' + e[2] + '</span></div>' +
+    '<dl>' +
+    '<dt>Рақами атомӣ</dt><dd>' + e[0] + '</dd>' +
+    '<dt>Массаи атомӣ</dt><dd>' + e[3] + '</dd>' +
+    '<dt>Давр</dt><dd>' + periodOf(e) + '</dd>' +
+    '<dt>Гурӯҳ</dt><dd>' + (e[6] >= 9 ? '—' : e[5]) + '</dd>' +
+    '<dt>Гурӯҳи элементҳо</dt><dd>' + CAT[e[4]] + '</dd>' +
+    '<dt>Валентӣ</dt><dd>' + (e[7] || '—') + '</dd>' +
+    '</dl>';
+}
+
+document.getElementById('pt-search').addEventListener('input', function () {
+  var q = this.value.trim().toLowerCase();
+  EL.forEach(function (e) {
+    var hit = !q || e[2].toLowerCase().indexOf(q) !== -1 ||
+      e[1].toLowerCase() === q;
+    cells[e[0]].classList.toggle('dim', !hit);
+  });
+});
+</script>
+{% endblock %}

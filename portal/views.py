@@ -2737,9 +2737,13 @@ def dashboard(request):
         # it without any extra grading scan.
         norm_board = _ranking_or_empty(school_norm_ranks) or {}
 
-    academic_ids = academic_school_ids()
+    # One School scan feeds every caller below: the academic list, the id
+    # set and the dropdown all derive from it instead of querying thrice.
+    _all_schools = list(School.objects.all().order_by('name'))
+    _academic = [s for s in _all_schools if is_academic_school(s)]
+    academic_ids = {s.id for s in _academic}
     if not request.user.is_authenticated or request.user.is_superuser or role == settings.ROLE_DIRECTOR:
-        schools = academic_schools()
+        schools = _academic
     else:
         schools = [user_school] if user_school and is_academic_school(user_school) else []
 
@@ -2747,7 +2751,7 @@ def dashboard(request):
     school_ranking = all_school_ranking
     subject_ranking = all_subject_ranking
 
-    schools_dropdown = [s for s in School.objects.all().order_by('name') if is_academic_school(s)]
+    schools_dropdown = _academic
 
     # Optional school filter for class ranking dropdown
     selected_school = request.GET.get('school')
@@ -2765,9 +2769,15 @@ def dashboard(request):
             class_ranking = []
 
     total_schools = len(academic_ids)
-    total_students = Student.objects.filter(school_id__in=academic_ids).count()
-    male_students = Student.objects.filter(school_id__in=academic_ids, gender='M').count()
-    female_students = Student.objects.filter(school_id__in=academic_ids, gender='F').count()
+    # One aggregate scan instead of three separate COUNT passes.
+    _stu = Student.objects.filter(school_id__in=academic_ids).aggregate(
+        total=Count('id'),
+        male=Count('id', filter=Q(gender='M')),
+        female=Count('id', filter=Q(gender='F')),
+    )
+    total_students = _stu['total']
+    male_students = _stu['male']
+    female_students = _stu['female']
     male_pct = round(male_students / total_students * 100, 1) if total_students else 0.0
     female_pct = round(female_students / total_students * 100, 1) if total_students else 0.0
     total_teachers = Teacher.objects.filter(school_id__in=academic_ids).count()

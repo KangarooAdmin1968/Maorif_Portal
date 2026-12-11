@@ -538,19 +538,7 @@
                             </tr>
                         </thead>
                         <tbody id="honor-roll-body">
-                            {% for item in top_students %}
-                            <tr>
-                                <td>{{ forloop.counter }}</td>
-                                <td><a href="{% url 'student_detail' student_id=item.student_id %}" class="dashboard-link">{{ item.full_name }}</a></td>
-                                <td><a href="{% url 'class_list' school_id=item.school_id %}" class="dashboard-link">{{ item.school_name }}</a></td>
-                                <td>{{ item.class_name }}</td>
-                                <td>{% if item.school_rank == 1 %}🥇 {{ item.school_rank }}{% elif item.school_rank == 2 %}🥈 {{ item.school_rank }}{% elif item.school_rank == 3 %}🥉 {{ item.school_rank }}{% else %}{{ item.school_rank }}{% endif %}</td>
-                                <td>{% if item.district_rank == 1 %}🥇 {{ item.district_rank }}{% elif item.district_rank == 2 %}🥈 {{ item.district_rank }}{% elif item.district_rank == 3 %}🥉 {{ item.district_rank }}{% else %}{{ item.district_rank }}{% endif %}</td>
-                                <td>{% if item.gpa == 0 or item.gpa == '0,0' or item.gpa == '0.0' or item.gpa == '0' %}—{% else %}{{ item.gpa }}{% endif %}</td>
-                            </tr>
-                            {% empty %}
-                            <tr><td colspan="7">Маълумот мавҷуд нест</td></tr>
-                            {% endfor %}
+                            <tr><td colspan="7">Бор шуда истодааст…</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -577,18 +565,7 @@
                             <tr><th>№</th><th>Муассиса</th><th>Синф</th><th>Ҷойи ноҳиявӣ</th><th>Ҷойи муассисавӣ</th><th>Холи миёна</th></tr>
                         </thead>
                         <tbody id="class-ranking-body">
-                            {% for item in class_ranking %}
-                            <tr>
-                                <td>{{ forloop.counter }}</td>
-                                <td><a href="{% url 'class_list' school_id=item.school_id %}" class="dashboard-link">{{ item.school_name }}</a></td>
-                                <td><a href="{% url 'class_detail' school_id=item.school_id class_name=item.class_name %}" class="dashboard-link">{{ item.class_name }}</a></td>
-                                <td>{% if item.district_rank == 1 %}🥇 {{ item.district_rank }}{% elif item.district_rank == 2 %}🥈 {{ item.district_rank }}{% elif item.district_rank == 3 %}🥉 {{ item.district_rank }}{% else %}{{ item.district_rank }}{% endif %}</td>
-                                <td>{% if item.school_rank == 1 %}🥇 {{ item.school_rank }}{% elif item.school_rank == 2 %}🥈 {{ item.school_rank }}{% elif item.school_rank == 3 %}🥉 {{ item.school_rank }}{% else %}{{ item.school_rank }}{% endif %}</td>
-                                <td>{% if item.gpa == 0 or item.gpa == '0,0' or item.gpa == '0.0' or item.gpa == '0' %}—{% else %}{{ item.gpa }}{% endif %}</td>
-                            </tr>
-                            {% empty %}
-                            <tr><td colspan="6">Маълумот мавҷуд нест</td></tr>
-                            {% endfor %}
+                            <tr><td colspan="6">Бор шуда истодааст…</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -728,25 +705,7 @@
                 </select>
             </div>
             <div id="honor-roll-mobile-body" class="mobile-cards">
-                {% for item in top_students %}
-                <div class="mobile-card">
-                    <div class="mobile-card-header">
-                        <div class="rank-badge">
-                            {% if item.district_rank == 1 %}🥇 {{ item.district_rank }}{% elif item.district_rank == 2 %}🥈 {{ item.district_rank }}{% elif item.district_rank == 3 %}🥉 {{ item.district_rank }}{% else %}№ {{ item.district_rank }}{% endif %}
-                        </div>
-                        <div class="mobile-card-title"><a href="{% url 'student_detail' student_id=item.student_id %}" class="dashboard-link">{{ item.full_name }}</a></div>
-                    </div>
-                    <div class="mobile-card-body">
-                        <div class="mobile-card-row"><span>Муассиса:</span> <strong><a href="{% url 'class_list' school_id=item.school_id %}" class="dashboard-link">{{ item.school_name }}</a></strong></div>
-                        <div class="mobile-card-row"><span>Синф:</span> <strong>{{ item.class_name }}</strong></div>
-                        <div class="mobile-card-row"><span>Ҷойи мактабӣ:</span> <strong>{% if item.school_rank == 1 %}🥇 {{ item.school_rank }}{% elif item.school_rank == 2 %}🥈 {{ item.school_rank }}{% elif item.school_rank == 3 %}🥉 {{ item.school_rank }}{% else %}{{ item.school_rank }}{% endif %}</strong></div>
-                        <div class="mobile-card-row"><span>Ҷойи ноҳиявӣ:</span> <strong>{% if item.district_rank == 1 %}🥇 {{ item.district_rank }}{% elif item.district_rank == 2 %}🥈 {{ item.district_rank }}{% elif item.district_rank == 3 %}🥉 {{ item.district_rank }}{% else %}{{ item.district_rank }}{% endif %}</strong></div>
-                        <div class="mobile-card-row"><span>Холи миёна:</span> <strong>{% if item.gpa == 0 or item.gpa == '0,0' or item.gpa == '0.0' or item.gpa == '0' %}—{% else %}{{ item.gpa }}{% endif %}</strong></div>
-                    </div>
-                </div>
-                {% empty %}
-                <div class="mobile-empty">Маълумот мавҷуд нест</div>
-                {% endfor %}
+                <div class="mobile-empty">Бор шуда истодааст…</div>
             </div>
         </section>
     </div>
@@ -764,24 +723,7 @@
                 </select>
             </div>
             <div id="class-ranking-mobile-body" class="mobile-cards">
-                {% for item in class_ranking %}
-                <div class="mobile-card">
-                    <div class="mobile-card-header">
-                        <div class="rank-badge">
-                            {% if item.district_rank == 1 %}🥇 {{ item.district_rank }}{% elif item.district_rank == 2 %}🥈 {{ item.district_rank }}{% elif item.district_rank == 3 %}🥉 {{ item.district_rank }}{% else %}№ {{ item.district_rank }}{% endif %}
-                        </div>
-                        <div class="mobile-card-title"><a href="{% url 'class_detail' school_id=item.school_id class_name=item.class_name %}" class="dashboard-link">{{ item.class_name }}</a></div>
-                    </div>
-                    <div class="mobile-card-body">
-                        <div class="mobile-card-row"><span>Муассиса:</span> <strong><a href="{% url 'class_list' school_id=item.school_id %}" class="dashboard-link">{{ item.school_name }}</a></strong></div>
-                        <div class="mobile-card-row"><span>Ҷойи ноҳиявӣ:</span> <strong>{% if item.district_rank == 1 %}🥇 {{ item.district_rank }}{% elif item.district_rank == 2 %}🥈 {{ item.district_rank }}{% elif item.district_rank == 3 %}🥉 {{ item.district_rank }}{% else %}{{ item.district_rank }}{% endif %}</strong></div>
-                        <div class="mobile-card-row"><span>Ҷойи муассисавӣ:</span> <strong>{% if item.school_rank == 1 %}🥇 {{ item.school_rank }}{% elif item.school_rank == 2 %}🥈 {{ item.school_rank }}{% elif item.school_rank == 3 %}🥉 {{ item.school_rank }}{% else %}{{ item.school_rank }}{% endif %}</strong></div>
-                        <div class="mobile-card-row"><span>Холи миёна:</span> <strong>{% if item.gpa == 0 or item.gpa == '0,0' or item.gpa == '0.0' or item.gpa == '0' %}—{% else %}{{ item.gpa }}{% endif %}</strong></div>
-                    </div>
-                </div>
-                {% empty %}
-                <div class="mobile-empty">Маълумот мавҷуд нест</div>
-                {% endfor %}
+                <div class="mobile-empty">Бор шуда истодааст…</div>
             </div>
         </section>
     </div>
@@ -942,6 +884,8 @@
 
         if (desktopSelect) desktopSelect.addEventListener('change', function() { onChange(desktopSelect); });
         if (mobileSelect) mobileSelect.addEventListener('change', function() { onChange(mobileSelect); });
+        // First paint stays light — rows stream in via the same AJAX path.
+        onChange(desktopSelect || mobileSelect);
     }
 
     function bindClassRankings() {
@@ -999,6 +943,7 @@
 
         if (desktopSelect) desktopSelect.addEventListener('change', function() { onChange(desktopSelect); });
         if (mobileSelect) mobileSelect.addEventListener('change', function() { onChange(mobileSelect); });
+        onChange(desktopSelect || mobileSelect);
     }
 
     bindTabs();

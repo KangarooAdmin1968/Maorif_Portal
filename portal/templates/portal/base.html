@@ -235,6 +235,32 @@
         .nav-burger.open span:nth-child(2) { opacity: 0; }
         .nav-burger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
+        /* ---------- Desktop grouped nav (dropdowns) ---------- */
+        .nav-dd { position: relative; margin-left: 1rem; }
+        .nav-dd-btn {
+            color: #fff; background: none; border: none; cursor: pointer;
+            font: inherit; font-size: 0.95rem; padding: 0;
+            display: inline-flex; align-items: center; gap: 4px;
+        }
+        .nav-dd-btn:hover { opacity: .85; }
+        .nav-dd-caret { font-size: .72rem; opacity: .75; }
+        .nav-dd.open .nav-dd-caret { transform: rotate(180deg); }
+        .nav-dd-menu {
+            position: absolute; top: calc(100% + 12px); left: 0; z-index: 950;
+            min-width: 235px; background: #fff; border-radius: 12px;
+            box-shadow: 0 14px 34px rgba(8, 20, 40, .28);
+            padding: .4rem; display: none;
+        }
+        .nav-dd-menu.nav-dd-right { left: auto; right: 0; }
+        .nav-dd.open .nav-dd-menu { display: block; }
+        .nav-dd-menu a {
+            display: flex; align-items: center; gap: .55rem;
+            margin: 0 !important; padding: .55rem .7rem; border-radius: 8px;
+            color: #1e293b !important; font-size: .9rem; font-weight: 600;
+            text-decoration: none;
+        }
+        .nav-dd-menu a:hover { background: #f1f5fb; color: #003366 !important; }
+
         @media (max-width: 1100px) {
             .nav-links { display: none; }
             .nav-mobile-actions { display: inline-flex; }
@@ -433,53 +459,75 @@
                 {% if user.is_authenticated %}
                     <a href="{% url 'dashboard' %}">Асосӣ</a>
                     <a href="{% url 'search' %}">🔍 Ҷустуҷӯ</a>
-                    <a href="{% url 'video_lessons' %}">🎬 Дарсҳои видеоӣ</a>
-                    <a href="{% url 'textbooks' %}">📚 Китобхона</a>
                     <a href="{% url 'study_tools' %}">📖 Маводи маълумотӣ</a>
+                    <div class="nav-dd">
+                        <button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">📚 Мавод <span class="nav-dd-caret">▾</span></button>
+                        <div class="nav-dd-menu">
+                            <a href="{% url 'video_lessons' %}">🎬 Дарсҳои видеоӣ</a>
+                            <a href="{% url 'textbooks' %}">📚 Китобхона</a>
+                            {% if user.is_superuser or user.is_staff or user_role == 'director' %}
+                                <a href="{% url 'news_admin' %}">📰 Ахбор ва хабарҳо</a>
+                            {% else %}
+                                <a href="{% url 'news_archive' %}">📰 Хабарҳо</a>
+                            {% endif %}
+                            <a href="{% url 'parent_feedback' %}">💬 Фикрҳои волидон</a>
+                        </div>
+                    </div>
+                    {% if user.is_superuser or user.userprofile.school %}
+                        <div class="nav-dd">
+                            <button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">🏫 Мактаб <span class="nav-dd-caret">▾</span></button>
+                            <div class="nav-dd-menu">
+                                {% if user.is_superuser %}
+                                    <a href="{% url 'school_list' %}">🏛️ Муассисаҳо</a>
+                                {% endif %}
+                                {% if user.userprofile.school %}
+                                    <a href="{% url 'class_list' user.userprofile.school.id %}">🏫 Синфҳо</a>
+                                    {% if user.is_superuser or is_zavuch %}
+                                        <a href="{% url 'teacher_list' user.userprofile.school.id %}">👨‍🏫 Омӯзгорон</a>
+                                    {% endif %}
+                                {% endif %}
+                                {% if user.is_superuser or is_zavuch and user.userprofile.school %}
+                                    <a href="{% url 'lesson_allocation' %}">📋 Тақсимоти дарсҳо</a>
+                                {% endif %}
+                                {% if user.is_superuser or is_zavuch %}
+                                    <a href="{% url 'home_education' %}">🏡 Таҳсил дар хона</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+                    {% if user.is_superuser or user.is_staff or is_zavuch or user_role == 'director' or user_role == 'principal' or can_monitor %}
+                        <div class="nav-dd">
+                            <button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">📊 Назорат ва ҳисобот <span class="nav-dd-caret">▾</span></button>
+                            <div class="nav-dd-menu">
+                                {% if user.is_superuser or user.is_staff or is_zavuch or user_role == 'director' or user_role == 'principal' %}
+                                    <a href="{% url 'nazorat' %}">🔎 Назорат</a>
+                                    <a href="{% url 'school_documents' %}">📄 Ҳуҷҷатнигорӣ</a>
+                                {% endif %}
+                                {% if user.is_superuser or user.is_staff or is_zavuch %}
+                                    <a href="{% url 'school_readiness_rating' %}">🏆 Рейтинги муассисаҳо</a>
+                                {% endif %}
+                                {% if user.is_superuser or user.is_staff or is_zavuch or user_role == 'director' or user_role == 'principal' %}
+                                    <a href="{% url 'academic_years' %}">📁 Солҳои таҳсил</a>
+                                    <a href="{% url 'conduct_list' %}">⚠️ Рафтор</a>
+                                {% endif %}
+                                {% if can_monitor %}
+                                    <a href="{% url 'monitoring_dashboard' %}">📊 Мониторинг</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
                     {% if user.is_superuser %}
-                        <a href="{% url 'school_list' %}">Муассисаҳо</a>
-                    {% endif %}
-                    {% if user.userprofile.school %}
-                        <a href="{% url 'class_list' user.userprofile.school.id %}">Синфҳо</a>
-                        {% if user.is_superuser or is_zavuch %}
-                            <a href="{% url 'teacher_list' user.userprofile.school.id %}">Омӯзгорон</a>
-                        {% endif %}
-                    {% endif %}
-                    {% if user.is_superuser %}
-                        <a href="{% url 'lesson_allocation' %}">Тақсимоти дарсҳо</a>
-                    {% elif is_zavuch and user.userprofile.school %}
-                        <a href="{% url 'lesson_allocation' %}">Тақсимоти дарсҳо</a>
-                    {% endif %}
-                    {% if user.is_superuser or is_zavuch %}
-                        <a href="{% url 'home_education' %}">🏠 Таҳсил дар хона</a>
+                        <div class="nav-dd">
+                            <button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">⚙️ Низом <span class="nav-dd-caret">▾</span></button>
+                            <div class="nav-dd-menu nav-dd-right">
+                                <a href="/admin/">⚙️ Admin</a>
+                                <a href="{% url 'deactivation_requests' %}">📨 Дархостҳо</a>
+                                <a href="{% url 'backup_download' %}">💾 Бэкап</a>
+                            </div>
+                        </div>
                     {% endif %}
                     {% if not user.is_superuser %}
                         <span class="user">{{ user.username }}</span>
-                    {% endif %}
-                    {% if user.is_superuser %}
-                        <a href="/admin/" class="nav-link text-white mx-2" style="text-decoration: none;">admin</a>
-                        <a href="{% url 'deactivation_requests' %}">📨 Дархостҳо</a>
-                        <a href="{% url 'backup_download' %}">💾 Бэкап</a>
-                    {% endif %}
-                    {% if user.is_superuser or user.is_staff or is_zavuch %}
-                        <a href="{% url 'school_readiness_rating' %}">🏆 Рейтинги муассисаҳо</a>
-                    {% endif %}
-                    {% if user.is_superuser or user.is_staff or is_zavuch or user_role == 'director' or user_role == 'principal' %}
-                        <a href="{% url 'school_documents' %}">📄 Ҳуҷҷатнигорӣ</a>
-                    {% endif %}
-                    {% if user.is_superuser or user.is_staff or is_zavuch or user_role == 'director' or user_role == 'principal' %}
-                        <a href="{% url 'nazorat' %}">🔎 Назорат</a>
-                        <a href="{% url 'academic_years' %}">📁 Солҳои таҳсил</a>
-                        <a href="{% url 'conduct_list' %}">⚠️ Рафтор</a>
-                    {% endif %}
-                    <a href="{% url 'parent_feedback' %}">💬 Фикрҳои волидон</a>
-                    {% if can_monitor %}
-                        <a href="{% url 'monitoring_dashboard' %}">📊 Мониторинг</a>
-                    {% endif %}
-                    {% if user.is_superuser or user.is_staff or user_role == 'director' %}
-                        <a href="{% url 'news_admin' %}">📰 Ахбор ва хабарҳо</a>
-                    {% else %}
-                        <a href="{% url 'news_archive' %}">📰 Хабарҳо</a>
                     {% endif %}
                     <a href="{% url 'password_change' %}" class="btn btn-outline">Ивази рамз</a>
                     <a href="{% url 'logout' %}" class="btn btn-outline">Баромад</a>
@@ -730,6 +778,43 @@
         var link = document.querySelector('link[rel="stylesheet"]');
         if (link) link.href = link.href.split('?')[0] + '?v=' + Date.now();
     });
+    </script>
+    <script>
+    // Desktop nav dropdowns: click toggles a group, a second click or a
+    // click elsewhere/Escape closes it. Keyboard: Escape returns focus to
+    // the group button. No hover-open so a passing mouse can't cover links.
+    (function () {
+        var dds = document.querySelectorAll('.nav-dd');
+        if (!dds.length) return;
+        function closeAll(except) {
+            dds.forEach(function (dd) {
+                if (dd === except) return;
+                dd.classList.remove('open');
+                var b = dd.querySelector('.nav-dd-btn');
+                if (b) b.setAttribute('aria-expanded', 'false');
+            });
+        }
+        dds.forEach(function (dd) {
+            var btn = dd.querySelector('.nav-dd-btn');
+            if (!btn) return;
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var opening = !dd.classList.contains('open');
+                closeAll();
+                dd.classList.toggle('open', opening);
+                btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+            });
+        });
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.nav-dd')) closeAll();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            var open = document.querySelector('.nav-dd.open .nav-dd-btn');
+            closeAll();
+            if (open) open.focus();
+        });
+    })();
     </script>
     <script>
     // One-tap client reset (footer button): clears everything the browser

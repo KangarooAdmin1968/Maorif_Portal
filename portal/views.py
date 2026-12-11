@@ -2723,6 +2723,7 @@ def dashboard(request):
 
     # Live rankings from Grade and QuarterGrade records. Requests are
     # read-only here — refreshes run in the refresh_rankings cron job.
+    from .teacher_rating import school_norm_ranks
     with rankings_read_only():
         all_school_ranking = _ranking_or_empty(calculate_school_rankings)
         all_subject_ranking = _ranking_or_empty(calculate_subject_rankings)
@@ -2731,6 +2732,10 @@ def dashboard(request):
         teacher_norm = _ranking_or_empty(
             lambda: _teacher_norm_or_none(request.user)
             if request.user.is_authenticated else None)
+        # Same read-only norm cache the Фикрҳои волидон board uses —
+        # the «Аз рӯи омӯзгорон» tab of the school-rating card reads
+        # it without any extra grading scan.
+        norm_board = _ranking_or_empty(school_norm_ranks) or {}
 
     academic_ids = academic_school_ids()
     if not request.user.is_authenticated or request.user.is_superuser or role == settings.ROLE_DIRECTOR:
@@ -2778,11 +2783,26 @@ def dashboard(request):
     from .news import slider_slides, slider_videos, video_watch_seconds
     news_slides = slider_slides()
 
+    # «Аз рӯи омӯзгорон» tab: same schools, ordered by journal-norm rank;
+    # the % becomes a 0–10 score on screen (73% -> 7,3).
+    school_by_id = {s.id: s for s in schools_dropdown}
+    school_norm_ranking = []
+    for sid, rk in norm_board.get('ranks', {}).items():
+        sch = school_by_id.get(sid)
+        if sch is None:
+            continue
+        pct = norm_board['pcts'].get(sid, 0.0)
+        score = f'{pct / 10:.2f}'.rstrip('0').rstrip('.').replace('.', ',')
+        school_norm_ranking.append({'school': sch, 'rank': rk,
+                                    'pct': pct, 'score': score})
+    school_norm_ranking.sort(key=lambda x: x['rank'])
+
     context = {
         'role': role,
         'schools': schools,
         'schools_dropdown': schools_dropdown,
         'school_ranking': school_ranking,
+        'school_norm_ranking': school_norm_ranking,
         'class_ranking': class_ranking,
         'top_students': top_students,
         'subject_ranking': subject_ranking,

@@ -469,7 +469,11 @@
         <div class="col-md-6">
             <section class="card">
                 <h2>🏆 Рейтинги муассисаҳо</h2>
-                <div class="table-scroll">
+                <div class="filter-bar" style="margin-bottom:.4rem">
+                    <button type="button" class="btn btn-outline-primary btn-sm rate-tab active" data-rate-pane="stu">Аз рӯи хонандагон</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm rate-tab" data-rate-pane="tch">Аз рӯи омӯзгорон</button>
+                </div>
+                <div class="table-scroll" data-rate="stu">
                     <table class="data-table">
                         <thead>
                             <tr><th>Ҷой</th><th>Муассиса</th><th>Холи миёна</th></tr>
@@ -480,6 +484,24 @@
                                 <td>{% if item.rank == 1 %}🥇 {{ item.rank }}{% elif item.rank == 2 %}🥈 {{ item.rank }}{% elif item.rank == 3 %}🥉 {{ item.rank }}{% else %}{{ item.rank }}{% endif %}</td>
                                 <td><a href="{% url 'class_list' school_id=item.school.id %}" class="dashboard-link">{{ item.school.name }}</a></td>
                                 <td>{% if item.gpa == 0 or item.gpa == '0,0' or item.gpa == '0.0' or item.gpa == '0' %}—{% else %}{{ item.gpa }}{% endif %}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3">Маълумот мавҷуд нест</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="table-scroll" data-rate="tch" style="display:none">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Ҷой</th><th>Муассиса</th><th>Хол</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for item in school_norm_ranking %}
+                            <tr>
+                                <td>{% if item.rank == 1 %}🥇 {{ item.rank }}{% elif item.rank == 2 %}🥈 {{ item.rank }}{% elif item.rank == 3 %}🥉 {{ item.rank }}{% else %}{{ item.rank }}{% endif %}</td>
+                                <td><a href="{% url 'class_list' school_id=item.school.id %}" class="dashboard-link">{{ item.school.name }}</a></td>
+                                <td>{{ item.score }}</td>
                             </tr>
                             {% empty %}
                             <tr><td colspan="3">Маълумот мавҷуд нест</td></tr>
@@ -650,7 +672,11 @@
     <div id="mobile-pane-schools" class="mobile-pane active">
         <section class="card">
             <h2>🏆 Рейтинги муассисаҳо</h2>
-            <div class="mobile-cards">
+            <div class="filter-bar" style="margin-bottom:.4rem">
+                <button type="button" class="btn btn-outline-primary btn-sm rate-tab active" data-rate-pane="stu">Аз рӯи хонандагон</button>
+                <button type="button" class="btn btn-outline-primary btn-sm rate-tab" data-rate-pane="tch">Аз рӯи омӯзгорон</button>
+            </div>
+            <div class="mobile-cards" data-rate="stu">
                 {% for item in school_ranking %}
                 <div class="mobile-card">
                     <div class="mobile-card-header">
@@ -662,6 +688,24 @@
                     <div class="mobile-card-body">
                         <div class="mobile-card-row"><span>Ҷой:</span> <strong>{{ item.rank }}</strong></div>
                         <div class="mobile-card-row"><span>Холи миёна:</span> <strong>{% if item.gpa == 0 or item.gpa == '0,0' or item.gpa == '0.0' or item.gpa == '0' %}—{% else %}{{ item.gpa }}{% endif %}</strong></div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="mobile-empty">Маълумот мавҷуд нест</div>
+                {% endfor %}
+            </div>
+            <div class="mobile-cards" data-rate="tch" style="display:none">
+                {% for item in school_norm_ranking %}
+                <div class="mobile-card">
+                    <div class="mobile-card-header">
+                        <div class="rank-badge">
+                            {% if item.rank == 1 %}🥇 {{ item.rank }}{% elif item.rank == 2 %}🥈 {{ item.rank }}{% elif item.rank == 3 %}🥉 {{ item.rank }}{% else %}№ {{ item.rank }}{% endif %}
+                        </div>
+                        <div class="mobile-card-title"><a href="{% url 'class_list' school_id=item.school.id %}" class="dashboard-link">{{ item.school.name }}</a></div>
+                    </div>
+                    <div class="mobile-card-body">
+                        <div class="mobile-card-row"><span>Ҷой:</span> <strong>{{ item.rank }}</strong></div>
+                        <div class="mobile-card-row"><span>Хол:</span> <strong>{{ item.score }}</strong></div>
                     </div>
                 </div>
                 {% empty %}
@@ -1127,5 +1171,19 @@
     }, { passive: true });
     start();
 })();
+
+// Рейтинги муассисаҳо — tabs «Аз рӯи хонандагон / Аз рӯи омӯзгорон»
+document.querySelectorAll('.rate-tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var card = btn.closest('.card');
+        if (!card) return;
+        card.querySelectorAll('.rate-tab').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+        });
+        card.querySelectorAll('[data-rate]').forEach(function (p) {
+            p.style.display = p.dataset.rate === btn.dataset.ratePane ? '' : 'none';
+        });
+    });
+});
 </script>
 {% endblock %}

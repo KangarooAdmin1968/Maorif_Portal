@@ -17,7 +17,7 @@ from portal.models import (
 )
 from portal.tests.helpers import (
     D_Q1, MATH, GoldenBase, make_grade, make_student,
-    make_teacher_profile, make_user,
+    make_teacher_profile, make_user, prime_readiness_cache,
 )
 from portal.views import (
     _current_quarter_bounds, _norm_fulfillment, _quarter_progress,
@@ -55,6 +55,7 @@ class AttributionFixture(GoldenBase):
 
     def _readiness(self):
         self.client.force_login(self.admin)
+        prime_readiness_cache()
         resp = self.client.get(reverse('school_readiness_rating'))
         assert resp.status_code == 200
         stats = {d['school'].id: d for d in resp.context['stats']}
@@ -284,6 +285,7 @@ class UngroupedBaselineTests(GoldenBase):
 
     def _readiness(self):
         self.client.force_login(self.admin)
+        prime_readiness_cache()
         resp = self.client.get(reverse('school_readiness_rating'))
         assert resp.status_code == 200
         return resp.context

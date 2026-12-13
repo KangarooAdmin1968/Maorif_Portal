@@ -19,23 +19,25 @@ from django.db import transaction
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
-from portal.models import Assessment, Grade
+from portal.models import Assessment, Grade, School
 from portal.tests.helpers import (
     D_Q1, D_Q1_B, MATH, GoldenBase, make_class_subject, make_grade,
     make_quarter_grade, make_school, make_student,
 )
 from portal.views import (
     RANKING_ALL_CACHE_KEYS, RANKING_CACHE_KEYS, RANKING_CACHE_TTL,
-    RANKING_GPAS_CACHE_KEY,
+    RANKING_GPAS_CACHE_KEY, READINESS_CACHE_KEY,
     RANKING_DIRTY_KEY, RANKING_GATE_LOCK_NAME, RANKING_LOCK_SUFFIX,
     RANKING_STALE_SUFFIX,
     RANKING_STALE_TTL, RankingRefreshBusy,
     _all_student_gpas, _calculate_school_rankings_uncached,
+    _compute_school_readiness_payload,
     _ranking_cached, _ranking_flock_release, _ranking_flock_try,
     _ranking_lock_path,
     all_student_gpas,
     calculate_class_rankings, calculate_school_rankings,
     calculate_subject_rankings, calculate_top_students,
+    is_academic_school,
     rankings_read_only,
 )
 
@@ -447,15 +449,27 @@ class RankingCacheTests(GoldenBase):
         self.assertNotContains(resp, 'class="dynamic-badge')
         self.assertNotContains(resp, 'None')
 
+    def _warm_readiness(self, gpa_map=None):
+        """Warm the district readiness entry the way refresh_rankings
+        does — the compute runs here (test code sits outside the
+        request's read-only scope), after which views serve it."""
+        schools = [s for s in School.objects.all() if is_academic_school(s)]
+        _ranking_cached(READINESS_CACHE_KEY, lambda:
+                        _compute_school_readiness_payload(schools, gpa_map))
+
     def test_readiness_rating_blank_gpa_when_school_refresh_busy(self):
         self.client.force_login(self.admin)
+        # Payload warmed with an unknown GPA column (as a refresh tick
+        # that ran while the school ranking was busy produces); holding
+        # the school-ranking lock must not stop the read-only view from
+        # serving those rows.
+        self._warm_readiness(gpa_map=None)
         handle = _ranking_flock_try('rank:v1:school')
         self.assertIsInstance(handle, int)
         try:
-            with mock.patch('portal.views.RANKING_LOCK_WAIT', 0.1), \
-                    mock.patch(
-                        'portal.views._calculate_school_rankings_uncached',
-                        side_effect=AssertionError('unlocked compute')):
+            with mock.patch(
+                    'portal.views._calculate_school_rankings_uncached',
+                    side_effect=AssertionError('unlocked compute')):
                 resp = self.client.get(reverse('school_readiness_rating'))
         finally:
             _ranking_flock_release(handle)
@@ -465,16 +479,17 @@ class RankingCacheTests(GoldenBase):
         self.assertTrue(all(a['gpa'] is None for a in activity))
 
     def test_readiness_second_get_served_from_cache(self):
-        """A second district-wide open inside the TTL returns the cached
-        payload — the quarter Grade scans do not run again."""
+        """District-wide opens serve the cached payload — the quarter
+        Grade scans never run inside a request (read-only scope)."""
         self.client.force_login(self.admin)
-        first = self.client.get(reverse('school_readiness_rating'))
-        self.assertEqual(first.status_code, 200)
-        self.assertTrue(first.context['activity'])
+        self._warm_readiness()
         with mock.patch(
                 'portal.views._compute_school_readiness_payload',
                 side_effect=AssertionError('recomputed')):
+            first = self.client.get(reverse('school_readiness_rating'))
             resp = self.client.get(reverse('school_readiness_rating'))
+        self.assertEqual(first.status_code, 200)
+        self.assertTrue(first.context['activity'])
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(len(resp.context['activity']),
                          len(first.context['activity']))

@@ -12,6 +12,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from django.conf import settings
+from django.core.cache import cache
 from django.db.models import Count, Min
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
@@ -28,6 +29,21 @@ from .utils import class_numeric_part, get_school_number
 def _archive_dir():
     # Evaluated per call so tests can override MEDIA_ROOT.
     return Path(settings.MEDIA_ROOT) / 'archives'
+
+
+def _years_cache_bump(school):
+    """Invalidate the 📁 Солҳои таҳсил page cache for this school.
+
+    The view caches its years/quarters payload under a key carrying this
+    version; every write path (manual close, маориф reopen, auto relock)
+    bumps it so a lock change is never hidden by the 10-minute TTL.
+    """
+    key = f'years-ver:v1:{school.id}'
+    try:
+        cache.add(key, 0, None)
+        cache.incr(key)
+    except Exception:
+        pass
 
 
 def _graded_class_subjects(school):
@@ -157,6 +173,8 @@ def close_quarter(school, quarter, year):
             subject=normalize_subject(cs.subject), quarter=quarter,
             academic_year=year, defaults={'locked': True})
         n += 1
+    if n:
+        _years_cache_bump(school)
     return n
 
 
@@ -210,6 +228,7 @@ def auto_close_due(school, today=None):
             locked=True, reopened_until=None)
         if n:
             save_quarter_archive(school, quarter, year)
+            _years_cache_bump(school)
             closed.append((quarter, year))
     return closed
 
@@ -222,9 +241,12 @@ def reopen_quarter(school, quarter, year, until=None):
     auto_close_due re-locks the quarter and refreezes its archive.
     None means an indefinite reopen: the завуч must re-close by hand.
     """
-    return QuarterLock.objects.filter(
+    n = QuarterLock.objects.filter(
         school=school, quarter=quarter, academic_year=year,
         locked=True).update(locked=False, reopened_until=until)
+    if n:
+        _years_cache_bump(school)
+    return n
 
 
 # ---------------------------------------------------------------- archive

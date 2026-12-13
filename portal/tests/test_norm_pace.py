@@ -494,7 +494,10 @@ class NazoratTreeTests(GoldenBase):
 
     def test_zavuch_sees_tree_on_page(self):
         self.client.force_login(self.zavuch_a)
-        resp = self.client.get(reverse('nazorat'))
+        # The Назорат shell is a lightweight page — the tree card streams
+        # in through the section endpoint.
+        resp = self.client.get(reverse('nazorat_section'),
+                               {'name': 'normtree'})
         self.assertEqual(resp.status_code, 200)
         self.assertIsNotNone(resp.context['norm_tree'])
         self.assertContains(resp, 'Аз меъёр қафо мондаанд')

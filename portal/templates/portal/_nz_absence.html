@@ -1,0 +1,38 @@
+<div class="doc-card">
+    <h2>Ғоибияти зиёди бесабаб <span style="font-weight:400; font-size:.8rem; color:#6b7280;">({{ absence.period_label }})</span></h2>
+    <form method="get" action="{% url 'nazorat' %}" class="nz-toolbar no-print">
+        {% if district_view %}
+        <input type="hidden" name="school_id" value="{{ school.id }}">
+        {% endif %}
+        <input type="hidden" name="quarter" value="{{ quarter }}">
+        <input type="hidden" name="att" value="{{ absence.period }}">
+        <label>Аз ... соат зиёд
+            <select name="abm" onchange="this.form.submit()">
+                {% for v in absence_min_options %}
+                <option value="{{ v }}"{% if v == abm %} selected{% endif %}>{{ v }}+</option>
+                {% endfor %}
+            </select>
+        </label>
+        <noscript><button type="submit" class="btn">Намоиш</button></noscript>
+    </form>
+    {% if not absence.rows %}
+        <p class="ok-note">✔ Дар ин давра хонандае, ки {{ abm }}+ соат дарсгурезии бесабаб дорад, нест.</p>
+    {% else %}
+    <table class="nz-table">
+        <thead><tr>
+            <th style="width:110px;">Синф</th>
+            <th>Хонанда</th>
+            <th class="center" style="width:140px;">Соатҳои бесабаб</th>
+        </tr></thead>
+        <tbody>
+            {% for row in absence.rows %}
+            <tr>
+                <td>{{ row.class_name }}</td>
+                <td class="names">{{ row.name }}</td>
+                <td class="center"><strong>{{ row.n }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>

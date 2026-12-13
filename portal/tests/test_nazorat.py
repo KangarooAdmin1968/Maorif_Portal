@@ -1,8 +1,9 @@
 """🔎 Назорат — per-school control tab.
 
 Zavuch is locked to their own school; superuser/staff/director may pick
-any school. Sections covered here: ungraded students and 1-3-band
-students for the selected quarter.
+any school. The page is a light shell — heavy cards render through the
+nazorat_section endpoint (?name=grading|normtree|teachers|attendance|
+absence|behavior), so section tests hit that endpoint directly.
 """
 from django.urls import reverse
 
@@ -17,6 +18,10 @@ from .helpers import (
 class NazoratTests(GoldenBase):
     """GoldenBase: school A s1+s2 in 7-А; school B s3 in 7-Б."""
 
+    def _section(self, name, **params):
+        params['name'] = name
+        return self.client.get(reverse('nazorat_section'), params)
+
     def test_zavuch_sees_own_school_only(self):
         make_quarter_grade(self.s1, '7-А', MATH, 1, grade=9)
         self.client.force_login(self.zavuch_a)
@@ -24,30 +29,32 @@ class NazoratTests(GoldenBase):
         # defaults to today's quarter and reads empty after rollover.
         resp = self.client.get(reverse('nazorat'), {'quarter': 1})
         self.assertEqual(resp.status_code, 200)
+        # The shell ships placeholders; the cards stream in per section.
+        self.assertContains(resp, 'data-nzcard="grading"')
+        # No school picker for a scoped zavuch.
+        self.assertNotContains(resp, 'name="school_id"')
         # s1 graded; s2 ungraded -> listed by name, s3 never leaks in.
         # (The norm-pace tree may still render s1's name with her status —
         # what must not happen is her landing in the ungraded list or any
         # school-B data leaking in.)
-        self.assertContains(resp, 'Мадина Каримова')
-        stats = resp.context['stats']
+        sec = self._section('grading', quarter=1)
+        self.assertEqual(sec.status_code, 200)
+        self.assertContains(sec, 'Мадина Каримова')
+        stats = sec.context['stats']
         ungraded_names = [n for c in stats['classes'] for n in c['ungraded']]
         self.assertNotIn('Фирӯз Раҳимов', ungraded_names)
         self.assertIn('Мадина Каримова', ungraded_names)
-        self.assertNotContains(resp, 'Ҷаҳонгир Назаров')
-        # No school picker for a scoped zavuch.
-        self.assertNotContains(resp, 'name="school_id"')
+        self.assertNotContains(sec, 'Ҷаҳонгир Назаров')
         # Even asking for another school_id keeps their own school.
-        resp2 = self.client.get(reverse('nazorat'),
-                                {'school_id': self.school_b.id,
-                                 'quarter': 1})
-        self.assertNotContains(resp2, 'Ҷаҳонгир Назаров')
+        sec2 = self._section('grading',
+                             school_id=self.school_b.id, quarter=1)
+        self.assertNotContains(sec2, 'Ҷаҳонгир Назаров')
 
     def test_director_picks_school_and_sees_low_marks(self):
         make_quarter_grade(self.s3, '7-Б', MATH, 1, grade=3)
         self.client.force_login(self.director)
-        resp = self.client.get(
-            reverse('nazorat'),
-            {'school_id': self.school_b.id, 'quarter': 1})
+        resp = self._section(
+            'grading', school_id=self.school_b.id, quarter=1)
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'Ҷаҳонгир Назаров')
         # s3 avg 3 -> counted in the 1-3 card and listed with its mean.
@@ -63,13 +70,12 @@ class NazoratTests(GoldenBase):
         make_quarter_grade(self.s1, '7-А', MATH, 1, grade=3)
         make_quarter_grade(self.s1, '7-А', TAJIK, 1, grade=4)
         self.client.force_login(self.zavuch_a)
-        resp = self.client.get(reverse('nazorat'), {'quarter': 1})
+        resp = self._section('grading', quarter=1)
         self.assertContains(resp, 'id="low-grades"')
         self.assertContains(resp, 'Миёнаи хол')
         html = resp.content.decode()
         low_pos = html.index('id="low-grades"')
-        end_pos = html.index('Давомат', low_pos)
-        section = html[low_pos:end_pos]
+        section = html[low_pos:]
         name_pos = section.index('Фирӯз Раҳимов')
         # The mean renders localized (3,5 with Tajik decimal comma).
         self.assertIn('3,5', section[name_pos:name_pos + 500])
@@ -82,14 +88,14 @@ class NazoratTests(GoldenBase):
         make_quarter_grade(self.s1, '7-А', MATH, 1, grade=8)
         make_quarter_grade(self.s2, '7-А', MATH, 1, grade=7)
         self.client.force_login(self.zavuch_a)
-        resp = self.client.get(reverse('nazorat'), {'quarter': 1})
+        resp = self._section('grading', quarter=1)
         self.assertContains(resp, 'Хонандае бо миёнаи 1–3 нест')
 
     def test_all_graded_shows_ok_note(self):
         make_quarter_grade(self.s1, '7-А', MATH, 1, grade=8)
         make_quarter_grade(self.s2, '7-А', MATH, 1, grade=7)
         self.client.force_login(self.zavuch_a)
-        resp = self.client.get(reverse('nazorat'), {'quarter': 1})
+        resp = self._section('grading', quarter=1)
         self.assertContains(resp, 'Ҳамаи хонандагон баҳо гирифтаанд')
 
     def test_provisional_only_student_counts_as_graded(self):
@@ -99,7 +105,7 @@ class NazoratTests(GoldenBase):
         make_grade(self.s1, subject=MATH, score=9, date=D_Q1)
         QuarterGrade.objects.filter(student=self.s1).delete()
         self.client.force_login(self.zavuch_a)
-        resp = self.client.get(reverse('nazorat'), {'quarter': 1})
+        resp = self._section('grading', quarter=1)
         stats = resp.context['stats']
         self.assertEqual(stats['totals']['graded'], 1)
         self.assertEqual(stats['totals']['ungraded'], 1)
@@ -110,9 +116,21 @@ class NazoratTests(GoldenBase):
     def test_teacher_and_anonymous_denied(self):
         resp = self.client.get(reverse('nazorat'))
         self.assertEqual(resp.status_code, 302)          # -> login
+        # The section endpoint gates the same way — flat 403, no leak.
+        resp = self._section('grading')
+        self.assertEqual(resp.status_code, 403)
+        resp = self._section('unknown-card')
+        self.assertEqual(resp.status_code, 403)          # gate first
         self.client.force_login(self.teacher_a)
         resp = self.client.get(reverse('nazorat'))
         self.assertEqual(resp.status_code, 302)          # -> dashboard
+        resp = self._section('grading')
+        self.assertEqual(resp.status_code, 403)
+
+    def test_unknown_section_404s(self):
+        self.client.force_login(self.zavuch_a)
+        self.assertEqual(self._section('').status_code, 404)
+        self.assertEqual(self._section('shell').status_code, 404)
 
     def test_nav_link_visible_to_zavuch(self):
         self.client.force_login(self.zavuch_a)
@@ -143,7 +161,7 @@ class NazoratTests(GoldenBase):
         make_grade(self.s1, attendance='-', date=D_Q2)      # Nov 20 (q2)
         self.client.force_login(self.zavuch_a)
 
-        resp = self.client.get(reverse('nazorat'), {'att': 'm10'})
+        resp = self._section('attendance', att='m10')
         att = resp.context['attendance']
         cls = att['classes'][0]
         self.assertEqual(cls['class_name'], '7-А')
@@ -152,13 +170,13 @@ class NazoratTests(GoldenBase):
         self.assertEqual(att['totals']['total'], 3)
         self.assertIn('Октябр', att['period_label'])
 
-        resp = self.client.get(reverse('nazorat'), {'att': 'q1'})
+        resp = self._section('attendance', att='q1')
         att = resp.context['attendance']
         # Q1 = Sep 1 – Oct 31: the three Oct marks; the Nov mark is out.
         self.assertEqual(att['totals']['total'], 3)
         self.assertEqual(att['totals']['unexcused'], 2)
 
-        resp = self.client.get(reverse('nazorat'), {'att': 'm11'})
+        resp = self._section('attendance', att='m11')
         att = resp.context['attendance']
         self.assertEqual(att['totals']['total'], 1)
         self.assertEqual(att['totals']['unexcused'], 1)
@@ -178,22 +196,20 @@ class NazoratTests(GoldenBase):
         make_grade(self.s3, attendance='-', date=D_Q1)
         self.client.force_login(self.zavuch_a)
 
-        resp = self.client.get(reverse('nazorat'), {'att': 'm10'})
+        resp = self._section('absence', att='m10')
         rows = resp.context['absence']['rows']
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]['name'], 'Фирӯз Раҳимов')
         self.assertEqual(rows[0]['n'], 3)
 
         # The threshold selector widens the list.
-        resp = self.client.get(
-            reverse('nazorat'), {'att': 'm10', 'abm': '1'})
+        resp = self._section('absence', att='m10', abm='1')
         self.assertEqual(len(resp.context['absence']['rows']), 2)
 
         # 'all' — the whole academic year, matching the student card's
         # all-time count (17-vs-10 confusion scenario).
         make_grade(self.s1, attendance='-', date=D_Q2)  # November = Q2
-        resp = self.client.get(
-            reverse('nazorat'), {'att': 'all', 'abm': '3'})
+        resp = self._section('absence', att='all', abm='3')
         rows = resp.context['absence']['rows']
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]['n'], 4)
@@ -208,7 +224,7 @@ class NazoratTests(GoldenBase):
         make_grade(self.s1, subject=MATH, behavior=5, date=D_Q1)
         make_grade(self.s3, subject=MATH, behavior=1, date=D_Q1)
         self.client.force_login(self.zavuch_a)
-        resp = self.client.get(reverse('nazorat'), {'att': 'm10'})
+        resp = self._section('behavior')
         rows = resp.context['behavior']['rows']
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]['name'], 'Мадина Каримова')
@@ -218,7 +234,7 @@ class NazoratTests(GoldenBase):
     def test_attendance_other_school_not_leaked(self):
         make_grade(self.s3, attendance='-', date=D_Q1)
         self.client.force_login(self.zavuch_a)
-        resp = self.client.get(reverse('nazorat'), {'att': 'm10'})
+        resp = self._section('attendance', att='m10')
         att = resp.context['attendance']
         self.assertEqual(att['totals']['total'], 0)   # school A has none
 
@@ -228,7 +244,7 @@ class NazoratTests(GoldenBase):
         # subjects (no teacher assigned) appear as таъйин нашудааст.
         make_grade(self.s1, subject=MATH, score=9, date=D_Q1)
         self.client.force_login(self.zavuch_a)
-        resp = self.client.get(reverse('nazorat'), {'quarter': 1})
+        resp = self._section('teachers', quarter=1)
         teachers = resp.context['teachers']
         math_rows = [r for r in teachers['rows'] if r['subject'] == MATH]
         self.assertEqual(len(math_rows), 1)
@@ -246,7 +262,7 @@ class NazoratTests(GoldenBase):
         # Once s2 has a mark too, the МАТЕМАТИКА gap disappears while
         # still-ungraded subjects remain listed.
         make_grade(self.s2, subject=MATH, score=8, date=D_Q1)
-        resp = self.client.get(reverse('nazorat'), {'quarter': 1})
+        resp = self._section('teachers', quarter=1)
         math_rows = [r for r in resp.context['teachers']['rows']
                      if r['subject'] == MATH]
         self.assertEqual(math_rows, [])
@@ -257,14 +273,14 @@ class NazoratTests(GoldenBase):
         self.client.force_login(self.principal_a)
         resp = self.client.get(reverse('nazorat'), {'quarter': 1})
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, 'Мадина Каримова')
-        self.assertNotContains(resp, 'Ҷаҳонгир Назаров')
         # No school picker; ?school_id= cannot escape the scope.
         self.assertNotContains(resp, 'name="school_id"')
-        resp2 = self.client.get(
-            reverse('nazorat'),
-            {'school_id': self.school_b.id, 'quarter': 1})
-        self.assertNotContains(resp2, 'Ҷаҳонгир Назаров')
+        sec = self._section('grading', quarter=1)
+        self.assertContains(sec, 'Мадина Каримова')
+        self.assertNotContains(sec, 'Ҷаҳонгир Назаров')
+        sec2 = self._section('grading',
+                             school_id=self.school_b.id, quarter=1)
+        self.assertNotContains(sec2, 'Ҷаҳонгир Назаров')
 
     def test_principal_nav_shows_nazorat_and_documents(self):
         self.client.force_login(self.principal_a)
@@ -278,7 +294,7 @@ class NazoratTests(GoldenBase):
         make_grade(self.s1, subject=MATH, score=9, date=D_Q1)
         make_grade(self.s2, subject=MATH, score=9, date=D_Q1)
         self.client.force_login(self.zavuch_a)
-        resp = self.client.get(reverse('nazorat'), {'quarter': 1})
+        resp = self._section('teachers', quarter=1)
         rows = resp.context['teachers']['rows']
         self.assertFalse(any(r['subject'] == MATH for r in rows))
         self.assertFalse(any(r['class_name'] == '7-Б' for r in rows))
@@ -296,13 +312,11 @@ class NazoratTests(GoldenBase):
         make_quarter_grade(self.s1, '7-А', MATH, 1, grade=9)
         make_quarter_grade(self.s2, '7-А', MATH, 1, grade=8)
         self.client.force_login(self.zavuch_a)
-        stats = self.client.get(
-            reverse('nazorat'), {'quarter': 1}).context['stats']
+        stats = self._section('grading', quarter=1).context['stats']
         self.assertEqual(stats['totals']['total'], 2)
         self.assertEqual(stats['totals']['ungraded'], 0)
         # In Q2 they ARE enrolled -> counted until they get marks.
-        stats2 = self.client.get(
-            reverse('nazorat'), {'quarter': 2}).context['stats']
+        stats2 = self._section('grading', quarter=2).context['stats']
         self.assertEqual(stats2['totals']['total'], 3)
         ungraded = [n for c in stats2['classes'] for n in c['ungraded']]
         self.assertIn('Наврӯз Аҳмадов', ungraded)
@@ -318,11 +332,11 @@ class NazoratTests(GoldenBase):
         make_grade(self.s1, subject=MATH, score=9, date=D_Q1)
         make_grade(self.s2, subject=MATH, score=8, date=D_Q1)
         self.client.force_login(self.zavuch_a)
-        resp = self.client.get(reverse('nazorat'), {'quarter': 1})
+        resp = self._section('teachers', quarter=1)
         self.assertFalse(any(r['subject'] == MATH
                              for r in resp.context['teachers']['rows']))
         # In Q2 the gap returns while the new student is unmarked.
-        resp = self.client.get(reverse('nazorat'), {'quarter': 2})
+        resp = self._section('teachers', quarter=2)
         rows = [r for r in resp.context['teachers']['rows']
                 if r['subject'] == MATH]
         self.assertEqual(len(rows), 1)

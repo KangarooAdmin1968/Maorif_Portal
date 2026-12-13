@@ -13,12 +13,21 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
-from .helpers import GoldenBase, make_school, make_teacher_profile, make_user
+from portal.models import School
+from portal.views import (
+    _compute_school_readiness_payload, is_academic_school,
+)
+
+from .helpers import (
+    GoldenBase, make_school, make_teacher_profile, make_user,
+    prime_readiness_cache,
+)
 
 
 class ReadinessZavuchLookupTests(GoldenBase):
     def _get_stats(self):
         self.client.force_login(self.admin)
+        prime_readiness_cache()
         resp = self.client.get(reverse('school_readiness_rating'))
         self.assertEqual(resp.status_code, 200)
         return {item['school'].id: item for item in resp.context['stats']}
@@ -39,11 +48,15 @@ class ReadinessZavuchLookupTests(GoldenBase):
         self.assertIsNone(stats[self.school_b.id]['zavuch_last_login'])
 
     def test_zavuch_lookup_is_one_query(self):
-        """All zavuch_<n> lookups are served by a single username__in query."""
+        """All zavuch_<n> lookups are served by a single username__in query.
+
+        The view itself is read-only (a warm cache issues zero user
+        queries), so the contract is pinned at the payload builder.
+        """
+        schools = [s for s in School.objects.all()
+                   if is_academic_school(s)]
         with CaptureQueriesContext(connection) as ctx:
-            self.client.force_login(self.admin)
-            resp = self.client.get(reverse('school_readiness_rating'))
-        self.assertEqual(resp.status_code, 200)
+            _compute_school_readiness_payload(schools, None)
 
         zavuch_queries = [
             q['sql'] for q in ctx.captured_queries
@@ -61,6 +74,7 @@ class ReadinessZavuchScopeTests(GoldenBase):
 
     def _get(self, user):
         self.client.force_login(user)
+        prime_readiness_cache()
         resp = self.client.get(reverse('school_readiness_rating'))
         self.assertEqual(resp.status_code, 200)
         return resp

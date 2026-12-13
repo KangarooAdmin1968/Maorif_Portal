@@ -1,0 +1,25 @@
+<div class="doc-card">
+    <h2>Рафтори ғайриқаноатбахш <span style="font-weight:400; font-size:.8rem; color:#6b7280;">(ҳолати ҳозирӣ — миёнаи хулқ-атвор)</span></h2>
+    {% if not behavior.rows %}
+        <p class="ok-note">✔ Ҳолати қаноатбахш ёки ноқаноатбахш нест — ҳама намунавӣ.</p>
+    {% else %}
+    <table class="nz-table">
+        <thead><tr>
+            <th style="width:110px;">Синф</th>
+            <th>Хонанда</th>
+            <th class="center" style="width:110px;">Миёна</th>
+            <th class="center" style="width:150px;">Ҳолат</th>
+        </tr></thead>
+        <tbody>
+            {% for row in behavior.rows %}
+            <tr>
+                <td>{{ row.class_name }}</td>
+                <td class="names">{{ row.name }}</td>
+                <td class="center">{{ row.avg }}</td>
+                <td class="center"><strong>{% if row.status == 'Ноқаноатбахш' %}<span style="color:#b91c1c;">{{ row.status }}</span>{% else %}{{ row.status }}{% endif %}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>

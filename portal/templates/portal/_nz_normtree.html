@@ -1,0 +1,34 @@
+{% if norm_tree %}
+<div class="nz-cards">
+    <div class="nz-card warn"><div class="n">{{ norm_tree.indicators.behind }}</div><div class="t">Аз меъёр қафо мондаанд</div></div>
+    <div class="nz-card ok"><div class="n">{{ norm_tree.indicators.met }}</div><div class="t">Меъёрро иҷро кардаанд</div></div>
+    <div class="nz-card info"><div class="n">{{ norm_tree.indicators.exempt }}</div><div class="t">Баҳогузорӣ талаб карда намешавад</div></div>
+</div>
+<div class="doc-card">
+    <h2>Иҷрои меъёр — Омӯзгор → Синф → Хонанда <span style="font-weight:400; font-size:.8rem; color:#6b7280;">(чоряки ҷорӣ)</span></h2>
+    {% include 'portal/_pace_legend.html' %}
+    {% if not norm_tree.teachers %}
+        <p class="ok-note">✔ Барои назорат фанҳои муайяншуда нест.</p>
+    {% else %}
+        {% for t in norm_tree.teachers %}
+        <details class="nz-node">
+            <summary>👩‍🏫 {{ t.name }}</summary>
+            <div class="nz-sub">
+            {% for item in t.items %}
+            <details class="nz-sub">
+                <summary>
+                    {{ item.class_name }} — {{ item.subject }}
+                    {% if item.n_ungraded %}<span class="nz-chip u">Баҳогузорӣ нашудаанд: {{ item.n_ungraded }}</span>{% endif %}
+                    {% if item.n_behind %}<span class="nz-chip c">Қафо: {{ item.n_behind }}</span>{% endif %}
+                    {% if item.n_met %}<span class="nz-chip m">Иҷро: {{ item.n_met }}</span>{% endif %}
+                    {% if item.n_exempt %}<span class="nz-chip e">Истисно: {{ item.n_exempt }}</span>{% endif %}
+                </summary>
+                {% include 'portal/_pace_table.html' with rows=item.rows %}
+            </details>
+            {% endfor %}
+            </div>
+        </details>
+        {% endfor %}
+    {% endif %}
+</div>
+{% endif %}

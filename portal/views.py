@@ -8,6 +8,7 @@ from django.db.models import Avg, Count, Sum, Q, Max, ProtectedError
 from django.core.cache import cache
 import calendar
 import contextlib
+import hashlib
 import copy
 import contextvars
 import io
@@ -8335,14 +8336,32 @@ def _conduct_bad_rows(school_ids):
     return rows
 
 
+CONDUCT_LIST_CACHE_TTL = 600  # 10 min — rows may lag a fresh conduct mark
+
+
+def _conduct_rows_cached(school_ids):
+    """_conduct_bad_rows behind a 10-minute cache keyed on the school set.
+
+    The district-wide scan walks every Grade with a behavior_score; staff
+    re-open this report constantly, so a short TTL trades ~10 min of
+    staleness for an instant page.
+    """
+    key = 'conduct-rows:v1:' + hashlib.md5(
+        ','.join(str(i) for i in sorted(school_ids)).encode()).hexdigest()
+    rows = _ranking_cache_get(key)
+    if rows is None:
+        rows = _conduct_bad_rows(school_ids)
+        _ranking_cache_set(key, rows, timeout=CONDUCT_LIST_CACHE_TTL)
+    return rows
+
+
 @login_required
 def conduct_list(request):
     """⚠️ Рафтор — students with «Ғайриқаноатбахш» conduct.
 
     Zavuch/principal see only their own school; superuser, staff and the
     district director get every academic school plus a ?school_id=
-    picker. Read-only report — computed on demand, never cached into
-    normal page traffic.
+    picker. Read-only report — row list cached 10 min per school set.
     """
     role = get_user_role(request.user)
     district_view = _maorif_report_access(request.user)
@@ -8368,7 +8387,7 @@ def conduct_list(request):
     else:
         school_ids = [school.id] if school else []
 
-    rows = _conduct_bad_rows(school_ids)
+    rows = _conduct_rows_cached(school_ids)
     return render(request, 'portal/conduct_list.html', {
         'school': school,
         'schools': schools,
@@ -9128,33 +9147,31 @@ def school_readiness_rating(request):
     # from the zavuch_<n> username.
     schools = [s for s in School.objects.all() if is_academic_school(s)]
 
-    # Use the exact same school-GPA formula as the academic leaderboard
-    # (calculate_school_rankings) so all leaderboards show identical
-    # values. Fetched here, before the readiness payload's own lock, so
-    # the cached call can never nest inside the site-wide refresh gate.
-    try:
-        gpa_map = {
-            item['school'].id: item['gpa']
-            for item in calculate_school_rankings()
-        }
-    except RankingRefreshBusy:
-        # Cold school ranking still being refreshed by another worker:
-        # leave the GPA column blank rather than failing or recomputing.
-        gpa_map = None
+    # Requests stay read-only like the dashboard: both payloads ride the
+    # shadow entries refresh_rankings maintains, and a cold cache renders
+    # the designed fallbacks (blank GPA / empty tabs) instead of running
+    # the district-wide Grade scan inside the request — the scan is the
+    # memory-heavy work the read-only scope exists to keep out of
+    # request workers.
+    with rankings_read_only():
+        try:
+            gpa_map = {
+                item['school'].id: item['gpa']
+                for item in calculate_school_rankings()
+            }
+        except RankingRefreshBusy:
+            # Cold school ranking still being refreshed by another
+            # worker: leave the GPA column blank rather than failing.
+            gpa_map = None
+        try:
+            data, activity = _ranking_cached(
+                READINESS_CACHE_KEY,
+                lambda: _compute_school_readiness_payload(
+                    schools, gpa_map))
+        except RankingRefreshBusy:
+            data, activity = [], []
 
     user_school = get_user_school(request.user)
-    # The district-wide payload is shared by every staff/superuser/zavuch
-    # viewer: run it through the same bounded-refresh cache as the
-    # other rankings so concurrent opens do not each rescan the
-    # quarter's Grade rows. A refresh busy past LOCK_WAIT renders
-    # empty blocks instead of hanging the request.
-    try:
-        data, activity = _ranking_cached(
-            READINESS_CACHE_KEY,
-            lambda: _compute_school_readiness_payload(
-                schools, gpa_map))
-    except RankingRefreshBusy:
-        data, activity = [], []
     # Per-viewer flag — stamped after the (possibly cached) payload is
     # retrieved so a cached value never carries another user's mark.
     for item in activity + data:
@@ -10419,18 +10436,10 @@ def _nazorat_access(user):
             or role == settings.ROLE_PRINCIPAL)
 
 
-@login_required
-def nazorat(request):
-    """🔎 Назорат — live per-school control page for завуч and маориф.
-
-    Zavuch sees only their own school; superuser/staff/director may pick
-    any academic school via ?school_id=. Sections are collected by
-    portal.nazorat and appended as cards — new queries slot in later.
-    """
-    if not _nazorat_access(request.user):
-        return redirect('dashboard')
+def _nazorat_school_scope(request):
+    """(school, district_view, schools) — shared school resolution for
+    the Назорат shell and its lazy-loaded section endpoint."""
     district_view = _maorif_report_access(request.user)
-
     schools = []
     if district_view:
         from .maorif_report import _district_sort_key
@@ -10446,35 +10455,28 @@ def nazorat(request):
             school = schools[0]
     else:
         school = get_user_school(request.user)
+    return school, district_view, schools
+
+
+def nazorat(request):
+    """🔎 Назорат — live per-school control page for завуч and маориф.
+
+    Zavuch sees only their own school; superuser/staff/director may pick
+    any academic school via ?school_id=. The shell renders instantly
+    (picker + cached teacher rating + parent-feedback counts); the heavy
+    per-school cards stream in afterwards via nazorat_section — one
+    collector per card, so parallel fetches split the page's old serial
+    ~10s of queries across workers.
+    """
+    if not _nazorat_access(request.user):
+        return redirect('dashboard')
+    school, district_view, schools = _nazorat_school_scope(request)
 
     quarter, invalid_quarter = _class_report_quarter(request)
     if invalid_quarter:
         messages.warning(
             request, 'Чоряки нодуруст — чоряки ҷорӣ нишон дода шуд.')
 
-    from .nazorat import (
-        ABSENCE_MIN_OPTIONS, attendance_period_options,
-        collect_absence_students, collect_attendance_control,
-        collect_behavior_issues, collect_grading_control,
-        collect_norm_tree, collect_teacher_control)
-    stats = attendance = teachers = absence = behavior = norm_tree = None
-    att_options = []
-    try:
-        abm = int(request.GET.get('abm', 3))
-    except (TypeError, ValueError):
-        abm = 3
-    if abm not in ABSENCE_MIN_OPTIONS:
-        abm = 3
-    if school is not None:
-        stats = collect_grading_control(school, quarter)
-        attendance = collect_attendance_control(
-            school, request.GET.get('att'))
-        att_options = attendance_period_options(stats['academic_year'])
-        teachers = collect_teacher_control(school, quarter)
-        absence = collect_absence_students(
-            school, request.GET.get('att'), min_hours=abm)
-        behavior = collect_behavior_issues(school)
-        norm_tree = collect_norm_tree(school)
     with rankings_read_only():
         from .teacher_rating import school_norm_table
         teacher_table = _ranking_or_empty(
@@ -10499,17 +10501,72 @@ def nazorat(request):
         'quarter': quarter,
         'quarters': [1, 2, 3, 4],
         'teacher_table': teacher_table,
-        'stats': stats,
-        'attendance': attendance,
-        'att_options': att_options,
-        'teachers': teachers,
-        'absence': absence,
-        'absence_min_options': ABSENCE_MIN_OPTIONS,
-        'abm': abm,
-        'behavior': behavior,
         'parent_feedback': parent_feedback,
-        'norm_tree': norm_tree,
     })
+
+
+NAZORAT_SECTION_TEMPLATES = {
+    'grading': 'portal/_nz_grading.html',
+    'normtree': 'portal/_nz_normtree.html',
+    'teachers': 'portal/_nz_teachers.html',
+    'attendance': 'portal/_nz_attendance.html',
+    'absence': 'portal/_nz_absence.html',
+    'behavior': 'portal/_nz_behavior.html',
+}
+
+
+def nazorat_section(request):
+    """One Назорат card for the shell's lazy loader.
+
+    Same access gate and school resolution as the main view; each card
+    runs only the collector its section needs and renders its own
+    partial. Unknown names 404 — the shell never asks for them.
+    """
+    if not _nazorat_access(request.user):
+        return HttpResponse('Дастрасӣ манъ аст.', status=403)
+    template = NAZORAT_SECTION_TEMPLATES.get(request.GET.get('name', ''))
+    if template is None:
+        return HttpResponse(status=404)
+    school, district_view, _ = _nazorat_school_scope(request)
+    if school is None:
+        return HttpResponse('')
+    name = request.GET['name']
+    quarter, _ = _class_report_quarter(request)
+    from .maorif_report import QUARTER_WORD_ORDINALS
+    from .nazorat import (
+        ABSENCE_MIN_OPTIONS, attendance_period_options,
+        collect_absence_students, collect_attendance_control,
+        collect_behavior_issues, collect_grading_control,
+        collect_norm_tree, collect_teacher_control)
+    ctx = {'school': school, 'district_view': district_view,
+           'quarter': quarter}
+    if name == 'grading':
+        ctx['stats'] = collect_grading_control(school, quarter)
+    elif name == 'normtree':
+        ctx['norm_tree'] = collect_norm_tree(school)
+    elif name == 'teachers':
+        ctx['teachers'] = collect_teacher_control(school, quarter)
+        ctx['quarter_ordinal'] = QUARTER_WORD_ORDINALS.get(
+            quarter, f'{quarter}-ум')
+    elif name == 'attendance':
+        ctx['attendance'] = collect_attendance_control(
+            school, request.GET.get('att'))
+        ctx['att_options'] = attendance_period_options(
+            academic_year_start())
+    elif name == 'absence':
+        try:
+            abm = int(request.GET.get('abm', 3))
+        except (TypeError, ValueError):
+            abm = 3
+        if abm not in ABSENCE_MIN_OPTIONS:
+            abm = 3
+        ctx['absence'] = collect_absence_students(
+            school, request.GET.get('att'), min_hours=abm)
+        ctx['absence_min_options'] = ABSENCE_MIN_OPTIONS
+        ctx['abm'] = abm
+    elif name == 'behavior':
+        ctx['behavior'] = collect_behavior_issues(school)
+    return render(request, template, ctx)
 
 
 def parent_feedback_board(request):
@@ -10825,6 +10882,9 @@ def movement_edit(request):
     return _movement_redirect(request, school, quarter)
 
 
+YEARS_CACHE_TTL = 600  # 10 min — missing-count cells may lag fresh marks
+
+
 def _years_redirect(request, school):
     url = reverse('academic_years')
     if school and _maorif_report_access(request.user):
@@ -10857,15 +10917,25 @@ def academic_years(request):
                 request,
                 f'Чоряки {q} соли {ay}-{ay + 1} муддати баҳогузорӣ '
                 'гузашта буд — автоматик ҷамъбаст шуд.')
-        for ay in collect_academic_years(school):
-            quarters = []
-            for q in (1, 2, 3, 4):
-                qs = collect_quarter_close(school, q, ay)
-                qs['archive_ready'] = (
-                    qs['closed']
-                    or archive_path(school, q, ay).exists())
-                quarters.append(qs)
-            years_data.append({'year': ay, 'quarters': quarters})
+        # Payload is cached per school under a version bumped by every
+        # close/reopen write, so lock changes appear instantly while
+        # missing-count cells may lag fresh marks by ~10 min.
+        ver = _ranking_cache_get(f'years-ver:v1:{school.id}') or 0
+        years_key = f'years:v1:{school.id}:{ver}'
+        years_data = _ranking_cache_get(years_key)
+        if years_data is None:
+            years_data = []
+            for ay in collect_academic_years(school):
+                quarters = []
+                for q in (1, 2, 3, 4):
+                    qs = collect_quarter_close(school, q, ay)
+                    qs['archive_ready'] = (
+                        qs['closed']
+                        or archive_path(school, q, ay).exists())
+                    quarters.append(qs)
+                years_data.append({'year': ay, 'quarters': quarters})
+            _ranking_cache_set(
+                years_key, years_data, timeout=YEARS_CACHE_TTL)
     return render(request, 'portal/academic_years.html', {
         'school': school,
         'schools': schools,

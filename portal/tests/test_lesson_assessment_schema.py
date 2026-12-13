@@ -16,6 +16,7 @@ from django.urls import reverse
 from portal.models import Assessment, Grade, Lesson, QuarterGrade
 from portal.tests.helpers import (
     D_Q1, D_Q1_B, MATH, GoldenBase, make_grade, make_teacher_profile,
+    prime_readiness_cache,
 )
 
 
@@ -229,6 +230,7 @@ class RegressionContractTests(GoldenBase):
         """school_readiness_rating still renders the allocated-teacher drilldown."""
         tp = make_teacher_profile(self.teacher_a, self.school_a)
         self.client.force_login(self.admin)
+        prime_readiness_cache()
         resp = self.client.get(reverse('school_readiness_rating'))
         self.assertEqual(resp.status_code, 200)
         activity = resp.context['activity']

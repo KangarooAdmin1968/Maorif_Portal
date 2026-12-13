@@ -18,6 +18,7 @@ Users mirror production conventions:
     teacher_2    — role='teacher', School B, assigned to 7-Б МАТЕМАТИКА
 """
 import datetime
+import time
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
@@ -160,6 +161,25 @@ def make_deactivation_request(class_subject, user, status='approved'):
     )
 
 
+def prime_readiness_cache():
+    """Warm the readiness payload the way refresh_rankings does.
+
+    Requests are read-only — school_readiness_rating only serves the
+    shared ranking entries, so tests that hit the page must prime them
+    first (cold cache renders the designed empty fallback).
+    """
+    from portal.models import School
+    from portal.views import (
+        READINESS_CACHE_KEY, _compute_school_readiness_payload,
+        _ranking_cached, calculate_school_rankings, is_academic_school)
+    schools = [s for s in School.objects.all() if is_academic_school(s)]
+    gpa_map = {item['school'].id: item['gpa']
+               for item in calculate_school_rankings()}
+    _ranking_cached(
+        READINESS_CACHE_KEY,
+        lambda: _compute_school_readiness_payload(schools, gpa_map))
+
+
 class GoldenBase(TestCase):
     """Deterministic two-school fixture shared by the whole suite."""
 
@@ -210,6 +230,16 @@ class GoldenBase(TestCase):
         # Ranking-result caches live outside the test transaction — clear
         # every derived key (main, shadow, single-flight lock, dirty
         # stamp) so a result computed on rolled-back fixtures cannot leak
-        # into the next test.
+        # into the next test. Page-level caches (conduct rows, academic
+        # years) have hashed/versioned keys, so flush the whole backend.
+        # On Windows a .djcache file can still be open in a stray thread —
+        # retry briefly, then accept the residue: it either expires on its
+        # TTL or gets overwritten by the very test that re-creates it.
         from portal.views import RANKING_ALL_CACHE_KEYS
-        cache.delete_many(RANKING_ALL_CACHE_KEYS)
+        for _ in range(20):
+            try:
+                cache.delete_many(RANKING_ALL_CACHE_KEYS)
+                cache.clear()
+                break
+            except PermissionError:
+                time.sleep(0.1)

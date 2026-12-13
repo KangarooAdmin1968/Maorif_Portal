@@ -14,7 +14,7 @@ from django.urls import reverse
 from portal.models import ClassSubject, Grade
 from portal.tests.helpers import (
     D_Q1, MATH, GoldenBase, make_class_subject, make_grade, make_student,
-    make_teacher_profile,
+    make_teacher_profile, prime_readiness_cache,
 )
 from portal.curriculum_hours import quarter_min_norm
 from portal.views import (
@@ -166,6 +166,7 @@ class ReadinessTimeAwareTests(GoldenBase):
 
     def _readiness(self):
         self.client.force_login(self.admin)
+        prime_readiness_cache()
         resp = self.client.get(reverse('school_readiness_rating'))
         assert resp.status_code == 200
         activity = {a['school'].id: a for a in resp.context['activity']}

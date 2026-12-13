@@ -60,18 +60,10 @@
     </form>
 </div>
 
-{% if stats %}
-<div class="nz-cards">
-    <div class="nz-card"><div class="n">{{ stats.totals.total }}</div><div class="t">Хонандагон (синфҳои 2-11)</div></div>
-    <div class="nz-card"><div class="n">{{ stats.totals.graded }}</div><div class="t">Баҳо гирифтаанд</div></div>
-    <div class="nz-card warn"><div class="n">{{ stats.totals.ungraded }}</div><div class="t">Баҳо нагирифтаанд</div></div>
-    <a href="#low-grades" class="nz-card warn" style="text-decoration:none; color:inherit;"><div class="n">{{ stats.totals.low }}</div><div class="t">Холҳои 1-3</div></a>
-    {% if norm_tree %}
-    <div class="nz-card warn"><div class="n">{{ norm_tree.indicators.behind }}</div><div class="t">Аз меъёр қафо мондаанд</div></div>
-    <div class="nz-card ok"><div class="n">{{ norm_tree.indicators.met }}</div><div class="t">Меъёрро иҷро кардаанд</div></div>
-    <div class="nz-card info"><div class="n">{{ norm_tree.indicators.exempt }}</div><div class="t">Баҳогузорӣ талаб карда намешавад</div></div>
-    {% endif %}
-</div>
+{% if school %}
+{% include 'portal/_pace_assets.html' %}
+<div data-nzcard="grading"><div class="doc-card"><p style="color:#6b7280;">Бор шуда истодааст…</p></div></div>
+{% endif %}
 
 {% if teacher_table %}
 <div class="doc-card">
@@ -97,248 +89,14 @@
 </div>
 {% endif %}
 
-{% if norm_tree %}
-{% include 'portal/_pace_assets.html' %}
-<div class="doc-card">
-    <h2>Иҷрои меъёр — Омӯзгор → Синф → Хонанда <span style="font-weight:400; font-size:.8rem; color:#6b7280;">(чоряки ҷорӣ)</span></h2>
-    {% include 'portal/_pace_legend.html' %}
-    {% if not norm_tree.teachers %}
-        <p class="ok-note">✔ Барои назорат фанҳои муайяншуда нест.</p>
-    {% else %}
-        {% for t in norm_tree.teachers %}
-        <details class="nz-node">
-            <summary>👩‍🏫 {{ t.name }}</summary>
-            <div class="nz-sub">
-            {% for item in t.items %}
-            <details class="nz-sub">
-                <summary>
-                    {{ item.class_name }} — {{ item.subject }}
-                    {% if item.n_ungraded %}<span class="nz-chip u">Баҳогузорӣ нашудаанд: {{ item.n_ungraded }}</span>{% endif %}
-                    {% if item.n_behind %}<span class="nz-chip c">Қафо: {{ item.n_behind }}</span>{% endif %}
-                    {% if item.n_met %}<span class="nz-chip m">Иҷро: {{ item.n_met }}</span>{% endif %}
-                    {% if item.n_exempt %}<span class="nz-chip e">Истисно: {{ item.n_exempt }}</span>{% endif %}
-                </summary>
-                {% include 'portal/_pace_table.html' with rows=item.rows %}
-            </details>
-            {% endfor %}
-            </div>
-        </details>
-        {% endfor %}
-    {% endif %}
-</div>
+{% if school %}
+<div data-nzcard="normtree"><div class="doc-card"><p style="color:#6b7280;">Бор шуда истодааст…</p></div></div>
+<div data-nzcard="attendance"><div class="doc-card"><p style="color:#6b7280;">Бор шуда истодааст…</p></div></div>
+<div data-nzcard="absence"><div class="doc-card"><p style="color:#6b7280;">Бор шуда истодааст…</p></div></div>
+<div data-nzcard="behavior"><div class="doc-card"><p style="color:#6b7280;">Бор шуда истодааст…</p></div></div>
+<div data-nzcard="teachers"><div class="doc-card"><p style="color:#6b7280;">Бор шуда истодааст…</p></div></div>
 {% endif %}
 
-<div class="doc-card">
-    <h2>Хонандагоне, ки дар чоряки {{ stats.quarter_ordinal }} баҳо нагирифтаанд</h2>
-    {% if stats.totals.ungraded == 0 %}
-        <p class="ok-note">✔ Ҳамаи хонандагон баҳо гирифтаанд.</p>
-    {% else %}
-    <table class="nz-table">
-        <thead><tr>
-            <th style="width:110px;">Синф</th>
-            <th>Хонанда</th>
-            <th class="center" style="width:90px;">Шумора</th>
-        </tr></thead>
-        <tbody>
-            {% for cls in stats.classes %}
-                {% if cls.ungraded %}
-                <tr>
-                    <td>{{ cls.class_name }}</td>
-                    <td class="names">{{ cls.ungraded|join:", " }}</td>
-                    <td class="center">{{ cls.ungraded|length }}</td>
-                </tr>
-                {% endif %}
-            {% endfor %}
-        </tbody>
-    </table>
-    {% endif %}
-</div>
-
-<div class="doc-card" id="low-grades">
-    <h2>Хонандагоне, ки миёнаи холҳои чоряки {{ stats.quarter_ordinal }} дар ҳудуди 1–3 аст</h2>
-    {% if stats.totals.low == 0 %}
-        <p class="ok-note">✔ Хонандае бо миёнаи 1–3 нест.</p>
-    {% else %}
-    <table class="nz-table">
-        <thead><tr>
-            <th style="width:110px;">Синф</th>
-            <th>Хонанда</th>
-            <th>Фанҳо (холи камтар аз 4)</th>
-            <th class="center" style="width:110px;">Миёнаи хол</th>
-        </tr></thead>
-        <tbody>
-            {% for cls in stats.classes %}
-                {% for r in cls.low %}
-                <tr>
-                    <td>{{ cls.class_name }}</td>
-                    <td class="names">{{ r.name }}</td>
-                    <td class="names">{% for subj, mark in r.weak %}{{ subj }} ({{ mark }}){% if not forloop.last %}, {% endif %}{% endfor %}</td>
-                    <td class="center"><strong>{{ r.avg }}</strong></td>
-                </tr>
-                {% endfor %}
-            {% endfor %}
-        </tbody>
-    </table>
-    {% endif %}
-</div>
-
-<div class="doc-card">
-    <h2>Давомат — соатҳои ҳозирнашуда аз дарс</h2>
-    <form method="get" action="{% url 'nazorat' %}" class="nz-toolbar no-print">
-        {% if district_view %}
-        <input type="hidden" name="school_id" value="{{ school.id }}">
-        {% endif %}
-        <input type="hidden" name="quarter" value="{{ quarter }}">
-        <label>Давра
-            <select name="att" onchange="this.form.submit()">
-                {% for val, label in att_options %}
-                <option value="{{ val }}"{% if val == attendance.period %} selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-            </select>
-        </label>
-        <noscript><button type="submit" class="btn">Намоиш</button></noscript>
-    </form>
-    <table class="nz-table">
-        <thead><tr>
-            <th>Синф</th>
-            <th class="center">Соатҳои умумӣ</th>
-            <th class="center">Босабаб</th>
-            <th class="center">Бесабаб</th>
-        </tr></thead>
-        <tbody>
-            {% for cls in attendance.classes %}
-            <tr>
-                <td>{{ cls.class_name }}</td>
-                <td class="center">{{ cls.total }}</td>
-                <td class="center">{{ cls.excused }}</td>
-                <td class="center">{{ cls.unexcused }}</td>
-            </tr>
-            {% endfor %}
-            <tr style="font-weight:700; background:#f3f4f6;">
-                <td>Хамагӣ</td>
-                <td class="center">{{ attendance.totals.total }}</td>
-                <td class="center">{{ attendance.totals.excused }}</td>
-                <td class="center">{{ attendance.totals.unexcused }}</td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-
-<div class="doc-card">
-    <h2>Ғоибияти зиёди бесабаб <span style="font-weight:400; font-size:.8rem; color:#6b7280;">({{ absence.period_label }})</span></h2>
-    <form method="get" action="{% url 'nazorat' %}" class="nz-toolbar no-print">
-        {% if district_view %}
-        <input type="hidden" name="school_id" value="{{ school.id }}">
-        {% endif %}
-        <input type="hidden" name="quarter" value="{{ quarter }}">
-        <input type="hidden" name="att" value="{{ attendance.period }}">
-        <label>Аз ... соат зиёд
-            <select name="abm" onchange="this.form.submit()">
-                {% for v in absence_min_options %}
-                <option value="{{ v }}"{% if v == abm %} selected{% endif %}>{{ v }}+</option>
-                {% endfor %}
-            </select>
-        </label>
-        <noscript><button type="submit" class="btn">Намоиш</button></noscript>
-    </form>
-    {% if not absence.rows %}
-        <p class="ok-note">✔ Дар ин давра хонандае, ки {{ abm }}+ соат дарсгурезии бесабаб дорад, нест.</p>
-    {% else %}
-    <table class="nz-table">
-        <thead><tr>
-            <th style="width:110px;">Синф</th>
-            <th>Хонанда</th>
-            <th class="center" style="width:140px;">Соатҳои бесабаб</th>
-        </tr></thead>
-        <tbody>
-            {% for row in absence.rows %}
-            <tr>
-                <td>{{ row.class_name }}</td>
-                <td class="names">{{ row.name }}</td>
-                <td class="center"><strong>{{ row.n }}</strong></td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% endif %}
-</div>
-
-<div class="doc-card">
-    <h2>Рафтори ғайриқаноатбахш <span style="font-weight:400; font-size:.8rem; color:#6b7280;">(ҳолати ҳозирӣ — миёнаи хулқ-атвор)</span></h2>
-    {% if not behavior.rows %}
-        <p class="ok-note">✔ Ҳолати қаноатбахш ёки ноқаноатбахш нест — ҳама намунавӣ.</p>
-    {% else %}
-    <table class="nz-table">
-        <thead><tr>
-            <th style="width:110px;">Синф</th>
-            <th>Хонанда</th>
-            <th class="center" style="width:110px;">Миёна</th>
-            <th class="center" style="width:150px;">Ҳолат</th>
-        </tr></thead>
-        <tbody>
-            {% for row in behavior.rows %}
-            <tr>
-                <td>{{ row.class_name }}</td>
-                <td class="names">{{ row.name }}</td>
-                <td class="center">{{ row.avg }}</td>
-                <td class="center"><strong>{% if row.status == 'Ноқаноатбахш' %}<span style="color:#b91c1c;">{{ row.status }}</span>{% else %}{{ row.status }}{% endif %}</strong></td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% endif %}
-</div>
-
-<div class="doc-card">
-    <h2>Хонандагони дорои холҳои 1-3 (миёнаи чоряк)</h2>
-    {% if stats.totals.low == 0 %}
-        <p class="ok-note">✔ Хонандаи дорои холҳои 1-3 нест.</p>
-    {% else %}
-    <table class="nz-table">
-        <thead><tr>
-            <th style="width:110px;">Синф</th>
-            <th>Хонанда</th>
-            <th class="center" style="width:90px;">Миёна</th>
-        </tr></thead>
-        <tbody>
-            {% for cls in stats.classes %}
-                {% for st in cls.low %}
-                <tr>
-                    <td>{{ cls.class_name }}</td>
-                    <td class="names">{{ st.name }}</td>
-                    <td class="center">{{ st.avg }}</td>
-                </tr>
-                {% endfor %}
-            {% endfor %}
-        </tbody>
-    </table>
-    {% endif %}
-</div>
-<div class="doc-card">
-    <h2>Омӯзгорони дорои камбудиҳо (чоряки {{ stats.quarter_ordinal }})</h2>
-    {% if teachers.gaps == 0 %}
-        <p class="ok-note">✔ Ҳамаи омӯзгорон фанҳои худро пурра баҳо додаанд.</p>
-    {% else %}
-    <table class="nz-table">
-        <thead><tr>
-            <th style="width:110px;">Синф</th>
-            <th>Фан</th>
-            <th>Омӯзгор</th>
-            <th class="center" style="width:150px;">Хол гирифтаанд (журнал)</th>
-        </tr></thead>
-        <tbody>
-            {% for row in teachers.rows %}
-            <tr>
-                <td>{{ row.class_name }}</td>
-                <td>{{ row.subject }}</td>
-                <td class="names">{{ row.teacher }}</td>
-                <td class="center">{{ row.graded }} / {{ row.total }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% endif %}
-</div>
 {% if parent_feedback %}
 <div class="doc-card">
     <h2>Фикрҳои волидон <span style="font-weight:400; font-size:.8rem; color:#6b7280;">(аз саҳифаи «Фарзанди ман» — фикрҳо, на омори таъйидшуда)</span></h2>
@@ -358,7 +116,38 @@
     </table>
 </div>
 {% endif %}
-{% else %}
+
+{% if not school %}
 <p>Муассиса интихоб нашудааст.</p>
 {% endif %}
+
+<noscript><p>Барои дидани ҷадвалҳои назорат JavaScript фаъол бошад.</p></noscript>
+<script>
+// Lazy cards: each placeholder fetches its own section after first
+// paint and swaps itself for the rendered card. Filter selects inside
+// the loaded cards still submit the whole page — the shell is cheap.
+(function () {
+    var base = '{% url "nazorat_section" %}';
+    var params = new URLSearchParams(window.location.search);
+    document.querySelectorAll('[data-nzcard]').forEach(function (el) {
+        var load = function () {
+            var p = new URLSearchParams(params);
+            p.set('name', el.getAttribute('data-nzcard'));
+            fetch(base + '?' + p.toString(), { credentials: 'same-origin' })
+                .then(function (r) { return r.text(); })
+                .then(function (html) { el.outerHTML = html; })
+                .catch(function () {
+                    el.innerHTML = '<div class="doc-card"><p style="color:#b91c1c;">Маълумот бор нашуд. <a href="#" data-nzretry style="color:#1d4ed8;">Аз нав кӯшиш кунед</a></p></div>';
+                });
+        };
+        el.addEventListener('click', function (e) {
+            if (e.target.hasAttribute('data-nzretry')) {
+                e.preventDefault();
+                load();
+            }
+        });
+        load();
+    });
+})();
+</script>
 {% endblock %}

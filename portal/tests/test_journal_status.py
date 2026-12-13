@@ -20,7 +20,7 @@ from django.urls import reverse
 from portal.models import Assessment, Grade
 from portal.tests.helpers import (
     D_Q1, MATH, GoldenBase, make_class_subject, make_grade, make_student,
-    make_teacher_profile,
+    make_teacher_profile, prime_readiness_cache,
 )
 from portal.views import (
     _current_quarter_bounds, _journal_norm_status, _journal_status,
@@ -373,6 +373,7 @@ class ReadinessJournalStatusTests(GoldenBase):
         self.cs_a.save()
 
     def _teacher(self):
+        prime_readiness_cache()
         resp = self.client.get(reverse('school_readiness_rating'))
         assert resp.status_code == 200
         activity = {a['school'].id: a for a in resp.context['activity']}

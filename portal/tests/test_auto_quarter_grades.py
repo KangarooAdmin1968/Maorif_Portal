@@ -23,7 +23,7 @@ from portal.models import Assessment, Grade, QuarterGrade, QuarterLock
 from portal.tests.helpers import (
     D_PREV_Q1, D_Q1, D_Q1_B, D_Q2, MATH, PERIOD, TAJIK, GoldenBase,
     lock_quarter, make_class_subject, make_grade, make_quarter_grade,
-    make_teacher_profile,
+    make_teacher_profile, prime_readiness_cache,
 )
 from portal.tests.test_phase4_lessons import (
     make_control, make_lesson, post_assessment, post_grade,
@@ -1770,6 +1770,7 @@ class DuplicateCellCanonicalizationTests(GoldenBase):
         for _ in range(7):
             make_grade(self.s1, score=9, date=today)
         self.client.force_login(self.admin)
+        prime_readiness_cache()
         resp = self.client.get(reverse('school_readiness_rating'))
         self.assertEqual(resp.status_code, 200)
         entry = next(a for a in resp.context['activity']

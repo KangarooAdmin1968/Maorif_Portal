@@ -1,0 +1,76 @@
+{
+  "subjects": [
+    {
+      "id": "zaboni-modari",
+      "title": "Забони модарӣ (тоҷикӣ)",
+      "dir": "zaboni-modari/",
+      "total": 1148
+    },
+    {
+      "id": "zaboni-tojiki",
+      "title": "Забони тоҷикӣ",
+      "dir": "zaboni-tojiki/",
+      "total": 769
+    },
+    {
+      "id": "matematika",
+      "title": "Математика",
+      "dir": "matematika/",
+      "total": 624
+    },
+    {
+      "id": "khimiya",
+      "title": "Химия",
+      "dir": "khimiya/",
+      "total": 519
+    },
+    {
+      "id": "fizika",
+      "title": "Физика",
+      "dir": "fizika/",
+      "total": 532
+    },
+    {
+      "id": "geografiya",
+      "title": "География",
+      "dir": "geografiya/",
+      "total": 409
+    },
+    {
+      "id": "tarikh",
+      "title": "Таърих",
+      "dir": "tarikh/",
+      "total": 534
+    },
+    {
+      "id": "adabiyot",
+      "title": "Адабиёти тоҷик",
+      "dir": "adabiyot/",
+      "total": 394
+    },
+    {
+      "id": "zaboni-rus",
+      "title": "Забон ва адабиёти рус",
+      "dir": "zaboni-rus/",
+      "total": 322
+    },
+    {
+      "id": "hukuk",
+      "title": "Ҳуқуқ",
+      "dir": "hukuk/",
+      "total": 414
+    },
+    {
+      "id": "biologiya",
+      "title": "Биология",
+      "dir": "biologiya/",
+      "total": 531
+    },
+    {
+      "id": "zaboni-anglisi",
+      "title": "Забони англисӣ",
+      "dir": "zaboni-anglisi/",
+      "total": 190
+    }
+  ]
+}

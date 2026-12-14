@@ -1,0 +1,32 @@
+{
+  "subject": "zaboni-anglisi",
+  "title": "Забони англисӣ",
+  "year": 2026,
+  "total": 190,
+  "variants": [
+    {
+      "file": "v01.json",
+      "title": "Варианти 1",
+      "count": 50,
+      "free": true
+    },
+    {
+      "file": "v02.json",
+      "title": "Варианти 2",
+      "count": 50,
+      "free": true
+    },
+    {
+      "file": "v03.json",
+      "title": "Варианти 3",
+      "count": 50,
+      "free": true
+    },
+    {
+      "file": "v04.json",
+      "title": "Варианти 4",
+      "count": 40,
+      "free": false
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "subject": "khimiya",
+  "title": "Химия",
+  "year": 2026,
+  "total": 519,
+  "variants": [
+    {
+      "file": "v01.json",
+      "title": "Варианти 1",
+      "count": 50,
+      "free": true
+    },
+    {
+      "file": "v02.json",
+      "title": "Варианти 2",
+      "count": 50,
+      "free": true
+    },
+    {
+      "file": "v03.json",
+      "title": "Варианти 3",
+      "count": 50,
+      "free": true
+    },
+    {
+      "file": "v04.json",
+      "title": "Варианти 4",
+      "count": 50,
+      "free": false
+    },
+    {
+      "file": "v05.json",
+      "title": "Варианти 5",
+      "count": 50,
+      "free": false
+    },
+    {
+      "file": "v06.json",
+      "title": "Варианти 6",
+      "count": 50,
+      "free": false
+    },
+    {
+      "file": "v07.json",
+      "title": "Варианти 7",
+      "count": 50,
+      "free": false
+    },
+    {
+      "file": "v08.json",
+      "title": "Варианти 8",
+      "count": 50,
+      "free": false
+    },
+    {
+      "file": "v09.json",
+      "title": "Варианти 9",
+      "count": 50,
+      "free": false
+    },
+    {
+      "file": "v10.json",
+      "title": "Варианти 10",
+      "count": 50,
+      "free": false
+    },
+    {
+      "file": "v11.json",
+      "title": "Варианти 11",
+      "count": 19,
+      "free": false
+    }
+  ]
+}

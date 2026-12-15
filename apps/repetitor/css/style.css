@@ -47,6 +47,9 @@ body{margin:0;color:var(--ink);min-height:100vh;
 .card .badge{display:inline-block;margin-top:10px;font-size:.74rem;font-weight:700;
   background:linear-gradient(120deg,#eef2ff,#f3e8ff);color:var(--pri);
   border-radius:99px;padding:4px 12px}
+.card .year{position:absolute;top:14px;right:14px;font-size:.7rem;font-weight:800;
+  color:#7c3aed;background:#f3e8ff;border-radius:99px;padding:3px 10px;
+  letter-spacing:.03em}
 
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .vcard{background:var(--card);border-radius:14px;box-shadow:var(--shadow);

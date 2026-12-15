@@ -98,6 +98,7 @@ async function vSubjects(root) {
     const [ic, hue] = smeta(s.id);
     const c = el("div", "card",
       `<span class="card-ic" style="--h:${hue}">${ic}</span>` +
+      (s.year ? `<span class="year">Довталаб ${s.year}</span>` : "") +
       `<h3>${esc(s.title)}</h3><p>${s.total || ""} савол</p>` +
       `<span class="badge">Оғоз &rarr;</span>`);
     c.onclick = () => openSubject(s);

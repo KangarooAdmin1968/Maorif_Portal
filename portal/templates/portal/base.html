@@ -460,6 +460,7 @@
                     <a href="{% url 'dashboard' %}">Асосӣ</a>
                     <a href="{% url 'search' %}">🔍 Ҷустуҷӯ</a>
                     <a href="{% url 'study_tools' %}">📖 Маводи маълумотӣ</a>
+                    <a href="/apps/repetitor/">🎓 Репетитор</a>
                     <div class="nav-dd">
                         <button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">📚 Мавод <span class="nav-dd-caret">▾</span></button>
                         <div class="nav-dd-menu">
@@ -550,6 +551,9 @@
                     <a href="{% url 'study_tools' %}" class="nav-home-link" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.92rem; color: #ffffff; text-decoration: none; padding: 0.42rem 0.85rem; border-radius: 999px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.3); transition: all 0.2s ease;">
                         <span>📖</span> <span>Маводи маълумотӣ</span>
                     </a>
+                    <a href="/apps/repetitor/" class="nav-home-link" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.92rem; color: #ffffff; text-decoration: none; padding: 0.42rem 0.85rem; border-radius: 999px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.3); transition: all 0.2s ease;">
+                        <span>🎓</span> <span>Репетитор</span>
+                    </a>
                     <a href="{% url 'parent_feedback' %}" class="nav-home-link" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.92rem; color: #ffffff; text-decoration: none; padding: 0.42rem 0.85rem; border-radius: 999px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.3); transition: all 0.2s ease;">
                         <span>💬</span> <span>Фикрҳои волидон</span>
                     </a>
@@ -611,6 +615,7 @@
                         <a class="mnav-item" href="{% url 'video_lessons' %}"><span class="mnav-ic">🎬</span>Дарсҳои видеоӣ</a>
                         <a class="mnav-item" href="{% url 'textbooks' %}"><span class="mnav-ic">📚</span>Китобхона</a>
                         <a class="mnav-item" href="{% url 'study_tools' %}"><span class="mnav-ic">📖</span>Маводи маълумотӣ</a>
+                        <a class="mnav-item" href="/apps/repetitor/"><span class="mnav-ic">🎓</span>Репетитор барои довталабон</a>
                         {% if user.is_superuser or user.is_staff or user_role == 'director' %}
                             <a class="mnav-item" href="{% url 'news_admin' %}"><span class="mnav-ic">📰</span>Ахбор ва хабарҳо</a>
                         {% else %}
@@ -664,6 +669,7 @@
                         <a class="mnav-item" href="{% url 'video_lessons' %}"><span class="mnav-ic">🎬</span>Дарсҳои видеоӣ</a>
                         <a class="mnav-item" href="{% url 'textbooks' %}"><span class="mnav-ic">📚</span>Китобхона</a>
                         <a class="mnav-item" href="{% url 'study_tools' %}"><span class="mnav-ic">📖</span>Маводи маълумотӣ</a>
+                        <a class="mnav-item" href="/apps/repetitor/"><span class="mnav-ic">🎓</span>Репетитор барои довталабон</a>
                         <a class="mnav-item" href="{% url 'parent_feedback' %}"><span class="mnav-ic">💬</span>Фикрҳои волидон</a>
                         <button type="button" class="mnav-item"
                                 onclick="if(window.mnavClose)mnavClose();openParentModal()">

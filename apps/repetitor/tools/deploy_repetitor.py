@@ -30,6 +30,8 @@ UPLOAD_FILES = [
      f"{PROJECT}/portal/templates/portal/study_index.html"),
     (os.path.join(REPO, "portal", "templates", "portal", "textbooks.html"),
      f"{PROJECT}/portal/templates/portal/textbooks.html"),
+    (os.path.join(REPO, "portal", "templates", "portal", "base.html"),
+     f"{PROJECT}/portal/templates/portal/base.html"),
 ]
 
 

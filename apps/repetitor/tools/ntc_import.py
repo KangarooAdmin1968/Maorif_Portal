@@ -421,8 +421,21 @@ def render_images(pdf_path, questions, subj_dir):
         for pno, (y0, y1) in sorted(q["regions"].items())[:3]:
             pg = doc[pno]
             y1 = min(y1, y0 + 650)  # шумораи саҳифа/монстр ҳудуд
-            clip = pymupdf.Rect(35, max(0, y0 - 5),
-                                pg.rect.width - 20, y1 + 5)
+            # танги уфуқӣ ба мӯҳтаво — матн дар экран калонтар мешавад
+            d = pg.get_text("dict", clip=pymupdf.Rect(
+                0, y0 - 5, pg.rect.width, y1 + 5))
+            xs0, xs1 = [], []
+            for b in d["blocks"]:
+                for ln in b.get("lines", []):
+                    dd = ln.get("dir", (1, 0))
+                    if abs(dd[1]) > 0.01 or dd[0] < 0.9:
+                        continue  # водемарки каҷ
+                    xs0.append(ln["bbox"][0])
+                    xs1.append(ln["bbox"][2])
+            x0 = max(0, min(xs0) - 10) if xs0 else 35
+            x1 = min(pg.rect.width, max(xs1) + 10) if xs1 \
+                else pg.rect.width - 20
+            clip = pymupdf.Rect(x0, max(0, y0 - 5), x1, y1 + 5)
             pix = pg.get_pixmap(clip=clip, dpi=170)
             imgs.append(_dewater(
                 Image.open(_io.BytesIO(pix.tobytes("png")))))
@@ -508,7 +521,7 @@ def main():
         nv = write_subject(args.out, sid, title, built, args.chunk,
                            args.free, args.year)
         entries.append({"id": sid, "title": title, "dir": f"{sid}/",
-                        "total": len(built)})
+                        "total": len(built), "year": args.year})
         print(f"   {len(questions)} парс, {len(keys)} калид, "
               f"{len(built)} ҷавобдор -> {nv} вариант"
               + (f", {nimg} расм" if nimg else ""))

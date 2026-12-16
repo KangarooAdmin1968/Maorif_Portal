@@ -188,8 +188,40 @@ function vTest(root) {
     : esc(q.q)));
   const fb = el("div", "feedback"); const ans = el("div");
 
+  /* --- Кӯмак/Шарҳ: шарҳи репетиторӣ (тоҷикӣ) --- */
+  let helped = false;
+  const expl = el("div", "expl hidden",
+    `<b>📖 Шарҳ:</b><div class="expl-t">${esc(q.explain || "")}</div>`);
+  const showExpl = () => { expl.classList.remove("hidden"); };
+  const hrow = el("div", "helprow");
+  if (q.explain) {
+    const hb = el("button", "helpbtn", "💡 Кӯмак / Шарҳ");
+    hb.type = "button";
+    hb.onclick = () => {
+      if (helped) return;
+      helped = true; showExpl();
+      hb.classList.add("used"); hb.textContent = "Шарҳ кушода шуд ↓";
+      if (!t.mistakePhase) { t.asked++; t.mistakes.push(q); }
+    };
+    hrow.append(hb);
+  }
+  {
+    const rb = el("button", "repbtn", "🚩");
+    rb.type = "button"; rb.title = "Дар ин савол хато ҳаст — гузориш фиристед";
+    rb.onclick = () => {
+      const msg = `Хато дар Репетитор: ${S.subject.title}, ` +
+        `${S.manifest.name || v.name}, савол №${i + 1}` +
+        (q.ntc_num ? ` (саволи ${q.ntc_num})` : "");
+      window.open(`https://wa.me/${PAY.phone.replace(/\D/g, "")}?text=` +
+        encodeURIComponent(msg), "_blank");
+    };
+    hrow.append(rb);
+  }
+  root.append(hrow);
+  root.append(expl);
+
   const doneQ = (ok, advance) => {
-    if (!t.mistakePhase) {
+    if (!t.mistakePhase && !helped) {
       t.asked++; if (ok) t.correct++;
       if (!ok) t.mistakes.push(q);
     }
@@ -218,6 +250,7 @@ function vTest(root) {
             b.classList.add("bad"); b.disabled = true;
             fb.className = "feedback bad";
             fb.textContent = "Хато! Ҷавоби дуруст бо сабз нишон дода шуд.";
+            showExpl();
             btns.forEach(x => { if (x.ok) x.b.classList.add("ok"); x.b.disabled = true; });
             const nb = el("button", "btn ok", "Давом \u2192");
             nb.onclick = () => doneQ(false, false);
@@ -241,6 +274,7 @@ function vTest(root) {
       inp.disabled = btn.disabled = true;
       fb.className = "feedback " + (ok ? "ok" : "bad");
       fb.textContent = ok ? "Дуруст!" : `Хато! Ҷавоби дуруст: ${q.answer}`;
+      if (!ok) showExpl();
       if (ok) doneQ(true, true);
       else { const nb = el("button", "btn ok", "Давом \u2192"); nb.onclick = () => doneQ(false, false); ans.append(nb); }
     };
@@ -267,6 +301,7 @@ function vTest(root) {
       fb.className = "feedback " + (ok ? "ok" : "bad");
       fb.textContent = ok ? "Ҳамааш дуруст!" :
         "Хато! Дурусташ: " + q.pairs.map(p => `${p[0]} \u2192 ${p[1]}`).join("; ");
+      if (!ok) showExpl();
       sels.forEach(s => s[1].disabled = true); btn.disabled = true;
       if (ok) doneQ(true, true);
       else { const nb = el("button", "btn ok", "Давом \u2192"); nb.onclick = () => doneQ(false, false); ans.append(nb); }

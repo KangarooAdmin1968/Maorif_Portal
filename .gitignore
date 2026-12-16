@@ -38,3 +38,7 @@ server_healthcheck.py
 
 # Repetitor: raw NTC PDFs are re-downloadable artifacts, not source
 apps/repetitor/tools/_raw/
+
+apps/repetitor/tools/_expl_batches/
+apps/repetitor/tools/_expl_out/
+apps/repetitor/tools/_pilot_explain.json

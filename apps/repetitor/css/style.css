@@ -100,6 +100,21 @@ body{margin:0;color:var(--ink);min-height:100vh;
 .opt.ok .oltr{background:var(--ok);color:#fff}
 .opt.bad{border-color:var(--bad);background:var(--bad-bg);opacity:1;animation:shake .3s ease}
 .opt.bad .oltr{background:var(--bad);color:#fff}
+.helprow{display:flex;gap:10px;align-items:center;margin:0 0 12px}
+.repbtn{border:1.5px solid var(--border);background:#fff;color:#94a3b8;
+  border-radius:12px;padding:9px 12px;font-size:1rem;cursor:pointer;transition:.15s}
+.repbtn:hover{border-color:#ef4444;color:#ef4444}
+.helpbtn{border:2px dashed var(--pri);background:#eef2ff;color:var(--pri);
+  border-radius:12px;padding:10px 16px;font-size:.92rem;font-weight:700;
+  cursor:pointer;transition:.15s}
+.helpbtn:hover{background:#e0e7ff}
+.helpbtn.used{border-style:solid;background:#fff;color:var(--muted);cursor:default}
+.expl{background:linear-gradient(135deg,#fffbeb,#fef3c7);
+  border:1.5px solid #f59e0b;border-radius:14px;padding:16px 18px;
+  margin:4px 0 14px;font-size:.98rem;line-height:1.6;
+  animation:fadeup .3s ease both}
+.expl b{color:#92400e}
+.expl-t{margin-top:6px;white-space:pre-line}
 .feedback{min-height:26px;font-weight:700;margin:8px 2px}
 .feedback.ok{color:var(--ok)} .feedback.bad{color:var(--bad)}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;

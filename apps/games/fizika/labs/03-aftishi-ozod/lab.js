@@ -232,8 +232,8 @@
   function reset(diff){
     state = {
       diff,
-      h: Number($("afH").value),
-      curH: Number($("afH").value),
+      h: Number($("afHSlider").value),
+      curH: Number($("afHSlider").value),
       t: 0, v: 0,
       falling: false, landed: false
     };
@@ -268,7 +268,7 @@
         addQuizButton();
       }
     };
-    $("afH").oninput = e => {
+    $("afHSlider").oninput = e => {
       if(state.falling) return;
       state.h = Number(e.target.value);
       state.curH = state.h;

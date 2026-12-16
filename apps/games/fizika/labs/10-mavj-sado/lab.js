@@ -212,7 +212,7 @@
     if(osc){ try{ osc.stop(); osc.disconnect(); }catch(e){} osc = null; }
     state = {
       diff,
-      nu: Number($("msNu").value),
+      nu: Number($("msNuSlider").value),
       A: Number($("msA").value),
       running: false,
       soundOn: false,
@@ -246,7 +246,7 @@
       if(state.running) addQuizButton();
     };
     $("msSoundBtn").onclick = playSound;
-    $("msNu").oninput = e => {
+    $("msNuSlider").oninput = e => {
       state.nu = Number(e.target.value);
       if(osc) osc.frequency.value = 150 + state.nu * 60;
       updateHud(); render();

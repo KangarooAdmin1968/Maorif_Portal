@@ -8,10 +8,13 @@ import paramiko
 GAMES_LOCAL = r"D:\Loihalar\Maorif_Portal\apps\games\fizika"
 GAMES_REMOTE = D.PROJECT + "/apps/games/fizika"
 
-FILES = [
-    "labs/03-aftishi-ozod/index.html",
+LABS = ["01-harakat-jism", "02-quvva-dinamika", "03-aftishi-ozod", "04-energiya-kor",
+        "05-fishor-moe", "06-garmi", "07-zanjir-barq", "08-magnetizm", "09-optika",
+        "10-mavj-sado", "11-asbobho", "12-formulaho", "13-fizika-zehni",
+        "14-fizikaro-kashf-kun", "15-muhaqqiq-javon"]
+
+FILES = ["labs/%s/index.html" % l for l in LABS] + [
     "labs/03-aftishi-ozod/lab.js",
-    "labs/10-mavj-sado/index.html",
     "labs/10-mavj-sado/lab.js",
 ]
 

@@ -69,6 +69,23 @@ const el = (tag, cls, html) => {
 const esc = (s) => String(s).replace(/[&<>"']/g,
   c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const shuffle = (a) => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
+
+/* Шарҳро зебо мекунад: касрҳо сур/махр, ^дараҷа боло, _индекс поён */
+const FRACS = { "¼": "1/4", "½": "1/2", "¾": "3/4", "⅓": "1/3", "⅔": "2/3",
+  "⅛": "1/8", "⅜": "3/8", "⅝": "5/8", "⅞": "7/8", "⅕": "1/5", "⅖": "2/5",
+  "⅗": "3/5", "⅘": "4/5", "⅙": "1/6", "⅚": "5/6", "⅐": "1/7", "⅑": "1/9", "⅒": "1/10" };
+function fmtExpl(t) {
+  let s = esc(t);
+  s = s.replace(/[¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g, ch => {
+    const [a, b] = FRACS[ch].split("/");
+    return `<sup>${a}</sup>⁄<sub>${b}</sub>`;
+  });
+  s = s.replace(/(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/g,
+    "<sup>$1</sup>⁄<sub>$2</sub>");
+  s = s.replace(/\^\s*([0-9A-Za-zА-Яа-яЁёЎўҚқҒғҲҳІіӢӣӮӯπ()+\-−]+)/g, "<sup>$1</sup>");
+  s = s.replace(/_\s*([0-9A-Za-zА-Яа-яЁёЎўҚқҒғҲҳІіӢӣӮӯ()+\-−]+)/g, "<sub>$1</sub>");
+  return s;
+}
 async function fetchJson(url) {
   const r = await fetch(url);
   if (!r.ok) throw new Error(url);
@@ -191,7 +208,7 @@ function vTest(root) {
   /* --- Кӯмак/Шарҳ: шарҳи репетиторӣ (тоҷикӣ) --- */
   let helped = false;
   const expl = el("div", "expl hidden",
-    `<b>📖 Шарҳ:</b><div class="expl-t">${esc(q.explain || "")}</div>`);
+    `<b>📖 Шарҳ:</b><div class="expl-t">${fmtExpl(q.explain || "")}</div>`);
   const showExpl = () => { expl.classList.remove("hidden"); };
   const hrow = el("div", "helprow");
   if (q.explain) {

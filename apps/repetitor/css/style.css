@@ -118,7 +118,9 @@ body{margin:0;color:var(--ink);min-height:100vh;
   margin:4px 0 14px;font-size:.98rem;line-height:1.6;
   animation:fadeup .3s ease both}
 .expl b{color:#92400e}
-.expl-t{margin-top:6px;white-space:pre-line}
+.expl-t{margin-top:6px;white-space:pre-line;line-height:1.75}
+.expl-t sup{font-size:.72em}
+.expl-t sub{font-size:.72em}
 .feedback{min-height:26px;font-weight:700;margin:8px 2px}
 .feedback.ok{color:var(--ok)} .feedback.bad{color:var(--bad)}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;

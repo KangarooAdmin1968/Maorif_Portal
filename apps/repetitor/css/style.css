@@ -26,6 +26,10 @@ body{margin:0;color:var(--ink);min-height:100vh;
 .back{background:rgba(255,255,255,.18);border:0;color:#fff;width:38px;height:38px;
   border-radius:12px;font-size:20px;cursor:pointer;transition:.15s}
 .back:hover{background:rgba(255,255,255,.3)}
+.sitelink{margin-left:auto;color:#fff;text-decoration:none;font-weight:700;
+  font-size:.85rem;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
+  border-radius:12px;padding:8px 14px;white-space:nowrap;transition:.15s}
+.sitelink:hover{background:rgba(255,255,255,.3)}
 .hidden{display:none!important}
 .loading{padding:48px;text-align:center;color:var(--muted)}
 @keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Формулаҳои физика — Олами физика</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="frStatus">📐 Омода аст</div>
+        <div class="gs-pill" id="frCount">Ҳисобҳо: 0</div>
+      </div>
+    </div>
+
+    <details class="gs-card lb-theory" id="frTheory">
+      <summary>📖 Тарзи истифода</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> формуларо интихоб карда, ками нодуруст номаълумро ҳисоб кунем.</p>
+        <p>Қадамҳо: 1) формуларо интихоб кунед → 2) тағйирёбандаи <em>номаълумро</em> интихоб кунед → 3) қиматҳои боқимондаро ворид намоед → 4) «Ҳисоб кун».</p>
+        <p>Ҳисобкунак ивазкуниро бо қадамҳо нишон медиҳад — мисли ҳалли масъала дар дафтар!</p>
+      </div>
+    </details>
+
+    <section class="gs-card" style="padding:10px;">
+      <div class="lb-panel" style="margin:0 0 10px;">
+        <span class="lb-lbl">Формула:</span>
+        <select id="frPick" class="ab-input" style="width:230px;text-align:right;"></select>
+      </div>
+      <div class="fr-formula" id="frFormula">—</div>
+      <div class="fr-vars" id="frVars"></div>
+    </section>
+
+    <div class="lb-panel" id="frControls">
+      <span class="lb-lbl">Номаълум:</span>
+      <select id="frUnknown" class="ab-input" style="width:130px;text-align:right;"></select>
+    </div>
+    <div class="lb-panel" id="frInputs"></div>
+    <div class="lb-panel" id="frCalcRow">
+      <button class="gs-primary-btn" id="frCalcBtn" style="background:linear-gradient(180deg,#6366f1,#4f46e5);">🧮 Ҳисоб кун</button>
+    </div>
+
+    <section class="gs-card" id="frResultCard" style="display:none;">
+      <strong>📐 Ҳалл:</strong>
+      <div class="fr-result" id="frResult"></div>
+    </section>
+
+    <section class="gs-card" id="frMeasureCard" style="display:none;">
+      <div class="gs-hud-pills" style="justify-content:space-between;margin-bottom:8px;">
+        <strong>📊 Ҳисобҳои анҷомшуда</strong>
+      </div>
+      <div class="om-table-wrap">
+        <table class="lb-table">
+          <thead><tr><th>№</th><th>Формула</th><th>Номаълум</th><th>Натиҷа</th></tr></thead>
+          <tbody id="frMeasureBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="gs-card" id="frQuizCard" style="display:none;">
+      <div class="gs-pill" id="frQuizProg" style="margin-bottom:8px;">Савол: 1 / 4</div>
+      <div class="fr-quiz-q" id="frQuizQ"></div>
+      <div class="gs-opt-grid" id="frQuizOpts"></div>
+    </section>
+
+    <div class="gs-feedback" id="frFeedback">Формуларо интихоб кунед ва ҳисобро оғоз намоед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

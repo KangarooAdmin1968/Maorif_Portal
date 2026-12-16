@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Қувва ва ҳаракат — Олами физика</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="qdStatus">🧱 Омода аст</div>
+        <div class="gs-pill" id="qdA">a = 0 м/с²</div>
+        <div class="gs-pill" id="qdV">v = 0 м/с</div>
+        <div class="gs-pill" id="qdS">s = 0 м</div>
+      </div>
+    </div>
+
+    <details class="gs-card lb-theory" id="qdTheory">
+      <summary>📖 Мақсад ва назарияи таҷриба</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> таъсири қувва ва массаро ба шитоби ҷисм мушоҳида кунем — қонуни дуюми Нютон.</p>
+        <p><strong>Назария:</strong> Шитоби ҷисм бо қувва мутаносиби мустақим, бо масса бошад — баръакс мутаносиб аст:</p>
+        <p style="text-align:center;font-size:19px;font-weight:900;font-family:Consolas,monospace;">F = m · a&nbsp;&nbsp;&nbsp;a = F / m</p>
+        <p>Агар ба ҷисм якчанд қувва таъсир кунад, аввал қувваи ҳосилбахш (Ф_ҳ) ҳисоб мешавад. Қувваи соиш Fсоиш = μ·m·g ба ҳаракат муқобилият мекунад.</p>
+        <p style="color:var(--gs-muted);font-size:13px;">⚠️ Таҷрибаи виртуалӣ бехатар аст.</p>
+      </div>
+    </details>
+
+    <section class="gs-card" style="padding:8px;">
+      <canvas id="qdCanvas" class="lb-canvas" width="440" height="300"></canvas>
+    </section>
+
+    <div class="lb-panel" id="qdControls">
+      <button class="gs-primary-btn" id="qdPushBtn">👋 Тела деҳ</button>
+      <span class="lb-lbl">Қувва F:</span>
+      <input type="range" class="lb-slider" id="qdF" min="0" max="60" step="2" value="20">
+      <span class="lb-val" id="qdFVal">20 Н</span>
+      <span class="lb-lbl">Масса m:</span>
+      <input type="range" class="lb-slider" id="qdM" min="1" max="10" step="1" value="4">
+      <span class="lb-val" id="qdMVal">4 кг</span>
+      <span class="lb-lbl" id="qdMuLbl" style="display:none;">Сатҳ:</span>
+      <select class="gs-select" id="qdMu" style="display:none;">
+        <option value="0">Ях (со нест)</option>
+        <option value="0.1">Ҳамвор</option>
+        <option value="0.3">Дағғал</option>
+      </select>
+      <button class="gs-primary-btn" id="qdRecordBtn" style="display:none;background:linear-gradient(180deg,#10b981,#0d9668);">📝 Сабт</button>
+    </div>
+
+    <section class="gs-card" id="qdMeasureCard" style="display:none;">
+      <div class="gs-hud-pills" style="justify-content:space-between;margin-bottom:8px;">
+        <strong>📊 Ҷадвали ченкуниҳо</strong>
+      </div>
+      <div class="om-table-wrap">
+        <table class="lb-table">
+          <thead><tr><th>№</th><th>F (Н)</th><th>m (кг)</th><th>μ</th><th>a (м/с²)</th></tr></thead>
+          <tbody id="qdMeasureBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="gs-card" id="qdQuizCard" style="display:none;">
+      <div class="gs-pill" id="qdQuizProg" style="margin-bottom:8px;">Савол: 1 / 4</div>
+      <div class="qd-quiz-q" id="qdQuizQ"></div>
+      <div class="gs-opt-grid" id="qdQuizOpts"></div>
+    </section>
+
+    <div class="gs-feedback" id="qdFeedback">Қувва ва массаро интихоб кунед, пас «👋 Тела деҳ»-ро пахш намоед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

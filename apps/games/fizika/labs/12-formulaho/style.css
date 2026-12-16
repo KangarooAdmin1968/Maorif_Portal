@@ -1,0 +1,18 @@
+/* Формулаҳо */
+.fr-formula{
+  font-size:clamp(20px,5vw,28px);font-weight:900;font-family:Consolas,monospace;
+  text-align:center;color:#c7d2fe;padding:12px 4px;
+}
+.fr-vars{font-size:13px;color:var(--gs-muted);text-align:center;line-height:1.6;}
+.fr-result{
+  margin-top:10px;font-family:Consolas,monospace;font-size:15px;line-height:1.9;
+  background:rgba(99,102,241,.08);border-radius:10px;padding:12px 14px;
+}
+.fr-result .hi{color:#fde047;font-weight:900;}
+.fr-quiz-q{font-size:clamp(16px,3.8vw,20px);font-weight:800;margin-bottom:12px;line-height:1.4;}
+.ab-input{
+  padding:9px 12px;border-radius:10px;border:2px solid var(--gs-card-border,#3b4a63);
+  background:var(--gs-card,#1e293b);color:var(--gs-text,#e2e8f0);
+  font-size:15px;font-weight:800;font-family:Consolas,monospace;
+}
+.ab-input:focus{outline:none;border-color:#818cf8;}

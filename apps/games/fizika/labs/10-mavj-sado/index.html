@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мавҷ ва садо — Олами физика</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="msStatus">🔊 Омода аст</div>
+        <div class="gs-pill" id="msNu">ν = 2 Гс</div>
+        <div class="gs-pill" id="msLambda">λ = 100 м</div>
+        <div class="gs-pill" id="msT">T = 0,5 с</div>
+      </div>
+    </div>
+
+    <details class="gs-card lb-theory" id="msTheory">
+      <summary>📖 Мақсад ва назарияи таҷриба</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> мавҷро мушоҳида карда, бастагии басомад, дарозии мавҷ ва суръатро кашф кунем.</p>
+        <p><strong>Назария:</strong></p>
+        <p style="text-align:center;font-size:18px;font-weight:900;font-family:Consolas,monospace;">v = λ·ν&nbsp;&nbsp;&nbsp;T = 1/ν</p>
+        <p>λ — дарозии мавҷ (м), ν — басомад (Гс), T — давр (с), A — амплитуда. Суръати садо дар ҳаво ≈ 340 м/с.</p>
+        <p>Нуқтаҳои сабз танҳо <strong>боло-поён</strong> ҳаракат мекунанд — мавҷ пеш меравад, вале модда бо он намеравад!</p>
+      </div>
+    </details>
+
+    <section class="gs-card" style="padding:8px;">
+      <canvas id="msCanvas" class="lb-canvas" width="440" height="300"></canvas>
+    </section>
+
+    <div class="lb-panel" id="msControls">
+      <button class="gs-primary-btn" id="msRunBtn">▶ Оғоз</button>
+      <button class="gs-primary-btn" id="msSoundBtn" style="background:linear-gradient(180deg,#14b8a6,#0f766e);">🔊 Садо</button>
+      <span class="lb-lbl">Басомад ν:</span>
+      <input type="range" class="lb-slider" id="msNu" min="1" max="8" step="0.5" value="2">
+      <span class="lb-val" id="msNuVal">2 Гс</span>
+      <span class="lb-lbl">Амплитуда A:</span>
+      <input type="range" class="lb-slider" id="msA" min="10" max="60" step="5" value="35">
+      <span class="lb-val" id="msAVal">35</span>
+      <button class="gs-primary-btn" id="msRecordBtn" style="display:none;background:linear-gradient(180deg,#10b981,#0d9668);">📝 Сабт</button>
+    </div>
+
+    <section class="gs-card" id="msMeasureCard" style="display:none;">
+      <div class="gs-hud-pills" style="justify-content:space-between;margin-bottom:8px;">
+        <strong>📊 Ҷадвали ченкуниҳо</strong>
+      </div>
+      <div class="om-table-wrap">
+        <table class="lb-table">
+          <thead><tr><th>№</th><th>ν (Гс)</th><th>A</th><th>λ (м)</th><th>T (с)</th><th>v = λν (м/с)</th></tr></thead>
+          <tbody id="msMeasureBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="gs-card" id="msQuizCard" style="display:none;">
+      <div class="gs-pill" id="msQuizProg" style="margin-bottom:8px;">Савол: 1 / 4</div>
+      <div class="ms-quiz-q" id="msQuizQ"></div>
+      <div class="gs-opt-grid" id="msQuizOpts"></div>
+    </section>
+
+    <div class="gs-feedback" id="msFeedback">«▶ Оғоз»-ро пахш кунед — мавҷ ҳаракат мекунад! Басомад ва амплитударо тағйир диҳед. Тугмаи 🔊 садои мувофиқро месозад.</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

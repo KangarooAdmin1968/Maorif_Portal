@@ -1,0 +1,12 @@
+/* Муҳаққиқи ҷавон */
+.mj-exp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px;}
+.mj-exp{
+  border:2px solid var(--gs-card-border,#3b4a63);border-radius:14px;padding:14px 10px;
+  text-align:center;cursor:pointer;background:var(--gs-card,#1e293b);
+  transition:transform .15s,border-color .15s;font-family:inherit;color:inherit;
+}
+.mj-exp:hover{transform:translateY(-2px);}
+.mj-exp.sel{border-color:#22d3ee;background:rgba(34,211,238,.1);}
+.mj-exp .em{font-size:30px;}
+.mj-exp .tt{font-size:13px;font-weight:800;margin-top:6px;}
+.mj-exp .fm{font-size:12px;color:var(--gs-muted);font-family:Consolas,monospace;margin-top:4px;}

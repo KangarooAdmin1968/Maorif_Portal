@@ -1,0 +1,7 @@
+/* Физикаи зеҳнӣ */
+.fz-quiz-q{font-size:clamp(16px,3.8vw,20px);font-weight:800;margin-bottom:12px;line-height:1.4;}
+.fz-topic{
+  display:inline-block;font-size:12px;font-weight:800;color:#c084fc;
+  background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.4);
+  border-radius:999px;padding:4px 12px;margin-bottom:10px;
+}

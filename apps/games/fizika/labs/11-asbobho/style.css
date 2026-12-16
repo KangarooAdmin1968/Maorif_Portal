@@ -1,0 +1,7 @@
+/* Асбобҳои ченкунӣ */
+.ab-input{
+  width:90px;padding:9px 12px;border-radius:10px;border:2px solid var(--gs-card-border,#3b4a63);
+  background:var(--gs-card,#1e293b);color:var(--gs-text,#e2e8f0);
+  font-size:17px;font-weight:800;text-align:center;font-family:Consolas,monospace;
+}
+.ab-input:focus{outline:none;border-color:#38bdf8;}

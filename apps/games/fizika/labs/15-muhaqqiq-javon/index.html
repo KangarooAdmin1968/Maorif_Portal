@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Муҳаққиқи ҷавон — Олами физика</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="mjStatus">🧑‍🔬 Омода аст</div>
+        <div class="gs-pill" id="mjStep">Қадами 1 аз 4</div>
+        <div class="gs-pill" id="mjRows">Ченкунӣ: 0</div>
+      </div>
+    </div>
+
+    <details class="gs-card lb-theory" id="mjTheory">
+      <summary>📖 Мақсад: кори муҳаққиқро такрор кунем!</summary>
+      <div style="margin-top:10px;">
+        <p><strong>4 қадами илмӣ:</strong></p>
+        <p>1️⃣ Таҷрибаро интихоб кунед → 2️⃣ Параметрро тағйир дода, ченкуниҳоро ҷамъ кунед → 3️⃣ График кашед → 4️⃣ Хулоса бароред.</p>
+        <p>Ҳамин тавр олимон қонунҳоро кашф мекунанд — шумо ҳам метавонед!</p>
+      </div>
+    </details>
+
+    <!-- Қадами 1: интихоб -->
+    <section class="gs-card" id="mjStep1">
+      <strong>1️⃣ Таҷрибаро интихоб кунед:</strong>
+      <div class="mj-exp-grid" id="mjExpGrid"></div>
+    </section>
+
+    <!-- Қадами 2: ченкунӣ -->
+    <section class="gs-card" id="mjStep2" style="display:none;">
+      <strong>2️⃣ Ченкунӣ:</strong> <span id="mjExpName" style="color:#a5f3fc;font-weight:800;"></span>
+      <p style="margin:8px 0;font-size:14px;color:var(--gs-muted);" id="mjExpHint"></p>
+      <div class="lb-panel" style="margin:0;">
+        <span class="lb-lbl" id="mjParamLbl"></span>
+        <input type="range" class="lb-slider" id="mjParam" min="0" max="100" step="1" value="50">
+        <span class="lb-val" id="mjParamVal"></span>
+        <button class="gs-primary-btn" id="mjMeasureBtn" style="background:linear-gradient(180deg,#0891b2,#0e7490);">📏 Чен кун</button>
+      </div>
+      <div class="om-table-wrap" style="margin-top:10px;">
+        <table class="lb-table">
+          <thead><tr id="mjTableHead"></tr></thead>
+          <tbody id="mjTableBody"></tbody>
+        </table>
+      </div>
+      <div class="lb-panel" style="margin-top:10px;">
+        <button class="gs-primary-btn" id="mjToGraph" disabled>3️⃣ График каш →</button>
+      </div>
+    </section>
+
+    <!-- Қадами 3: график -->
+    <section class="gs-card" id="mjStep3" style="display:none;">
+      <strong>3️⃣ График:</strong> нуқтаҳо = ченкуниҳои шумо; хатти шаффоф = қонуни назариявӣ.
+      <canvas id="mjCanvas" class="lb-canvas" width="440" height="300" style="margin-top:8px;"></canvas>
+      <div class="lb-panel" style="margin-top:8px;">
+        <button class="gs-primary-btn" id="mjToConc">4️⃣ Хулоса →</button>
+      </div>
+    </section>
+
+    <!-- Қадами 4: хулоса -->
+    <section class="gs-card" id="mjStep4" style="display:none;">
+      <strong>4️⃣ Кадом хулоса дуруст аст?</strong>
+      <div class="gs-opt-grid" id="mjConcOpts" style="margin-top:10px;"></div>
+    </section>
+
+    <div class="gs-feedback" id="mjFeedback">Таҷрибаеро интихоб кунед ва кори муҳаққиқро оғоз намоед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

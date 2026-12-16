@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Энергия ва кор — Олами физика</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="ekStatus">🎢 Омода аст</div>
+        <div class="gs-pill" id="ekEp">Eп = 0 Ҷ</div>
+        <div class="gs-pill" id="ekEk">Eк = 0 Ҷ</div>
+        <div class="gs-pill" id="ekV">v = 0 м/с</div>
+      </div>
+    </div>
+
+    <details class="gs-card lb-theory" id="ekTheory">
+      <summary>📖 Мақсад ва назарияи таҷриба</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> табдили энергияи потенсиалӣ ба кинетикӣ ва қонуни бақои энергияро мушоҳида кунем.</p>
+        <p><strong>Назария:</strong></p>
+        <p style="text-align:center;font-size:19px;font-weight:900;font-family:Consolas,monospace;">Eп = m·g·h&nbsp;&nbsp;&nbsp;Eк = m·v²/2&nbsp;&nbsp;&nbsp;Eп + Eк = доимӣ</p>
+        <p>Тӯб аз қуллаи майдонча ҳаракат мекунад — баландӣ кам мешавад, суръат зиёд мешавад, вале ҷамъи Eп + Eк доимӣ мемонад. Дар поён Eп пурра ба Eк табдил меёбад: v = √(2gh).</p>
+        <p style="color:var(--gs-muted);font-size:13px;">⚠️ Модел соишро ҳисоб намекунад — соддагардонии идеалӣ.</p>
+      </div>
+    </details>
+
+    <section class="gs-card" style="padding:8px;">
+      <canvas id="ekCanvas" class="lb-canvas" width="440" height="300"></canvas>
+    </section>
+
+    <div class="lb-panel" id="ekControls">
+      <button class="gs-primary-btn" id="ekGoBtn">⬇️ Партофтан</button>
+      <span class="lb-lbl">Баландӣ h:</span>
+      <input type="range" class="lb-slider" id="ekH" min="5" max="30" step="1" value="15">
+      <span class="lb-val" id="ekHVal">15 м</span>
+      <span class="lb-lbl">Масса m:</span>
+      <input type="range" class="lb-slider" id="ekM" min="1" max="10" step="1" value="3">
+      <span class="lb-val" id="ekMVal">3 кг</span>
+      <button class="gs-primary-btn" id="ekRecordBtn" style="display:none;background:linear-gradient(180deg,#10b981,#0d9668);">📝 Сабт</button>
+    </div>
+
+    <section class="gs-card" id="ekMeasureCard" style="display:none;">
+      <div class="gs-hud-pills" style="justify-content:space-between;margin-bottom:8px;">
+        <strong>📊 Ҷадвали ченкуниҳо</strong>
+      </div>
+      <div class="om-table-wrap">
+        <table class="lb-table">
+          <thead><tr><th>№</th><th>m (кг)</th><th>h (м)</th><th>Eп (Ҷ)</th><th>v поён (м/с)</th></tr></thead>
+          <tbody id="ekMeasureBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="gs-card" id="ekQuizCard" style="display:none;">
+      <div class="gs-pill" id="ekQuizProg" style="margin-bottom:8px;">Савол: 1 / 4</div>
+      <div class="ek-quiz-q" id="ekQuizQ"></div>
+      <div class="gs-opt-grid" id="ekQuizOpts"></div>
+    </section>
+
+    <div class="gs-feedback" id="ekFeedback">Баландӣ ва массаро интихоб кунед, пас тӯбро партофта, тағйирёбии энергияро бинед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

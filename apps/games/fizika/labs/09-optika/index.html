@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Оптика ва рӯшноӣ — Олами физика</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="opStatus">🔦 Омода аст</div>
+        <div class="gs-pill" id="opAlpha">α = 40°</div>
+        <div class="gs-pill" id="opBeta">β = 40°</div>
+      </div>
+    </div>
+
+    <details class="gs-card lb-theory" id="opTheory">
+      <summary>📖 Мақсад ва назарияи таҷриба</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> қонунҳои инъикос ва шикасти нурро мушоҳида ва чен кунем.</p>
+        <p><strong>Инъикос:</strong> кунҷи инъикос баробари кунҷи афтодан аст: <strong>∠α = ∠β</strong> (аз хатти нормалӣ чен мешавад).</p>
+        <p><strong>Шикаст:</strong> ҳангоми гузашти нур аз ҳаво ба об ё шиша самташ тағйир меёбад:</p>
+        <p style="text-align:center;font-size:18px;font-weight:900;font-family:Consolas,monospace;">n₁·sin α = n₂·sin γ</p>
+        <p>барои ҳаво n₁ = 1,00; барои об n₂ = 1,33; барои шиша n₂ = 1,50.</p>
+        <p><strong>Линзаи ҷамъкунанда:</strong> нурҳои мувазӣ пас аз линза дар нуқтаи <strong>фокус (F)</strong> ҷамъ мешаванд.</p>
+      </div>
+    </details>
+
+    <section class="gs-card" style="padding:8px;">
+      <canvas id="opCanvas" class="lb-canvas" width="440" height="300"></canvas>
+    </section>
+
+    <div class="lb-panel" id="opControls">
+      <button class="gs-primary-btn" id="opModeMirror" style="background:linear-gradient(180deg,#0ea5e9,#0369a1);">🪞 Оина</button>
+      <button class="gs-primary-btn" id="opModeRefr" style="background:linear-gradient(180deg,#06b6d4,#0e7490);">💧 Шикаст</button>
+      <button class="gs-primary-btn" id="opModeLens" style="background:linear-gradient(180deg,#8b5cf6,#6d28d9);">🔍 Линза</button>
+      <span class="lb-lbl" id="opAngLbl">Кунҷи афтодан α:</span>
+      <input type="range" class="lb-slider" id="opAng" min="10" max="80" step="1" value="40">
+      <span class="lb-val" id="opAngVal">40°</span>
+      <button class="gs-primary-btn" id="opRecordBtn" style="display:none;background:linear-gradient(180deg,#10b981,#0d9668);">📝 Сабт</button>
+    </div>
+
+    <section class="gs-card" id="opMeasureCard" style="display:none;">
+      <div class="gs-hud-pills" style="justify-content:space-between;margin-bottom:8px;">
+        <strong>📊 Ҷадвали ченкуниҳо</strong>
+      </div>
+      <div class="om-table-wrap">
+        <table class="lb-table">
+          <thead><tr><th>№</th><th>Реҷим</th><th>α (°)</th><th>β / γ (°)</th></tr></thead>
+          <tbody id="opMeasureBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="gs-card" id="opQuizCard" style="display:none;">
+      <div class="gs-pill" id="opQuizProg" style="margin-bottom:8px;">Савол: 1 / 4</div>
+      <div class="op-quiz-q" id="opQuizQ"></div>
+      <div class="gs-opt-grid" id="opQuizOpts"></div>
+    </section>
+
+    <div class="gs-feedback" id="opFeedback">Реҷимро интихоб кунед ва кунҷи афтоданро бо слайдер тағйир диҳед — нур чӣ мешавад?</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

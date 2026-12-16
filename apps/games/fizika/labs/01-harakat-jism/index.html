@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ҳаракати ҷисмҳо — Олами физика</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="hjStatus">🚗 Омода аст</div>
+        <div class="gs-pill" id="hjT">t = 0 с</div>
+        <div class="gs-pill" id="hjS">s = 0 м</div>
+        <div class="gs-pill" id="hjV">v = 10 м/с</div>
+      </div>
+    </div>
+
+    <details class="gs-card lb-theory" id="hjTheory">
+      <summary>📖 Мақсад ва назарияи таҷриба</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> ҳаракати якнавохти ҷисмро мушоҳида карда, вобастагии масофаро аз суръат ва вақт ёбем.</p>
+        <p><strong>Назария:</strong> Дар ҳаракати якнавохт суръат доимӣ мемонад ва масофа бо формулаи зерин ҳисоб мешавад:</p>
+        <p style="text-align:center;font-size:19px;font-weight:900;font-family:Consolas,monospace;">s = v · t&nbsp;&nbsp;&nbsp;v = s / t</p>
+        <p>s — масофа (м), v — суръат (м/с), t — вақт (с). Графики s(t) барои ҳаракати якнавохт хати рости майлдор аст — ҳар қадар суръат калонтар, майл низ тезтар аст.</p>
+        <p style="color:var(--gs-muted);font-size:13px;">⚠️ Таҷрибаи виртуалӣ бехатар аст.</p>
+      </div>
+    </details>
+
+    <section class="gs-card" style="padding:8px;">
+      <canvas id="hjCanvas" class="lb-canvas" width="440" height="300"></canvas>
+    </section>
+
+    <div class="lb-panel" id="hjControls">
+      <button class="gs-primary-btn" id="hjGoBtn">▶ Оғоз</button>
+      <span class="lb-lbl" id="hjV1Lbl">Суръат:</span>
+      <input type="range" class="lb-slider" id="hjV1" min="2" max="20" step="1" value="10">
+      <span class="lb-val" id="hjV1Val">10 м/с</span>
+      <span class="lb-lbl" id="hjV2Lbl" style="display:none;">Суръати 2:</span>
+      <input type="range" class="lb-slider" id="hjV2" min="2" max="20" step="1" value="6" style="display:none;">
+      <span class="lb-val" id="hjV2Val" style="display:none;">6 м/с</span>
+      <button class="gs-primary-btn" id="hjRecordBtn" style="display:none;background:linear-gradient(180deg,#10b981,#0d9668);">📝 Сабт</button>
+    </div>
+
+    <section class="gs-card" id="hjMeasureCard" style="display:none;">
+      <div class="gs-hud-pills" style="justify-content:space-between;margin-bottom:8px;">
+        <strong>📊 Ҷадвали ченкуниҳо</strong>
+      </div>
+      <div class="om-table-wrap">
+        <table class="lb-table">
+          <thead><tr><th>№</th><th>v (м/с)</th><th>t (с)</th><th>s (м)</th><th>v = s/t</th></tr></thead>
+          <tbody id="hjMeasureBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="gs-card" id="hjQuizCard" style="display:none;">
+      <div class="gs-pill" id="hjQuizProg" style="margin-bottom:8px;">Савол: 1 / 4</div>
+      <div class="hj-quiz-q" id="hjQuizQ"></div>
+      <div class="gs-opt-grid" id="hjQuizOpts"></div>
+    </section>
+
+    <div class="gs-feedback" id="hjFeedback">Суръатро интихоб кунед ва «▶ Оғоз»-ро пахш намоед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

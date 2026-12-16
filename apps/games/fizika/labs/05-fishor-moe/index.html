@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Фишор ва моеъҳо — Олами физика</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="fmStatus">🌊 Омода аст</div>
+        <div class="gs-pill" id="fmFa">Fа = 0 Н</div>
+        <div class="gs-pill" id="fmP">P = 0 Н</div>
+        <div class="gs-pill" id="fmState">—</div>
+      </div>
+    </div>
+
+    <details class="gs-card lb-theory" id="fmTheory">
+      <summary>📖 Мақсад ва назарияи таҷриба</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> шиноварӣ ё ғарқшавии ҷисмҳоро мушоҳида карда, қувваи Архимедро чен кунем.</p>
+        <p><strong>Назария:</strong> Ба ҷисме, ки дар моеъ ғарқ шудааст, қувваи бардошта — <strong>қувваи Архимед</strong> — таъсир мерасонад:</p>
+        <p style="text-align:center;font-size:19px;font-weight:900;font-family:Consolas,monospace;">Fₐ = ρмоеъ · g · V&nbsp;&nbsp;&nbsp;p = ρ·g·h</p>
+        <p>Агар зичии ҷисм аз зичии об (1000 кг/м³) хурд бошад — ҷисм шино мекунад; агар калон бошад — ғарқ мешавад.</p>
+        <p style="color:var(--gs-muted);font-size:13px;">⚠️ Таҷрибаи виртуалӣ бехатар аст.</p>
+      </div>
+    </details>
+
+    <section class="gs-card" style="padding:8px;">
+      <canvas id="fmCanvas" class="lb-canvas" width="440" height="300"></canvas>
+    </section>
+
+    <div class="lb-panel" id="fmControls">
+      <button class="gs-primary-btn" id="fmDropBtn">⬇️ Ба об парто</button>
+      <span class="lb-lbl">Зичии ҷисм ρ:</span>
+      <input type="range" class="lb-slider" id="fmRho" min="200" max="2500" step="50" value="500">
+      <span class="lb-val" id="fmRhoVal">500 кг/м³</span>
+      <span class="lb-lbl">Ҳаҷм V:</span>
+      <input type="range" class="lb-slider" id="fmV" min="1" max="10" step="1" value="4">
+      <span class="lb-val" id="fmVVal">4 л</span>
+      <button class="gs-primary-btn" id="fmRecordBtn" style="display:none;background:linear-gradient(180deg,#10b981,#0d9668);">📝 Сабт</button>
+    </div>
+
+    <section class="gs-card" id="fmMeasureCard" style="display:none;">
+      <div class="gs-hud-pills" style="justify-content:space-between;margin-bottom:8px;">
+        <strong>📊 Ҷадвали ченкуниҳо</strong>
+      </div>
+      <div class="om-table-wrap">
+        <table class="lb-table">
+          <thead><tr><th>№</th><th>ρ ҷисм (кг/м³)</th><th>V (л)</th><th>P (Н)</th><th>Fа (Н)</th><th>Натиҷа</th></tr></thead>
+          <tbody id="fmMeasureBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="gs-card" id="fmQuizCard" style="display:none;">
+      <div class="gs-pill" id="fmQuizProg" style="margin-bottom:8px;">Савол: 1 / 4</div>
+      <div class="fm-quiz-q" id="fmQuizQ"></div>
+      <div class="gs-opt-grid" id="fmQuizOpts"></div>
+    </section>
+
+    <div class="gs-feedback" id="fmFeedback">Зичӣ ва ҳаҷми ҷисмро интихоб кунед, пас онро ба об партоед — шино мешавад ё ғарқ?</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

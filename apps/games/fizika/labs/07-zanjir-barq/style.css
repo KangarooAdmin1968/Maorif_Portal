@@ -1,0 +1,22 @@
+/* Занҷири барқӣ — услубҳои махсус */
+#zbSvg{cursor:default;user-select:none;}
+#zbSvg text{font-family:"Segoe UI",Arial,sans-serif;}
+.zb-wire{stroke:var(--gs-muted);stroke-width:3;fill:none;stroke-linecap:round;}
+.zb-wire.live{stroke:#f59e0b;}
+.zb-slot{fill:rgba(120,140,160,.12);stroke:var(--gs-primary);stroke-width:2;stroke-dasharray:6 4;rx:8;cursor:pointer;}
+.zb-slot-txt{font-size:20px;font-weight:900;fill:var(--gs-muted);pointer-events:none;}
+.zb-slot-lbl{font-size:10.5px;font-weight:700;fill:var(--gs-muted);pointer-events:none;}
+.zb-comp{cursor:pointer;}
+.zb-junction{fill:var(--gs-text);}
+.zb-electron{fill:#38bdf8;stroke:#0ea5e9;stroke-width:1;}
+.zb-label{font-size:12px;font-weight:800;fill:var(--gs-muted);}
+.zb-label.val{fill:var(--gs-primary);font-family:Consolas,monospace;}
+.zb-quiz-q{font-size:clamp(16px,3.8vw,20px);font-weight:800;margin-bottom:12px;line-height:1.4;}
+.zb-picker{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.zb-pick{
+  border:2px solid var(--gs-border);background:var(--gs-card-2);color:var(--gs-text);
+  font-family:inherit;font-weight:800;font-size:14px;border-radius:12px;
+  padding:9px 13px;cursor:pointer;touch-action:manipulation;
+}
+.zb-pick:active{transform:scale(.96);}
+.zb-pick:hover{border-color:var(--gs-primary);}

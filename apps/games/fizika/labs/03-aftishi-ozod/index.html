@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Озмоишгоҳи афтиши озод — Олами физика</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="afStatus">🏢 Омода аст</div>
+        <div class="gs-pill" id="afT">t = 0 с</div>
+        <div class="gs-pill" id="afV">v = 0 м/с</div>
+        <div class="gs-pill" id="afH">h = 20 м</div>
+      </div>
+    </div>
+
+    <details class="gs-card lb-theory" id="afTheory">
+      <summary>📖 Мақсад ва назарияи таҷриба</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> афтиши озодро мушоҳида карда, вақти афтидан ва суръати ниҳоиро чен кунем.</p>
+        <p><strong>Назария:</strong> Ҳамаи ҷисмҳо дар афтиши озод бо шитоби якхела — <strong>g ≈ 9,8 м/с²</strong> — меафтанд (бе муқовимати ҳаво):</p>
+        <p style="text-align:center;font-size:19px;font-weight:900;font-family:Consolas,monospace;">t = √(2h/g)&nbsp;&nbsp;&nbsp;v = g·t&nbsp;&nbsp;&nbsp;Eп = m·g·h → Eк</p>
+        <p>Вақти афтидан танҳо аз баландӣ вобаста аст — масса ба он таъсир намерасонад! Инро Галилей кашф кард.</p>
+        <p style="color:var(--gs-muted);font-size:13px;">⚠️ Таҷрибаи виртуалӣ бехатар аст.</p>
+      </div>
+    </details>
+
+    <section class="gs-card" style="padding:8px;">
+      <canvas id="afCanvas" class="lb-canvas" width="440" height="300"></canvas>
+    </section>
+
+    <div class="lb-panel" id="afControls">
+      <button class="gs-primary-btn" id="afDropBtn">⬇️ Партофтан</button>
+      <span class="lb-lbl">Баландӣ h:</span>
+      <input type="range" class="lb-slider" id="afH" min="5" max="80" step="5" value="20">
+      <span class="lb-val" id="afHVal">20 м</span>
+      <button class="gs-primary-btn" id="afRecordBtn" style="display:none;background:linear-gradient(180deg,#10b981,#0d9668);">📝 Сабт</button>
+    </div>
+
+    <section class="gs-card" id="afMeasureCard" style="display:none;">
+      <div class="gs-hud-pills" style="justify-content:space-between;margin-bottom:8px;">
+        <strong>📊 Ҷадвали ченкуниҳо</strong>
+      </div>
+      <div class="om-table-wrap">
+        <table class="lb-table">
+          <thead><tr><th>№</th><th>h (м)</th><th>t (с)</th><th>v ниҳоӣ (м/с)</th><th>t = √(2h/g)</th></tr></thead>
+          <tbody id="afMeasureBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="gs-card" id="afQuizCard" style="display:none;">
+      <div class="gs-pill" id="afQuizProg" style="margin-bottom:8px;">Савол: 1 / 4</div>
+      <div class="af-quiz-q" id="afQuizQ"></div>
+      <div class="gs-opt-grid" id="afQuizOpts"></div>
+    </section>
+
+    <div class="gs-feedback" id="afFeedback">Баландиро интихоб кунед ва «⬇️ Партофтан»-ро пахш намоед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

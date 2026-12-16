@@ -1,0 +1,13 @@
+body.theme-senior{
+  --om-bg: linear-gradient(160deg,#0f172a 0%,#162544 55%,#0b192c 100%);
+  --om-surface: #17233b;
+  --om-surface-2: #1f2e4d;
+  --om-border: #31456d;
+  --om-text: #f1f5f9;
+  --om-muted: #94a3b8;
+  --om-primary: #38bdf8;
+  --om-primary-dark: #0284c7;
+  --om-accent: #f59e0b;
+  --om-radius: 14px;
+  --om-shadow: 0 12px 30px rgba(0,0,0,.35);
+}

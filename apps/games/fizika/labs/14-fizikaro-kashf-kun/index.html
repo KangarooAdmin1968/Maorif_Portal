@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Физикаро кашф кун — Олами физика</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="fkStatus">🔬 Омода аст</div>
+        <div class="gs-pill" id="fkRound">Сценарий: 0 / 8</div>
+        <div class="gs-pill" id="fkScore">Хол: 0</div>
+      </div>
+    </div>
+
+    <details class="gs-card lb-theory" id="fkTheory">
+      <summary>📖 Чӣ тавр бозӣ кардан мумкин аст?</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> ҳодисаро бинед ва <strong>натиҷаро пешгӯӣ кунед</strong> — мисли физики ҳақиқӣ!</p>
+        <p>Ба ҳар сценарий 3-4 ҷавоб дода мешавад. Аввал фикр кунед, баъд интихоб намоед — ҳар ҷавоб бо шарҳи илмӣ меояд.</p>
+        <p style="color:var(--gs-muted);font-size:13px;">Барои синфҳои хурд — «Мушоҳидаи табиат»: расмро бинед ва хулоса бароред.</p>
+      </div>
+    </details>
+
+    <section class="gs-card" style="padding:8px;">
+      <canvas id="fkCanvas" class="lb-canvas" width="440" height="240"></canvas>
+    </section>
+
+    <section class="gs-card">
+      <div class="fk-quiz-q" id="fkQ">«▶ Оғоз»-ро пахш кунед!</div>
+      <div class="gs-opt-grid" id="fkOpts"></div>
+    </section>
+
+    <div class="lb-panel" id="fkControls">
+      <button class="gs-primary-btn" id="fkStartBtn">▶ Оғоз</button>
+    </div>
+
+    <div class="gs-feedback" id="fkFeedback">Сценарияҳоро бинед ва натиҷаро пешгӯӣ кунед — физика дар ҳама ҷо аст!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+.tq-modes{display:flex; gap:5px; flex-wrap:wrap;}
+.tq-mode{
+  border:2px solid var(--gs-border); background:var(--gs-card-2); color:var(--gs-text);
+  font-family:inherit; font-weight:700; font-size:12.5px; border-radius:9px;
+  padding:4px 9px; cursor:pointer;
+}
+.tq-mode.active{background:var(--gs-accent); color:#1f1300; border-color:var(--gs-accent);}
+.tq-board{display:flex; flex-direction:column; align-items:center; gap:14px;}
+.tq-badge{
+  font-size:13px; font-weight:800; padding:4px 12px; border-radius:999px;
+  background:rgba(6,182,212,.14); color:var(--gs-primary);
+}
+.tq-q{
+  font-size:clamp(28px,7.5vw,46px); font-weight:900; text-align:center;
+  padding:8px 14px; border-radius:16px; background:var(--gs-card-2);
+  border:2px solid var(--gs-border); width:100%; max-width:540px;
+}
+#tqOpts{width:100%; max-width:540px;}

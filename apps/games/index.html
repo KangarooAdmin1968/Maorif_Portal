@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бозиҳои интерактивӣ — Маориф</title>
+<style>
+:root{--pri:#6366f1;--pri2:#8b5cf6;--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;
+  --text:#0f172a;--muted:#64748b}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{max-width:100%;overflow-x:hidden}
+body{font-family:"Segoe UI","Trebuchet MS",Arial,sans-serif;background:var(--bg);
+  color:var(--text);min-height:100vh}
+.wrap{max-width:920px;margin:0 auto;padding:16px 14px 40px}
+.hero{background:linear-gradient(135deg,#6366f1,#8b5cf6 60%,#ec4899);
+  border-radius:22px;color:#fff;padding:26px 22px;margin-bottom:18px;
+  box-shadow:0 12px 30px rgba(99,102,241,.28);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;
+  background:rgba(255,255,255,.12);border-radius:50%}
+.hero h1{font-size:clamp(21px,5vw,30px);font-weight:900}
+.hero p{opacity:.92;font-size:clamp(13px,3vw,15px);margin-top:4px;max-width:560px}
+.wcard{display:flex;gap:16px;align-items:center;background:var(--card);
+  border:2px solid var(--border);border-radius:20px;padding:20px;
+  box-shadow:0 8px 22px rgba(15,23,42,.06);margin-bottom:14px;
+  text-decoration:none;color:inherit;transition:.16s}
+a.wcard:hover{transform:translateY(-3px);border-color:var(--pri)}
+.wcard-ico{width:64px;height:64px;flex:0 0 auto;border-radius:18px;
+  display:flex;align-items:center;justify-content:center;font-size:34px;
+  background:linear-gradient(135deg,#1d8cf8,#f59e0b);box-shadow:0 6px 14px rgba(0,0,0,.15)}
+.wcard-t{font-size:clamp(17px,4vw,20px);font-weight:900}
+.wcard-d{font-size:13.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.wcard-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.wtag{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;
+  background:#eef2ff;color:var(--pri);border:1px solid #e0e7ff}
+.wcard-go{margin-left:auto;flex:0 0 auto;font-size:22px;color:var(--pri);font-weight:900}
+.wcard.soon{opacity:.65}
+.wcard.soon .wcard-ico{background:linear-gradient(135deg,#94a3b8,#cbd5e1)}
+.soonbadge{font-size:11.5px;font-weight:800;color:#b45309;background:#fef3c7;
+  border:1px solid #fde68a;border-radius:999px;padding:3px 10px}
+.back{display:inline-block;margin-bottom:12px;color:var(--muted);
+  text-decoration:none;font-weight:700;font-size:14px}
+.back:hover{color:var(--pri)}
+@media (max-width:560px){
+  .wrap{padding:12px 10px 30px}
+  .wcard{padding:16px 14px;gap:12px}
+  .wcard-ico{width:54px;height:54px;font-size:28px;border-radius:15px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">← Ба сомона</a>
+  <div class="hero">
+    <h1>🎮 Бозиҳои интерактивӣ</h1>
+    <p>Бозӣ кунед ва илмро бо завқ омӯзед! Ҳар «олам» — мавҷмӯи бозиҳои таълимӣ бо ситораҳо, рекордҳо ва дастовардҳо.</p>
+  </div>
+
+  <a class="wcard" href="matematika/">
+    <div class="wcard-ico">∑</div>
+    <div>
+      <div class="wcard-t">Олами математика</div>
+      <div class="wcard-d">12 бозии таълимӣ барои синфҳои 1–11: зарб, ҷамъ ва тарҳ, тақсим, касрҳо, муодилаҳо, геометрия, графикҳо, тригонометрия, эҳтимолият ва ҳисоби зеҳнӣ.</div>
+      <div class="wcard-tags">
+        <span class="wtag">12 бозӣ</span><span class="wtag">Синфҳои 1–11</span>
+        <span class="wtag">Се гурӯҳи синфӣ</span><span class="wtag">Рекордҳо ва медалҳо</span>
+      </div>
+    </div>
+    <div class="wcard-go">▶</div>
+  </a>
+
+  <div class="wcard soon">
+    <div class="wcard-ico">⚡</div>
+    <div>
+      <div class="wcard-t">Олами физика</div>
+      <div class="wcard-d">Бозиҳо оид ба қонунҳои физика: ҳаракат, қувва, фишор, электрикӣ ва оптика.</div>
+      <div class="wcard-tags"><span class="soonbadge">Ба зудӣ</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

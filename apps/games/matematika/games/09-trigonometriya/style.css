@@ -1,0 +1,12 @@
+.tr-board{display:flex; flex-direction:column; align-items:center; gap:10px;}
+.tr-q{font-size:clamp(22px,5.5vw,32px); font-weight:900; text-align:center;}
+canvas#trCanvas{
+  width:100%; max-width:320px; height:auto;
+  border-radius:16px; background:var(--gs-card-2); border:1px solid var(--gs-border);
+}
+.tr-explorer{
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  font-size:13px; width:100%; max-width:340px;
+}
+.tr-explorer input{width:100%;}
+#trOpts{width:100%; max-width:520px;}

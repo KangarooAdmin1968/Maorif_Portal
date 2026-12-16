@@ -1,0 +1,17 @@
+.hz-modes{display:flex; gap:5px; flex-wrap:wrap;}
+.hz-mode{
+  border:2px solid var(--gs-border); background:var(--gs-card-2); color:var(--gs-text);
+  font-family:inherit; font-weight:800; font-size:13px; border-radius:9px;
+  padding:4px 10px; cursor:pointer;
+}
+.hz-mode.active{background:var(--gs-accent); color:#1f1300; border-color:var(--gs-accent);}
+.hz-board{display:flex; flex-direction:column; align-items:center; gap:12px;}
+.hz-bar-bg{width:100%; max-width:540px; height:12px; background:var(--gs-card-2); border-radius:999px; overflow:hidden; border:1px solid var(--gs-border);}
+.hz-bar-fill{width:100%; height:100%; background:linear-gradient(90deg,#10b981,#f59e0b); transition:width .25s linear;}
+.hz-note{font-size:12.5px; color:var(--gs-muted); font-weight:700; text-align:center;}
+.hz-q{
+  font-size:clamp(30px,8vw,48px); font-weight:900; text-align:center;
+  padding:10px 16px; border-radius:16px; background:var(--gs-card-2);
+  border:2px solid var(--gs-border); width:100%; max-width:540px;
+}
+#hzOpts{width:100%; max-width:540px;}

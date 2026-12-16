@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Олами графикҳо — Олами математика</title>
+  <link rel="stylesheet" href="../shared/game-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="grProg">Савол: 1 / 10</div>
+        <div class="gs-pill" id="grScore">⭐ 0</div>
+        <div class="gs-pill" id="grStreak">🔥 ×0</div>
+      </div>
+      <div class="gr-modes">
+        <button class="gr-mode active" data-m="func">Функсия ва график</button>
+        <button class="gr-mode" data-m="coord">Координата (клик)</button>
+      </div>
+    </div>
+
+    <section class="gs-card gr-board">
+      <div class="gr-q" id="grQ">Кадом функсия ба ин график мувофиқ аст?</div>
+      <canvas id="grCanvas" width="380" height="340"></canvas>
+      <div class="gr-slider-row" id="grSliderRow">
+        <label for="grXRange"><strong>Тағйири X барои мушоҳида:</strong> <span id="grXVal">x = 1</span> → <span id="grYVal">y = ?</span></label>
+        <input type="range" id="grXRange" min="-4" max="4" step="1" value="1">
+      </div>
+      <div class="gs-opt-grid" id="grOpts"></div>
+    </section>
+
+    <div class="gs-feedback" id="grFeedback">Ба меҳвари X ва Y нигаред ва ҷавобро интихоб кунед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/game-shell.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Олами касрҳо — Олами математика</title>
+  <link rel="stylesheet" href="../shared/game-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="ksProg">Савол: 1 / 12</div>
+        <div class="gs-pill" id="ksScore">⭐ 0</div>
+        <div class="gs-pill" id="ksStreak">🔥 ×0</div>
+      </div>
+      <div class="ks-modes">
+        <button class="ks-mode active" data-m="mix">Ҳамааш</button>
+        <button class="ks-mode" data-m="visual">Шинохт бо расм</button>
+        <button class="ks-mode" data-m="cmp">Муқоиса</button>
+        <button class="ks-mode" data-m="ops">Амалҳо ва даҳӣ</button>
+      </div>
+    </div>
+
+    <section class="gs-card ks-board">
+      <div class="ks-prompt" id="ksPrompt">Қисми рангшуда кадом касрро нишон медиҳад?</div>
+      <canvas id="ksCanvas" width="520" height="190"></canvas>
+      <div class="gs-opt-grid" id="ksOpts"></div>
+    </section>
+
+    <div class="gs-feedback" id="ksFeedback">Шаклро бинед ва ҷавоби дурустро интихоб кунед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/game-shell.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Зума-Зарб — Олами математика</title>
+  <link rel="stylesheet" href="../shared/game-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+
+  <main class="zz-main">
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="zzHearts">❤️❤️❤️</div>
+        <div class="gs-pill" id="zzProg">🎯 0 / 12</div>
+        <div class="gs-pill" id="zzCombo">🔥 ×0</div>
+        <div class="gs-pill" id="zzScore">⭐ 0</div>
+      </div>
+      <div class="zz-target-box">
+        <span style="font-size:13px;font-weight:700;opacity:.85;">Ҳадаф:</span>
+        <span id="zzTargetQ">— × — = ?</span>
+      </div>
+    </div>
+
+    <div class="zz-arena-wrap">
+      <canvas id="zzCanvas" width="580" height="580"></canvas>
+      <div id="zzBanner"></div>
+    </div>
+
+    <div class="gs-feedback" id="zzFeedback">Барои тир андохтан ҷавоби дурустро интихоб кун!</div>
+
+    <div class="zz-answers" id="zzAnswers"></div>
+
+    <div class="zz-table-bar" id="zzTableBar"></div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/game-shell.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

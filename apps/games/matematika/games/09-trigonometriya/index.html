@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тригонометрия — Олами математика</title>
+  <link rel="stylesheet" href="../shared/game-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="trProg">Савол: 1 / 10</div>
+        <div class="gs-pill" id="trScore">⭐ 0</div>
+        <div class="gs-pill" id="trStreak">🔥 ×0</div>
+      </div>
+      <div class="gs-pill" id="trFormula">sin²α + cos²α = 1</div>
+    </div>
+
+    <section class="gs-card tr-board">
+      <div class="tr-q" id="trQ">sin(30°) = ?</div>
+      <canvas id="trCanvas" width="320" height="270"></canvas>
+      <div class="tr-explorer">
+        <label for="trDegRange"><strong>Доираи тригонометрӣ:</strong> <span id="trDegInfo">30°</span></label>
+        <input type="range" id="trDegRange" min="0" max="360" step="15" value="30">
+      </div>
+      <div class="gs-opt-grid" id="trOpts"></div>
+    </section>
+
+    <div class="gs-feedback" id="trFeedback">Доираи тригонометриро бубинед ва ҷавоби дурустро интихоб кунед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/game-shell.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Муайянкунандаи ададҳо — Олами математика</title>
+  <link rel="stylesheet" href="../shared/game-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="mkProg">Савол: 1 / 10</div>
+        <div class="gs-pill" id="mkScore">⭐ 0</div>
+        <div class="gs-pill" id="mkStreak">🔥 ×0</div>
+      </div>
+      <div class="gs-pill" id="mkKind">Қонунияти ададҳо</div>
+    </div>
+
+    <section class="gs-card mk-board">
+      <div class="mk-prompt" id="mkPrompt">Адади гумшударо ёбед:</div>
+      <div class="mk-seq" id="mkSeq"></div>
+      <div class="gs-opt-grid" id="mkOpts"></div>
+    </section>
+
+    <div class="gs-feedback" id="mkFeedback">Қонунияти байни ададҳоро муайян кунед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/game-shell.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

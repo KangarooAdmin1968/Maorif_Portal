@@ -1,0 +1,19 @@
+.gr-modes{display:flex; gap:5px; flex-wrap:wrap;}
+.gr-mode{
+  border:2px solid var(--gs-border); background:var(--gs-card-2); color:var(--gs-text);
+  font-family:inherit; font-weight:700; font-size:12.5px; border-radius:9px;
+  padding:4px 9px; cursor:pointer;
+}
+.gr-mode.active{background:var(--gs-accent); color:#1f1300; border-color:var(--gs-accent);}
+.gr-board{display:flex; flex-direction:column; align-items:center; gap:10px;}
+.gr-q{font-size:clamp(18px,4.4vw,24px); font-weight:900; text-align:center;}
+canvas#grCanvas{
+  width:100%; max-width:380px; height:auto; cursor:crosshair;
+  border-radius:16px; background:var(--gs-card-2); border:2px solid var(--gs-border);
+}
+.gr-slider-row{
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  font-size:13.5px; width:100%; max-width:380px;
+}
+.gr-slider-row input{width:100%;}
+#grOpts{width:100%; max-width:520px;}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ададҳои ишорадор — Олами математика</title>
+  <link rel="stylesheet" href="../shared/game-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="isProg">Савол: 1 / 12</div>
+        <div class="gs-pill" id="isScore">⭐ 0</div>
+        <div class="gs-pill" id="isStreak">🔥 ×0</div>
+      </div>
+      <div class="is-modes">
+        <button class="is-mode active" data-m="addsub">Ҷамъ ва тарҳ</button>
+        <button class="is-mode" data-m="muldiv">Зарб ва тақсим</button>
+        <button class="is-mode" data-m="all">Ҳамаи амалҳо</button>
+      </div>
+    </div>
+
+    <section class="gs-card is-board">
+      <div class="is-q" id="isQ">(+8) + (−3) = ?</div>
+      <canvas id="isLine" width="660" height="145"></canvas>
+      <div class="is-rule" id="isRule">Дар хати ададӣ: «+» ба рост, «−» ба чап ҳаракат мекунад.</div>
+      <div class="gs-opt-grid" id="isOpts"></div>
+    </section>
+
+    <div class="gs-feedback" id="isFeedback">Ҷавоби дурустро интихоб кунед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/game-shell.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

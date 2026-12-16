@@ -1,0 +1,7 @@
+.gm-board{display:flex; flex-direction:column; align-items:center; gap:12px;}
+.gm-q{font-size:clamp(18px,4.5vw,25px); font-weight:900; text-align:center;}
+canvas#gmCanvas{
+  width:100%; max-width:480px; height:auto;
+  border-radius:16px; background:var(--gs-card-2); border:1px solid var(--gs-border);
+}
+#gmOpts{width:100%; max-width:520px;}

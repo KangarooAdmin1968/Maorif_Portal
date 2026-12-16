@@ -1,0 +1,13 @@
+.mk-board{display:flex; flex-direction:column; align-items:center; gap:14px;}
+.mk-prompt{font-size:clamp(18px,4.5vw,25px); font-weight:900; text-align:center;}
+.mk-seq{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px;}
+.mk-tile{
+  min-width:56px; height:56px; padding:0 12px; border-radius:14px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:clamp(20px,5vw,26px); font-weight:900;
+  background:var(--gs-card-2); border:2px solid var(--gs-border);
+}
+.mk-tile.blank{
+  background:rgba(168,85,247,.16); border-color:#a855f7; color:#a855f7;
+}
+#mkOpts{width:100%; max-width:520px;}

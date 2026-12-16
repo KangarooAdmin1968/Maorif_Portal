@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ҳисобкунии зеҳнӣ — Олами математика</title>
+  <link rel="stylesheet" href="../shared/game-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="hzProg">Савол: 1 / 12</div>
+        <div class="gs-pill" id="hzScore">⭐ 0</div>
+        <div class="gs-pill" id="hzStreak">🔥 ×0</div>
+        <div class="gs-pill" id="hzTime">⏱ 60с</div>
+      </div>
+      <div class="hz-modes">
+        <button class="hz-mode active" data-m="mix">Омехта</button>
+        <button class="hz-mode" data-m="add">+</button>
+        <button class="hz-mode" data-m="sub">−</button>
+        <button class="hz-mode" data-m="mul">×</button>
+        <button class="hz-mode" data-m="div">÷</button>
+      </div>
+    </div>
+
+    <section class="gs-card hz-board">
+      <div class="hz-bar-bg"><div class="hz-bar-fill" id="hzBar"></div></div>
+      <div class="hz-note" id="hzNote">Барои синфҳои 1–4 вақт мулоим аст — ором фикр кунед!</div>
+      <div class="hz-q" id="hzQ">18 + 7 = ?</div>
+      <div class="gs-opt-grid" id="hzOpts"></div>
+    </section>
+
+    <div class="gs-feedback" id="hzFeedback">Дар зеҳн ҳисоб кунед ва ҷавобро пахш намоед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/game-shell.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Озмоишгоҳи эҳтимолият — Олами математика</title>
+  <link rel="stylesheet" href="../shared/game-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="ehProg">Савол: 1 / 10</div>
+        <div class="gs-pill" id="ehScore">⭐ 0</div>
+        <div class="gs-pill" id="ehStreak">🔥 ×0</div>
+      </div>
+      <div class="eh-sim-btns">
+        <button class="gs-btn" id="ehCoinBtn">🪙 Танга парто (10×)</button>
+        <button class="gs-btn" id="ehDiceBtn">🎲 Зар парто (12×)</button>
+      </div>
+    </div>
+
+    <section class="gs-card eh-board">
+      <div class="eh-q" id="ehQ">Савол...</div>
+      <canvas id="ehChart" width="520" height="190"></canvas>
+      <div class="eh-sim-log" id="ehSimLog">Таҷрибаи зинда: тугмаи танга ё зарро пахш карда натиҷаҳоро дар диаграмма бинед!</div>
+      <div class="gs-opt-grid" id="ehOpts"></div>
+    </section>
+
+    <div class="gs-feedback" id="ehFeedback">Маълумот ва диаграммаро таҳлил карда, ҷавоби дурустро ёбед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/game-shell.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

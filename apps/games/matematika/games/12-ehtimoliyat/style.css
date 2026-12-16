@@ -1,0 +1,9 @@
+.eh-sim-btns{display:flex; gap:6px; flex-wrap:wrap;}
+.eh-board{display:flex; flex-direction:column; align-items:center; gap:10px;}
+.eh-q{font-size:clamp(17px,4.2vw,23px); font-weight:900; text-align:center;}
+canvas#ehChart{
+  width:100%; max-width:520px; height:auto;
+  border-radius:14px; background:var(--gs-card-2); border:1px solid var(--gs-border);
+}
+.eh-sim-log{font-size:12.5px; color:var(--gs-muted); font-weight:700; text-align:center;}
+#ehOpts{width:100%; max-width:520px;}

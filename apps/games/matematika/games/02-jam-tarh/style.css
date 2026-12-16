@@ -1,0 +1,30 @@
+.jt-modes{display:flex; gap:5px; flex-wrap:wrap;}
+.jt-mode{
+  border:2px solid var(--gs-border); background:var(--gs-card-2); color:var(--gs-text);
+  font-family:inherit; font-weight:700; font-size:12.5px; border-radius:9px;
+  padding:4px 9px; cursor:pointer;
+}
+.jt-mode.active{background:var(--gs-accent); color:#1f1300; border-color:var(--gs-accent);}
+.jt-board{display:flex; flex-direction:column; gap:14px; align-items:center;}
+.jt-q{
+  font-size:clamp(30px,8vw,50px); font-weight:900; letter-spacing:2px;
+  text-align:center; padding:6px 14px; border-radius:16px;
+  background:var(--gs-card-2); border:2px solid var(--gs-border); width:100%; max-width:520px;
+}
+.jt-visual{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+  gap:6px; min-height:24px; max-width:520px;
+}
+.jt-dot{
+  width:18px; height:18px; border-radius:50%; display:inline-block;
+  box-shadow:inset 0 -2px 0 rgba(0,0,0,.2);
+}
+.jt-dot.a{background:#3b82f6;}
+.jt-dot.b{background:#10b981;}
+.jt-dot.crossed{background:#ef4444; opacity:.45; text-decoration:line-through; position:relative;}
+.jt-dot.crossed::after{
+  content:"×"; position:absolute; inset:0; display:flex; align-items:center;
+  justify-content:center; color:#fff; font-size:13px; font-weight:900;
+}
+.jt-op-sep{font-weight:900; font-size:18px; margin:0 4px;}
+#jtOpts{width:100%; max-width:520px;}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мусобиқаи тақсим — Олами математика</title>
+  <link rel="stylesheet" href="../shared/game-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="tqProg">Савол: 1 / 12</div>
+        <div class="gs-pill" id="tqScore">⭐ 0</div>
+        <div class="gs-pill" id="tqStreak">🔥 ×0</div>
+      </div>
+      <div class="tq-modes">
+        <button class="tq-mode active" data-m="exact">Бе бақия</button>
+        <button class="tq-mode" data-m="rem">Бо бақия</button>
+        <button class="tq-mode" data-m="mix">Омехта</button>
+      </div>
+    </div>
+
+    <section class="gs-card tq-board">
+      <div class="tq-badge" id="tqBadge">Тақсими бе бақия</div>
+      <div class="tq-q" id="tqQ">42 ÷ 6 = ?</div>
+      <div class="gs-opt-grid" id="tqOpts"></div>
+    </section>
+
+    <div class="gs-feedback" id="tqFeedback">Ҷавоби дурустро интихоб кунед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/game-shell.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

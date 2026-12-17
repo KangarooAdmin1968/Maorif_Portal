@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторияи виртуалӣ — Олами химия</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="vlExp">🥼 Таҷриба интихоб кунед</div>
+        <div class="gs-pill" id="vlTime">⏱ 0 с</div>
+        <div class="gs-pill" id="vlMeasure">Ченкунӣ: —</div>
+      </div>
+    </div>
+
+    <details class="gs-card lb-theory" id="vlTheory">
+      <summary>📖 Дар бораи таҷриба</summary>
+      <div style="margin-top:10px;" id="vlTheoryText">
+        <p>Аз қатори поён таҷрибаро интихоб кунед. Мизи лабораторӣ асбобҳо ва моддаҳои зарурро нишон медиҳад — «▶ Оғоз»-ро пахш кунед ва равандро мушоҳида намоед.</p>
+        <p style="color:var(--gs-muted);font-size:13px;">Ҳамаи таҷрибаҳо моделҳои бехатари таълимӣ мебошанд.</p>
+      </div>
+    </details>
+
+    <section class="gs-card">
+      <div class="vl-expbar" id="vlExpBar"></div>
+    </section>
+
+    <section class="gs-card" style="padding:8px;">
+      <canvas id="vlCanvas" class="lb-canvas" width="480" height="330"></canvas>
+    </section>
+
+    <section class="gs-card">
+      <div class="lb-panel">
+        <button class="gs-primary-btn" id="vlStartBtn">▶ Оғоз</button>
+        <button class="gs-primary-btn" id="vlPauseBtn" style="background:linear-gradient(180deg,#f59e0b,#b45309);">⏸ Таваққуф</button>
+        <button class="gs-primary-btn" id="vlResetBtn" style="background:linear-gradient(180deg,#94a3b8,#64748b);">🔄 Аз нав</button>
+        <button class="gs-primary-btn" id="vlNoteBtn" style="background:linear-gradient(180deg,#0ea5e9,#0369a1);">📝 Сабт</button>
+      </div>
+      <div class="vl-params" id="vlParams"></div>
+      <div class="om-table-wrap" style="margin-top:8px;">
+        <table class="om-table" id="vlTable"><thead><tr><th>Ҳолат</th><th>Ченкунӣ</th><th>Тавсиф</th></tr></thead><tbody id="vlTableBody"></tbody></table>
+      </div>
+      <div class="lb-panel" style="margin-top:6px;">
+        <button class="gs-primary-btn" id="vlQuizBtn" style="background:linear-gradient(180deg,#8b5cf6,#6d28d9);">❓ Санҷиши дониш</button>
+      </div>
+      <div class="pt-hidden" id="vlQuizCard" style="margin-top:8px;">
+        <div class="gs-pill" id="vlQuizProg">Савол: 0/0</div>
+        <div style="font-weight:800;font-size:15px;margin:8px 0;" id="vlQuizQ"></div>
+        <div class="gs-opt-grid" id="vlQuizOpts"></div>
+      </div>
+    </section>
+
+    <div class="gs-feedback" id="vlFeedback">Таҷрибаро интихоб кунед — мизи лабораторӣ омода аст!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

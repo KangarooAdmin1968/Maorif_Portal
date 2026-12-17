@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кислота, ишқор ва pH — Олами химия</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="phEnv">Муҳит: —</div>
+        <div class="gs-pill" id="phVal">pH: —</div>
+        <div class="gs-pill" id="phScore">Хол: 0</div>
+      </div>
+    </div>
+
+    <details class="gs-card lb-theory">
+      <summary>📖 pH чист?</summary>
+      <div style="margin-top:10px;">
+        <p><strong>pH</strong> — ченкунии муҳит: <b style="color:#ef4444;">0–6 кислотаӣ</b>, <b style="color:#8b5cf6;">7 бетараф</b>, <b style="color:#2563eb;">8–14 ишқорӣ</b>.</p>
+        <p>Маҳлулро интихоб кунед, индикатор илова намоед — ранг тағйир меёбад ва асбоби pH қимати мушоҳидашударо нишон медиҳад.</p>
+      </div>
+    </details>
+
+    <section class="gs-card">
+      <div class="ph-sols" id="phSols"></div>
+      <div class="lb-panel" style="margin-top:8px;">
+        <button class="gs-primary-btn ph-ind" data-ind="litmus">🟣 Лакмус</button>
+        <button class="gs-primary-btn ph-ind" data-ind="phenol" style="background:linear-gradient(180deg,#ec4899,#be185d);">🌸 Фенолфталеин</button>
+        <button class="gs-primary-btn ph-ind" data-ind="univ" style="background:linear-gradient(180deg,#f59e0b,#b45309);">🌈 Универсалӣ</button>
+      </div>
+    </section>
+
+    <section class="gs-card" style="padding:8px;">
+      <div class="ph-bench">
+        <canvas id="phCanvas" width="300" height="290"></canvas>
+        <div class="ph-scale-wrap">
+          <div class="ph-scale" id="phScale"></div>
+          <div class="ph-meter">📟 pH-метр: <b id="phMeter">—</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="gs-card">
+      <div class="lb-panel">
+        <button class="gs-primary-btn" id="phQuizBtn" style="background:linear-gradient(180deg,#8b5cf6,#6d28d9);">❓ Санҷиши дониш</button>
+      </div>
+      <div class="pt-hidden" id="phQuizCard" style="margin-top:8px;">
+        <div class="gs-pill" id="phQuizProg">Савол: 0/0</div>
+        <div style="font-weight:800;font-size:15px;margin:8px 0;" id="phQuizQ"></div>
+        <div class="gs-opt-grid" id="phQuizOpts"></div>
+      </div>
+    </section>
+
+    <div class="gs-feedback" id="phFeedback">Маҳлулро интихоб кунед ва индикатор илова намоед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+.pt-hidden{display:none;}
+.bz-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;}
+.bz-game{
+  font-family:inherit;font-weight:900;font-size:13px;cursor:pointer;text-align:center;
+  border:2px solid var(--gs-border);background:var(--gs-card-2);color:var(--gs-text);
+  border-radius:13px;padding:14px 8px;touch-action:manipulation;line-height:1.4;
+  transition:transform .12s;
+}
+.bz-game:active{transform:scale(.96);}
+.bz-game span{display:block;font-size:10.5px;font-weight:700;color:var(--gs-muted);margin-top:3px;}
+.bz-q{
+  text-align:center;font-weight:900;font-size:20px;padding:14px 6px;line-height:1.5;min-height:60px;
+}
+.bz-q .sym{font-size:34px;color:var(--gs-primary);}

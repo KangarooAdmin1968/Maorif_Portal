@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Конструктори молекулаҳо — Олами химия</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="mbFormula">Формула: —</div>
+        <div class="gs-pill" id="mbTask">Вазифа: —</div>
+        <div class="gs-pill" id="mbScore">Хол: 0</div>
+      </div>
+    </div>
+
+    <details class="gs-card lb-theory">
+      <summary>📖 Молекуларо чӣ гуна месозем?</summary>
+      <div style="margin-top:10px;">
+        <p>Аз панели поён <strong>атомро интихоб кунед</strong> ва ба майдон илова намоед. Баъд <strong>«🔗 Пайванд»</strong>-ро пахш карда, ду атомро пай дар пай пахш кунед — байни онҳо пайванд пайдо мешавад.</p>
+        <p>Ҳамон ҷуфти атомҳоро боз пахш кунед — пайванд <strong>дукарата → секарата → нест</strong> мешавад. «🧊 3D» модели гардандаи молекулаи сохтаатонро нишон медиҳад.</p>
+        <p style="color:var(--gs-muted);font-size:13px;">Ҳадаф: молекулаи додашударо дар эзоҳи сабз дар ЭКРАН месозед.</p>
+      </div>
+    </details>
+
+    <section class="gs-card" style="padding:8px;">
+      <canvas id="mbCanvas" class="lb-canvas" width="480" height="340"></canvas>
+    </section>
+
+    <section class="gs-card">
+      <div class="mb-palette" id="mbPalette"></div>
+      <div class="lb-panel" style="margin-top:8px;">
+        <button class="gs-primary-btn mb-mode" id="mbBondBtn">🔗 Пайванд: хомӯш</button>
+        <button class="gs-primary-btn" id="mbUndoBtn" style="background:linear-gradient(180deg,#94a3b8,#64748b);">↩ Бекоркунӣ</button>
+        <button class="gs-primary-btn" id="mb3DBtn" style="background:linear-gradient(180deg,#0ea5e9,#0369a1);">🧊 3D</button>
+        <button class="gs-primary-btn" id="mbCheckBtn" style="background:linear-gradient(180deg,#10b981,#047857);">✓ Санҷидан</button>
+      </div>
+      <div id="mbTaskBox" class="mb-task">Вазифаи аввал омода мешавад…</div>
+    </section>
+
+    <div class="gs-feedback" id="mbFeedback">Атомҳоро илова кунед ва пайвандҳо созед!</div>
+  </main>
+
+  <div class="pt-modal hidden" id="mb3DModal">
+    <div class="pt-modal-box">
+      <h3 id="mb3DTitle" style="text-align:center;margin-bottom:6px;">Модели 3D</h3>
+      <canvas id="mb3DCanvas" width="340" height="260" style="display:block;margin:0 auto;background:var(--gs-card-2);border-radius:12px;"></canvas>
+      <div style="text-align:center;font-size:11.5px;color:var(--gs-muted);margin-top:4px;">Модели гарданда — молекулаи сохтаи шумо</div>
+      <button class="pt-close" id="mb3DClose">Пӯшидан ✕</button>
+    </div>
+  </div>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../../core/elements.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

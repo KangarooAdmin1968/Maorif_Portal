@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ҷавон химик — Олами химия</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="jxStep">Қадам 1/5: Масъала</div>
+      </div>
+    </div>
+
+    <details class="gs-card lb-theory">
+      <summary>📖 Роҳи муҳаққиқ</summary>
+      <div style="margin-top:10px;">
+        <p>Ҳар олим ин роҳро мегузарад: <b>Масъала → Фарзия → Таҷриба → Натиҷа → Хулоса</b>.</p>
+        <p>Таҷрибаро худатон иҷро кунед — ҷадвалро пӯр карда, хулоса бароред!</p>
+      </div>
+    </details>
+
+    <section class="gs-card" id="jxCard"></section>
+
+    <section class="gs-card pt-hidden" id="jxExpCard">
+      <div style="font-weight:900;font-size:13px;text-align:center;margin-bottom:6px;" id="jxExpTitle"></div>
+      <canvas id="jxCanvas" width="470" height="200" style="width:100%;border-radius:12px;"></canvas>
+      <div class="lb-panel" style="margin-top:6px;">
+        <button class="gs-primary-btn" id="jxRun1">▶ Таҷрибаи 1</button>
+        <button class="gs-primary-btn" id="jxRun2" style="background:linear-gradient(180deg,#0ea5e9,#0369a1);">▶ Таҷрибаи 2</button>
+        <button class="gs-primary-btn" id="jxRun3" style="background:linear-gradient(180deg,#f59e0b,#b45309);">▶ Таҷрибаи 3</button>
+      </div>
+      <div class="om-table-wrap" style="margin-top:8px;">
+        <table class="om-table"><thead><tr><th>№</th><th>Шароит</th><th>Натиҷа</th></tr></thead><tbody id="jxTable"></tbody></table>
+      </div>
+      <div class="lb-panel" style="margin-top:8px;">
+        <button class="gs-primary-btn pt-hidden" id="jxNext">Баъдӣ →</button>
+      </div>
+    </section>
+
+    <div class="gs-feedback" id="jxFeedback">Масъалаи тадқиқотро интихоб кунед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

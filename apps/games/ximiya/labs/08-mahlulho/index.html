@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Маҳлулҳо ва консентратсия — Олами химия</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="mhW">ω = 0%</div>
+        <div class="gs-pill" id="mhC">C = 0 мол/л</div>
+        <div class="gs-pill" id="mhSat">Маҳлул: —</div>
+      </div>
+    </div>
+
+    <details class="gs-card lb-theory">
+      <summary>📖 Консентратсия чист?</summary>
+      <div style="margin-top:10px;">
+        <p><b>Фоизи массаӣ:</b> ω = m(модда) / m(маҳлул) × 100%</p>
+        <p><b>Консентратсияи молярӣ:</b> C = n / V (мол/л), ки n = m / M</p>
+        <p>Агар модда аз <b>ҳадди ҳалшавӣ</b> зиёд бошад — боқимонда дар қаър мемонад (маҳлули сершуда).</p>
+      </div>
+    </details>
+
+    <section class="gs-card" style="padding:8px;">
+      <canvas id="mhCanvas" width="470" height="280" style="width:100%;border-radius:12px;"></canvas>
+    </section>
+
+    <section class="gs-card">
+      <div class="sr-params" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+        <div class="sr-param"><span>💧 Об: <b id="mhv-v">150</b> мл</span>
+          <input type="range" id="mhp-v" min="50" max="300" value="150" step="10"></div>
+        <div class="sr-param"><span>🧂 NaCl: <b id="mhv-m">10</b> г</span>
+          <input type="range" id="mhp-m" min="0" max="150" value="10" step="1"></div>
+        <div class="sr-param"><span>🌡 Ҳарорат: <b id="mhv-t">20</b>°C</span>
+          <input type="range" id="mhp-t" min="10" max="80" value="20" step="5"></div>
+      </div>
+      <div class="mh-result" id="mhResult"></div>
+      <div class="lb-panel" style="margin-top:8px;">
+        <button class="gs-primary-btn" id="mhNoteBtn" style="background:linear-gradient(180deg,#0ea5e9,#0369a1);">📝 Сабт</button>
+        <button class="gs-primary-btn" id="mhQuizBtn" style="background:linear-gradient(180deg,#8b5cf6,#6d28d9);">❓ Санҷиши дониш</button>
+      </div>
+      <div class="om-table-wrap" style="margin-top:8px;">
+        <table class="om-table"><thead><tr><th>V об</th><th>m NaCl</th><th>ω%</th><th>C (мол/л)</th><th>Ҳолат</th></tr></thead><tbody id="mhTableBody"></tbody></table>
+      </div>
+      <div class="pt-hidden" id="mhQuizCard" style="margin-top:8px;">
+        <div class="gs-pill" id="mhQuizProg">Савол: 0/0</div>
+        <div style="font-weight:800;font-size:15px;margin:8px 0;" id="mhQuizQ"></div>
+        <div class="gs-opt-grid" id="mhQuizOpts"></div>
+      </div>
+    </section>
+
+    <div class="gs-feedback" id="mhFeedback">Об ва намакро интихоб кунед — маҳлул омода мешавад!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

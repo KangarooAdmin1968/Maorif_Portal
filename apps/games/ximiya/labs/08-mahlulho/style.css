@@ -1,0 +1,13 @@
+.pt-hidden{display:none;}
+.sr-param{
+  display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:800;
+  background:var(--gs-card-2);border:1px solid var(--gs-border);border-radius:11px;padding:8px 12px;min-width:140px;
+}
+.sr-param input[type=range]{width:130px;accent-color:var(--gs-primary);}
+.mh-result{
+  margin-top:8px;text-align:center;font-size:13.5px;font-weight:800;line-height:1.6;
+  background:var(--gs-card-2);border:1px solid var(--gs-border);border-radius:11px;padding:9px;
+}
+.mh-result .warn{color:#dc2626;}
+.mh-result .ok{color:#16a34a;}
+.om-table{font-size:12px;}

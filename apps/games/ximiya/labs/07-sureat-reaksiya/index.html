@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Суръати реаксия — Олами химия</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="srColl">💥 Бархӯрдҳо: 0</div>
+        <div class="gs-pill" id="srProd">🟢 Маҳсулот: 0</div>
+        <div class="gs-pill" id="srTime">⏱ 0 с</div>
+      </div>
+    </div>
+
+    <details class="gs-card lb-theory">
+      <summary>📖 Аз чӣ суръати реаксия вобаста аст?</summary>
+      <div style="margin-top:10px;">
+        <p>Реаксия вақте рух медиҳад, ки зарраҳои реагент <b>бархӯрд кунанд</b> ва энергияи кифоя дошта бошанд.</p>
+        <ul style="margin:6px 0;padding-right:18px;">
+          <li>🌡 <b>Ҳарорат</b> — зарраҳо тезтар ҳаракат мекунанд → бархӯрдҳои бештар</li>
+          <li>⚗️ <b>Консентратсия</b> — зарраҳои бештар → бархӯрдҳои бештар</li>
+          <li>✨ <b>Катализатор</b> — «энигери фаъолшавӣ»-ро кам мекунад → ҳар бархӯрд натиҷадортар</li>
+        </ul>
+        <p>Параметрҳоро тағйир диҳед ва графикро муқоиса кунед!</p>
+      </div>
+    </details>
+
+    <section class="gs-card" style="padding:8px;">
+      <canvas id="srCanvas" width="470" height="270" style="width:100%;border-radius:12px;background:#0f2233;"></canvas>
+      <div style="display:flex;gap:10px;justify-content:center;font-size:12px;font-weight:800;margin-top:5px;flex-wrap:wrap;">
+        <span style="color:#ef4444;">● Реагент A</span>
+        <span style="color:#38bdf8;">● Реагент B</span>
+        <span style="color:#4ade80;">● Маҳсулот</span>
+      </div>
+    </section>
+
+    <section class="gs-card">
+      <div class="sr-params">
+        <div class="sr-param"><span>🌡 Ҳарорат: <b id="srv-temp">40</b>°C</span>
+          <input type="range" id="srp-temp" min="10" max="100" value="40"></div>
+        <div class="sr-param"><span>⚗️ Консентратсия: <b id="srv-conc">20</b> зарра</span>
+          <input type="range" id="srp-conc" min="8" max="44" value="20" step="2"></div>
+        <div class="sr-param"><span>✨ Катализатор</span>
+          <label class="sr-switch"><input type="checkbox" id="srp-cat"><i></i></label></div>
+      </div>
+      <div class="lb-panel">
+        <button class="gs-primary-btn" id="srStartBtn">▶ Оғоз</button>
+        <button class="gs-primary-btn" id="srResetBtn" style="background:linear-gradient(180deg,#94a3b8,#64748b);">🔄 Аз нав</button>
+      </div>
+    </section>
+
+    <section class="gs-card" style="padding:8px;">
+      <div style="font-weight:800;font-size:12.5px;text-align:center;margin-bottom:4px;">📈 Маҳсулот — вақт</div>
+      <canvas id="srGraph" width="470" height="130" style="width:100%;border-radius:10px;background:#fafcfe;border:1px solid var(--gs-border);"></canvas>
+    </section>
+
+    <section class="gs-card">
+      <div class="lb-panel">
+        <button class="gs-primary-btn" id="srQuizBtn" style="background:linear-gradient(180deg,#8b5cf6,#6d28d9);">❓ Санҷиши дониш</button>
+      </div>
+      <div class="pt-hidden" id="srQuizCard" style="margin-top:8px;">
+        <div class="gs-pill" id="srQuizProg">Савол: 0/0</div>
+        <div style="font-weight:800;font-size:15px;margin:8px 0;" id="srQuizQ"></div>
+        <div class="gs-opt-grid" id="srQuizOpts"></div>
+      </div>
+    </section>
+
+    <div class="gs-feedback" id="srFeedback">Параметрҳоро танзим кунед ва «▶ Оғоз»-ро пахш намоед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.pt-hidden{display:none;}
+.jx-opts{display:flex;flex-direction:column;gap:7px;}
+.jx-opt{
+  font-family:inherit;font-weight:800;font-size:13.5px;cursor:pointer;text-align:right;
+  border:2px solid var(--gs-border);background:var(--gs-card-2);color:var(--gs-text);
+  border-radius:12px;padding:11px 14px;touch-action:manipulation;line-height:1.5;
+}
+.jx-opt:hover{border-color:var(--gs-primary);}
+.jx-title{font-weight:900;font-size:14.5px;text-align:center;margin-bottom:9px;line-height:1.55;}
+.jx-opt.correct{background:#dcfce7;border-color:#16a34a;}
+.jx-opt.wrong{background:#fee2e2;border-color:#dc2626;}
+.om-table{font-size:12.5px;}

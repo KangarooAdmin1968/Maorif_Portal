@@ -1,0 +1,12 @@
+body.theme-junior{
+  --om-bg: linear-gradient(160deg,#dff5ff 0%,#fff7d6 50%,#e2fbed 100%);
+  --om-surface: #ffffff;
+  --om-surface-2: #f4fbff;
+  --om-border: #bfe3ff;
+  --om-text: #1c3557;
+  --om-muted: #527094;
+  --om-primary: #ff6b6b;
+  --om-primary-dark: #d94848;
+  --om-accent: #ffb703;
+  --om-radius: 24px;
+}

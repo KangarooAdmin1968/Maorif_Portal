@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Электрохимия ва электролиз — Олами химия</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="elMode">Электролиз: CuCl₂</div>
+        <div class="gs-pill" id="elTime">⏱ 0 с</div>
+      </div>
+    </div>
+
+    <details class="gs-card lb-theory">
+      <summary>📖 Электролиз чист?</summary>
+      <div style="margin-top:10px;">
+        <p>Ҷараёни барқ ионҳоро ба ҳаракат медарорад: <b style="color:#ef4444;">катионҳо (+) → катод (−)</b>, <b style="color:#3b82f6;">анионҳо (−) → анод (+)</b>.</p>
+        <p>• <b>CuCl₂</b>: дар катод мис (Cu) меҷӯшад, дар анод гази хлор (Cl₂) ҳосил мешавад.</p>
+        <p>• <b>NaCl маҳлулӣ</b>: дар катод H₂, дар анод Cl₂ (чи? дар ҳақиқат — печида, инҷо модели сода).</p>
+        <p>• <b>Гальваникӣ (Zn–Cu)</b>: худ ячейка ҷараён месозад — Zn оксид мешавад, Cu барқарор.</p>
+      </div>
+    </details>
+
+    <section class="gs-card">
+      <div class="el-modes">
+        <button class="vl-exp-btn el-mode active" data-m="cucl2">⚗️ CuCl₂</button>
+        <button class="vl-exp-btn el-mode" data-m="nacl">🧂 NaCl</button>
+        <button class="vl-exp-btn el-mode" data-m="galv">🔋 Гальваникӣ Zn–Cu</button>
+      </div>
+    </section>
+
+    <section class="gs-card" style="padding:8px;">
+      <canvas id="elCanvas" width="470" height="290" style="width:100%;border-radius:12px;"></canvas>
+    </section>
+
+    <section class="gs-card">
+      <div class="lb-panel">
+        <label class="sr-switch" style="align-self:center;">
+          <input type="checkbox" id="elPower" checked><i></i>
+        </label>
+        <span style="font-weight:800;font-size:13px;align-self:center;">🔌 Ҷараён</span>
+        <button class="gs-primary-btn" id="elQuizBtn" style="background:linear-gradient(180deg,#8b5cf6,#6d28d9);">❓ Санҷиши дониш</button>
+      </div>
+      <div class="pt-hidden" id="elQuizCard" style="margin-top:8px;">
+        <div class="gs-pill" id="elQuizProg">Савол: 0/0</div>
+        <div style="font-weight:800;font-size:15px;margin:8px 0;" id="elQuizQ"></div>
+        <div class="gs-opt-grid" id="elQuizOpts"></div>
+      </div>
+    </section>
+
+    <div class="gs-feedback" id="elFeedback">Ионҳоро тамошо кунед — катионҳо ба катод, анонҳо ба анод мераванд!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

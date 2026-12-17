@@ -111,7 +111,8 @@
       angle: -Math.PI/2, recoil: 0,
       nextColor: Math.floor(Math.random()*BALL_STYLES.length),
       queue: qList, balls: [], shots: [], particles: [], popups: [],
-      options: [], qStart: performance.now(), roundMissed: []
+      options: [], qStart: performance.now(), roundMissed: [],
+      startedAt: performance.now()
     };
 
     const initN = Math.min(4, G.queue.length);
@@ -243,25 +244,55 @@
     refreshOptions();
   }
 
+  function saveRoundResult(stats){
+    try{
+      PlatformBridge.saveResult({
+        gameId: "zuma-zarb", gameTitle: "Зума-Зарб",
+        grade: (shell.getState().grade) || 2,
+        topic: stats.topic, diff: G.diff,
+        total: stats.total, correct: stats.correct, wrong: stats.wrong,
+        score: stats.score, won: true, seconds: stats.seconds, tip: stats.tip
+      });
+    }catch(e){}
+  }
+
   function endRound(won){
     G.running = false; G.over = true;
-    if(won){
-      OMAudio.win();
-      if(!localData.completedTables.includes(localData.table)){ localData.completedTables.push(localData.table); saveLocal(); }
-      renderTables();
-    }
     const tip = G.roundMissed.length
       ? "Мисолҳои зеринро такрор кунед: " + G.roundMissed.map(m => `${m.a}×${m.b}=${m.a*m.b}`).join(", ")
       : "Ҳамаи мисолҳоро аъло ҳал кардед! Сатҳи нав ё реҷаи омехтаи 2–12-ро санҷед.";
-    shell.finish({
+    const stats = {
       topic: localData.table === "mix" ? "Ҷадвали зарб (2–12)" : `Ҷадвали зарби ${localData.table}`,
       total: G.correct + G.wrong,
       correct: G.correct,
       wrong: G.wrong,
       score: G.score,
       won,
-      tip
-    });
+      tip,
+      seconds: Math.max(1, Math.round((performance.now() - G.startedAt) / 1000))
+    };
+    if(won){
+      OMAudio.win();
+      if(!localData.completedTables.includes(localData.table)) localData.completedTables.push(localData.table);
+      // Марафон: ҷадвали навбатӣ автомат оғоз мешавад — 2→3→…→12→омехта
+      const nextT = localData.table === "mix" ? null
+        : (localData.table < 12 ? localData.table + 1 : "mix");
+      if(nextT !== null){
+        saveRoundResult(stats);
+        const prevT = localData.table;
+        localData.table = nextT;
+        saveLocal();
+        renderTables();
+        const nm = nextT === "mix" ? "омехтаи 2–12" : nextT;
+        banner(`🏆 Ҷадвали ${prevT} анҷом! Ҳоло: ҷадвали ${nm}`);
+        setFeed(`Офарин! Ҳоло ҷадвали зарби ${nm} оғоз мешавад…`, "good");
+        setTimeout(() => { if(G && G.over) startRound(); }, 1900);
+        return;
+      }
+      saveLocal();
+      renderTables();
+    }
+    shell.finish(stats);
   }
 
   function update(dt){

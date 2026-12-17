@@ -72,6 +72,10 @@ canvas#zzCanvas{
 @media (max-width:560px){
   .zz-answers{grid-template-columns:repeat(2,1fr); max-width:380px;}
   .zz-khint{display:none;}
-  .zz-table-bar{flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start;}
+  .zz-table-bar{
+    position:sticky; bottom:0; z-index:5;
+    flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start;
+    box-shadow:0 -6px 14px rgba(0,0,0,.14);
+  }
   .zz-lv{flex:0 0 auto;}
 }

@@ -8078,10 +8078,15 @@ def class_groups(request, cs_id):
             .prefetch_related('memberships')),
         key=lambda g: GROUP_LABELS.index(g.label) if g.label in GROUP_LABELS else len(GROUP_LABELS),
     )
+    roster_ids = {s.id for s in students}
     existing_json = {
         g.label: {
             'teacher_id': g.teacher_id,
-            'members': [m.student_id for m in g.memberships.all()],
+            # Drop "ghost" memberships pointing at students no longer in this
+            # class (deleted/moved) — otherwise save round-trips an unknown id
+            # and validate_assignment always rejects it.
+            'members': [m.student_id for m in g.memberships.all()
+                        if m.student_id in roster_ids],
         }
         for g in groups if g.label in GROUP_LABELS
     }

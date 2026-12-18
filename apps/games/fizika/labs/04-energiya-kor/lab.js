@@ -250,6 +250,8 @@
       global.OFAudio.click();
       if(state.u >= 1){ reset(state.diff); return; }
       if(!state.running){
+        // Қулла ҳамвор аст — тӯбро аз нуқтаи беҳаракатӣ каме пеш мебароем
+        if(state.u < 0.03) state.u = 0.03;
         state.running = true;
         $("ekStatus").textContent = "🎢 Ҳаракат…";
         addQuizButton();

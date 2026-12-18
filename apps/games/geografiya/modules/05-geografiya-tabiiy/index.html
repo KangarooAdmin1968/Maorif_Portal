@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Географияи табиӣ — Олами география</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="gtStatus">🌋 Омода аст</div>
+        <div class="gs-pill" id="gtRound">Реҷа: омӯзиш</div>
+        <div class="gs-pill" id="gtScore">Хол: 0</div>
+        <div class="gs-pill" id="gtStreak">🔥 0</div>
+      </div>
+    </div>
+
+    <section class="gs-card">
+      <div class="gt-toolbar">
+        <div class="gt-mode">
+          <button id="gtModeExplore" class="active">📚 Омӯзиш</button>
+          <button id="gtModeQuiz">🎯 Санҷиш</button>
+        </div>
+      </div>
+      <div class="gt-tabs" id="gtTabs"></div>
+
+      <div id="gtLearn">
+        <div class="gt-viz" id="gtViz"></div>
+        <h2 class="gt-title" id="gtTitle"></h2>
+        <p class="gt-lead" id="gtLead"></p>
+        <ul class="gt-facts" id="gtFacts"></ul>
+      </div>
+
+      <div id="gtQuiz" style="display:none">
+        <div class="gt-question" id="gtQuestion"></div>
+        <div class="gt-answers" id="gtAnswers"></div>
+      </div>
+    </section>
+
+    <div class="lb-panel" id="gtControls" style="display:none">
+      <button class="gs-primary-btn" id="gtStartBtn">▶ Оғози санҷиш</button>
+    </div>
+
+    <div class="gs-feedback" id="gtFeedback">Мавзӯъро интихоб кунед ва омӯзед — ҳар мавзӯъ нақша ва далелҳои ҷолиб дорад. Оғози санҷиш = 10 савол аз ҳама мавзӯъҳо!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../../data/natural.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

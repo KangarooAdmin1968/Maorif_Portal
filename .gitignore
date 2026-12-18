@@ -35,6 +35,7 @@ server_healthcheck.py
 /_*.py
 /_*.mp4
 /_*/
+/_*_out.txt
 
 # Fliki/YouTube tooling — live login session, real student names in
 # screenshots and the generated docx; local-only deliverables

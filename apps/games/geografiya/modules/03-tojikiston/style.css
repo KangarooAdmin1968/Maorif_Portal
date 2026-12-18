@@ -1,0 +1,63 @@
+/* Модули 03 — Тоҷикистон, Суғд ва Зафаробод (tj-) */
+.tj-toolbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.6rem}
+.tj-mode{display:flex;gap:.35rem}
+.tj-mode button{padding:.42rem .9rem;border-radius:2rem;cursor:pointer;font-size:.84rem;
+  font-weight:700;border:1px solid #cbd5e1;background:#fff;color:#7f1d1d}
+.tj-mode button.active{background:#dc2626;color:#fff;border-color:#dc2626}
+.tj-level{display:flex;gap:.35rem}
+.tj-level button{padding:.42rem .9rem;border-radius:2rem;cursor:pointer;font-size:.84rem;
+  font-weight:700;border:1px solid #cbd5e1;background:#fff;color:#1e3a5f}
+.tj-level button.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.tj-search{flex:1;min-width:140px}
+.tj-search input{width:100%;padding:.5rem .85rem;border:1px solid #cbd5e1;
+  border-radius:.5rem;font-size:.92rem}
+.tj-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.6rem}
+.tj-chips button{font-size:.8rem;padding:.3rem .75rem;border-radius:2rem;
+  border:1px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;font-weight:600}
+.tj-chips button.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.tj-question{font-size:1.05rem;font-weight:800;color:#1e3a5f;margin-bottom:.5rem}
+.tj-question em{color:#dc2626;font-style:normal}
+.tj-mapwrap{position:relative;background:linear-gradient(180deg,#ecfdf5,#f0f9ff);
+  border-radius:.8rem;overflow:hidden;user-select:none}
+.tj-mapwrap svg{display:block;width:100%;height:auto}
+.tj-mapwrap path.reg{cursor:pointer;transition:fill .2s,opacity .2s;
+  stroke:#fff;stroke-width:1.4}
+.tj-mapwrap path.reg:hover{stroke:#0f172a;stroke-width:2}
+.tj-mapwrap path.reg.dim{opacity:.14}
+.tj-mapwrap path.reg.msel{stroke:#111;stroke-width:3;filter:brightness(1.12)}
+.tj-mapwrap path.reg.qgood{fill:#22c55e!important;stroke:#14532d;stroke-width:2}
+.tj-mapwrap path.reg.qbad{fill:#ef4444!important;stroke:#7f1d1d;stroke-width:2}
+.tj-mapwrap path.reg.qtarget{fill:#facc15!important;stroke:#a16207;stroke-width:2.5;
+  animation:tj-blink .7s infinite alternate}
+@keyframes tj-blink{from{opacity:1}to{opacity:.55}}
+.tj-mapwrap text.rlbl{font-size:17px;font-weight:800;fill:#1e293b;
+  pointer-events:none;text-anchor:middle;paint-order:stroke;
+  stroke:#fff;stroke-width:3px}
+.tj-mapwrap text.dlbl{font-size:10.5px;font-weight:700;fill:#334155;
+  pointer-events:none;text-anchor:middle;paint-order:stroke;
+  stroke:#fff;stroke-width:2.5px}
+.tj-star{font-size:16px;pointer-events:none;text-anchor:middle}
+.tj-zaf{position:absolute;right:10px;top:8px}
+.tj-zaf button{padding:.4rem .8rem;border-radius:2rem;border:1px solid #f59e0b;
+  background:rgba(255,251,235,.92);color:#92400e;font-size:.82rem;font-weight:700;cursor:pointer}
+.tj-zaf button:hover{background:#fef3c7}
+.tj-legend{display:flex;flex-wrap:wrap;gap:.7rem;font-size:.8rem;color:#475569;
+  margin-top:.45rem}
+.tj-legend i{display:inline-block;width:13px;height:13px;border-radius:3px;
+  margin-right:.25rem;vertical-align:-1px}
+.tj-card{border:2px solid #dc2626;border-radius:.8rem;background:#fff;
+  padding:.95rem 1.1rem;margin-top:.7rem;display:none}
+.tj-card-head{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+.tj-card-head .em{font-size:1.5rem}
+.tj-card-head b{font-size:1.2rem;color:#7f1d1d}
+.tj-card-head .sub{color:#475569;font-size:.92rem}
+.tj-card-head .x{margin-left:auto;border:none;background:none;font-size:1.3rem;
+  color:#94a3b8;cursor:pointer;padding:0 .3rem}
+.tj-card-meta{font-size:.88rem;color:#475569;margin:.4rem 0 .4rem;line-height:1.6}
+.tj-card-meta b{color:#0f172a}
+.tj-fact{font-size:.82rem;color:#065f46;background:#ecfdf5;border-radius:.5rem;
+  padding:.45rem .7rem;margin-top:.5rem}
+@media (max-width:560px){
+  .tj-mode button,.tj-level button{padding:.36rem .6rem;font-size:.78rem}
+  .tj-mapwrap text.rlbl{font-size:14px}
+}

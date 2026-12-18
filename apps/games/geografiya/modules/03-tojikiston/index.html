@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тоҷикистон, Суғд ва Зафаробод — Олами география</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="tjStatus">⛰️ Омода аст</div>
+        <div class="gs-pill" id="tjRound">Реҷа: омӯзиш</div>
+        <div class="gs-pill" id="tjScore">Хол: 0</div>
+        <div class="gs-pill" id="tjStreak">🔥 0</div>
+      </div>
+    </div>
+
+    <section class="gs-card">
+      <div class="tj-toolbar">
+        <div class="tj-mode">
+          <button id="tjModeExplore" class="active">⛰️ Омӯзиш</button>
+          <button id="tjModeQuiz">🎯 Санҷиш</button>
+        </div>
+        <div class="tj-level">
+          <button id="tjLvlAdm1" class="active">Вилоятҳо</button>
+          <button id="tjLvlAdm2">Ноҳияҳо</button>
+        </div>
+        <div class="tj-search">
+          <input id="tjQ" type="text" placeholder="Ҷустуҷӯ: ноҳия ё вилоят…" autocomplete="off">
+        </div>
+      </div>
+      <div class="tj-chips" id="tjChips" style="display:none"></div>
+      <div class="tj-question" id="tjQuestion" style="display:none"></div>
+
+      <div class="tj-mapwrap" id="tjMapWrap">
+        <div id="tjMap"></div>
+        <div class="tj-zaf"><button id="tjZafBtn">⭐ Зафаробод</button></div>
+      </div>
+      <div class="tj-legend" id="tjLegend"></div>
+
+      <div class="tj-card" id="tjCard">
+        <div class="tj-card-head">
+          <span class="em" id="tjEm">📍</span>
+          <b id="tjName"></b><span class="sub" id="tjSub"></span>
+          <button class="x" id="tjClose" title="Пӯшидан">×</button>
+        </div>
+        <div class="tj-card-meta" id="tjMeta"></div>
+        <div class="tj-fact" id="tjFact"></div>
+      </div>
+    </section>
+
+    <div class="lb-panel" id="tjControls" style="display:none">
+      <button class="gs-primary-btn" id="tjStartBtn">▶ Оғози санҷиш</button>
+    </div>
+
+    <div class="gs-feedback" id="tjFeedback">Вилоят ё ноҳияро пахш кунед — корти маълумотӣ кушода мешавад. Тугмаи «Ноҳияҳо»-ро пахш кунед ва Зафарободро пайдо намоед! (Сарҳадҳо: geoBoundaries, маълумоти соли 2017)</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../../data/tajikistan.js"></script>
+  <script src="../../data/tjk-map.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

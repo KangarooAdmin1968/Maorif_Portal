@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Харитаи интерактивии ҷаҳон — Олами география</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="xmStatus">🗺️ Омода аст</div>
+        <div class="gs-pill" id="xmRound">Реҷа: омӯзиш</div>
+        <div class="gs-pill" id="xmScore">Хол: 0</div>
+        <div class="gs-pill" id="xmStreak">🔥 0</div>
+      </div>
+    </div>
+
+    <section class="gs-card">
+      <div class="xm-toolbar">
+        <div class="xm-mode">
+          <button id="xmModeExplore" class="active">🗺️ Омӯзиш</button>
+          <button id="xmModeQuiz">🎯 Санҷиш</button>
+        </div>
+        <div class="xm-search">
+          <input id="xmQ" type="text" placeholder="Ҷустуҷӯ: давлат ё пойтахт…" autocomplete="off">
+        </div>
+      </div>
+      <div class="xm-chips" id="xmChips"></div>
+      <div class="xm-question" id="xmQuestion" style="display:none"></div>
+
+      <div class="xm-mapwrap" id="xmMapWrap">
+        <div class="xm-legend" id="xmLegend"></div>
+        <div id="xmMap"></div>
+        <div class="xm-note">Давлатро пахш кунед — корти он бо ҳамсарҳадон кушода мешавад.
+          Ҷазираҳои хурд ва шаҳр-давлатҳо дар харита нишон дода нашудаанд — онҳоро тавассути ҷустуҷӯ ёбед.</div>
+      </div>
+
+      <div class="xm-card" id="xmCard">
+        <div class="xm-card-head">
+          <span class="flag" id="xmFlag"></span>
+          <b id="xmName"></b><span class="cap" id="xmCap"></span>
+          <button class="x" id="xmClose" title="Пӯшидан">×</button>
+        </div>
+        <div class="xm-card-meta" id="xmMeta"></div>
+        <div class="xm-nei-label">Ҳамсарҳадон:</div>
+        <div class="xm-nei" id="xmNei"></div>
+      </div>
+    </section>
+
+    <div class="lb-panel" id="xmControls" style="display:none">
+      <button class="gs-primary-btn" id="xmStartBtn">▶ Оғози санҷиш</button>
+    </div>
+
+    <div class="gs-feedback" id="xmFeedback">Дар харита давлатро интихоб кунед ё номашро дар ҷустуҷӯ нависед. Дар реҷаи «Санҷиш» давлатро дар харита пайдо карда мешавед — ҳар ҷавоби дуруст = хол!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../../data/countries.js"></script>
+  <script src="../../data/world-map.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

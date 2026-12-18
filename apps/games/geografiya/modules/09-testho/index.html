@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тестҳо ва викторинаҳо — Олами география</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="tsStatus">✅ Омода аст</div>
+        <div class="gs-pill" id="tsRound">Интихоби тест</div>
+        <div class="gs-pill" id="tsScore">Хол: 0</div>
+        <div class="gs-pill" id="tsStreak">🔥 0</div>
+      </div>
+    </div>
+
+    <section class="gs-card">
+      <div id="tsMenu"><div class="ts-grid" id="tsGrid"></div></div>
+      <div id="tsQuiz" style="display:none">
+        <div class="ts-question" id="tsQuestion"></div>
+        <div class="ts-answers" id="tsAnswers"></div>
+        <span class="ts-back" id="tsBack">← Ба интихоби тест</span>
+      </div>
+    </section>
+
+    <div class="gs-feedback" id="tsFeedback">Тестро интихоб кунед! «Имтиҳони ҷамъбастӣ» — сангинтарин: 15 савол аз ҳамаи мавзӯъҳои «Олами география».</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../../data/countries.js"></script>
+  <script src="../../data/natural.js"></script>
+  <script src="../../data/climate.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

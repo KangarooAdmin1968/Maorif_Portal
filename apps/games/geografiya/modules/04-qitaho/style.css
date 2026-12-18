@@ -1,0 +1,67 @@
+/* Модули 04 — Қитъаҳо ва давлатҳо (qt-) */
+.qt-toolbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.6rem}
+.qt-mode{display:flex;gap:.35rem}
+.qt-mode button{padding:.42rem .9rem;border-radius:2rem;cursor:pointer;font-size:.84rem;
+  font-weight:700;border:1px solid #cbd5e1;background:#fff;color:#4c1d95}
+.qt-mode button.active{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.qt-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.6rem}
+.qt-chips button{font-size:.84rem;padding:.38rem .85rem;border-radius:2rem;font-weight:700;
+  border:1px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155}
+.qt-chips button.active{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.qt-question{font-size:1.05rem;font-weight:800;color:#1e3a5f;margin-bottom:.5rem}
+.qt-question em{color:#7c3aed;font-style:normal}
+.qt-mapwrap{background:linear-gradient(180deg,#f5f3ff,#eff6ff);border-radius:.8rem;
+  overflow:hidden;user-select:none}
+.qt-mapwrap svg{display:block;width:100%;height:auto}
+.qt-mapwrap path.cc{cursor:pointer;transition:fill .15s,opacity .2s;stroke:#fff;stroke-width:.5}
+.qt-mapwrap path.cc:hover{stroke:#0f172a;stroke-width:1.4}
+.qt-mapwrap .cc path,.qt-mapwrap g.cc path{cursor:pointer;transition:opacity .2s;
+  stroke:#fff;stroke-width:.5}
+.qt-mapwrap g.cc:hover path{stroke:#0f172a;stroke-width:1.4}
+.qt-mapwrap .cc-as{fill:#fcd34d}.qt-mapwrap .cc-eu{fill:#93c5fd}
+.qt-mapwrap .cc-af{fill:#fdba74}.qt-mapwrap .cc-na{fill:#6ee7b7}
+.qt-mapwrap .cc-sa{fill:#86efac}.qt-mapwrap .cc-oc{fill:#f9a8d4}
+.qt-mapwrap .dim{opacity:.12}
+.qt-mapwrap .msel{stroke:#111;stroke-width:1.8;filter:brightness(1.15)}
+.qt-mapwrap .qgood{fill:#22c55e!important;stroke:#14532d;stroke-width:1.2}
+.qt-mapwrap .qbad{fill:#ef4444!important;stroke:#7f1d1d;stroke-width:1.2}
+.qt-mapwrap .qtarget{fill:#facc15!important;stroke:#a16207;stroke-width:1.6;
+  animation:qt-blink .7s infinite alternate}
+@keyframes qt-blink{from{opacity:1}to{opacity:.55}}
+.qt-cont-card{border:2px solid #7c3aed;border-radius:.8rem;background:#fff;
+  padding:.9rem 1.1rem;margin-top:.7rem;display:none}
+.qt-cont-head{display:flex;align-items:baseline;gap:.55rem;flex-wrap:wrap}
+.qt-cont-head .em{font-size:1.6rem}
+.qt-cont-head b{font-size:1.2rem;color:#4c1d95}
+.qt-cont-head .x{margin-left:auto;border:none;background:none;font-size:1.3rem;
+  color:#94a3b8;cursor:pointer;padding:0 .3rem}
+.qt-cont-stats{font-size:.88rem;color:#475569;margin:.35rem 0 .5rem;line-height:1.65}
+.qt-cont-stats b{color:#0f172a}
+.qt-facts{margin:.4rem 0;padding-left:1.1rem;font-size:.86rem;color:#334155;line-height:1.55}
+.qt-facts li{margin:.2rem 0}
+.qt-countries{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.55rem}
+.qt-countries span{font-size:.78rem;padding:.24rem .65rem;border-radius:2rem;
+  background:#f5f3ff;border:1px solid #ddd6fe;color:#5b21b6;cursor:pointer}
+.qt-countries span:hover{background:#ede9fe}
+.qt-answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:.5rem;margin-top:.6rem}
+.qt-answers button{padding:.65rem .8rem;border-radius:.6rem;border:2px solid #ddd6fe;
+  background:#faf5ff;font-size:.92rem;font-weight:700;color:#4c1d95;cursor:pointer}
+.qt-answers button:hover{border-color:#7c3aed}
+.qt-answers button.good{background:#22c55e;border-color:#14532d;color:#fff}
+.qt-answers button.bad{background:#ef4444;border-color:#7f1d1d;color:#fff}
+.qt-answers button:disabled{opacity:.65;cursor:default}
+.qt-card{border:2px solid #7c3aed;border-radius:.8rem;background:#fff;
+  padding:.95rem 1.1rem;margin-top:.7rem;display:none}
+.qt-card-head{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+.qt-card-head .flag{font-size:1.7rem}
+.qt-card-head b{font-size:1.2rem;color:#003366}
+.qt-card-head .cap{color:#475569;font-size:.95rem}
+.qt-card-head .x{margin-left:auto;border:none;background:none;font-size:1.3rem;
+  color:#94a3b8;cursor:pointer;padding:0 .3rem}
+.qt-card-meta{font-size:.88rem;color:#475569;margin:.35rem 0;line-height:1.6}
+.qt-card-meta b{color:#0f172a}
+@media (max-width:560px){
+  .qt-mode button{padding:.36rem .6rem;font-size:.78rem}
+  .qt-chips button{font-size:.76rem;padding:.32rem .6rem}
+}

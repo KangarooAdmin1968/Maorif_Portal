@@ -1,0 +1,33 @@
+/* Модули 05 — Географияи табиӣ (gt-) */
+.gt-toolbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.6rem}
+.gt-mode{display:flex;gap:.35rem}
+.gt-mode button{padding:.42rem .95rem;border-radius:2rem;cursor:pointer;font-size:.86rem;
+  font-weight:700;border:1px solid #cbd5e1;background:#fff;color:#7c2d12}
+.gt-mode button.active{background:#f59e0b;color:#fff;border-color:#f59e0b}
+.gt-tabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.7rem}
+.gt-tabs button{font-size:.84rem;padding:.42rem .85rem;border-radius:.6rem;
+  border:2px solid #fde68a;background:#fffbeb;cursor:pointer;color:#92400e;font-weight:700}
+.gt-tabs button:hover{border-color:#f59e0b}
+.gt-tabs button.active{background:#f59e0b;color:#fff;border-color:#f59e0b}
+.gt-viz{background:linear-gradient(180deg,#fffbeb,#eff6ff);border-radius:.8rem;
+  overflow:hidden;margin-bottom:.7rem}
+.gt-viz svg{display:block;width:100%;height:auto}
+.gt-viz .lbl{font-size:12px;font-weight:700;fill:#1e293b;text-anchor:middle;
+  paint-order:stroke;stroke:#fff;stroke-width:3px}
+.gt-viz .lbl2{font-size:10px;font-weight:600;fill:#475569;text-anchor:middle;
+  paint-order:stroke;stroke:#fff;stroke-width:2.5px}
+.gt-title{margin:.2rem 0 .4rem;font-size:1.25rem;color:#7c2d12}
+.gt-lead{font-size:.95rem;color:#334155;line-height:1.6;margin-bottom:.5rem}
+.gt-facts{margin:.2rem 0;padding-left:1.15rem;font-size:.88rem;color:#334155;line-height:1.6}
+.gt-facts li{margin:.28rem 0}
+.gt-question{font-size:1.08rem;font-weight:800;color:#7c2d12;margin:.4rem 0 .7rem}
+.gt-answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.5rem}
+.gt-answers .gs-opt{padding:.75rem .9rem;border-radius:.6rem;border:2px solid #fde68a;
+  background:#fffbeb;font-size:.95rem;font-weight:700;color:#7c2d12;cursor:pointer}
+.gt-answers .gs-opt:hover{border-color:#f59e0b}
+.gt-answers .gs-opt.ok{background:#22c55e;border-color:#14532d;color:#fff}
+.gt-answers .gs-opt.no{background:#ef4444;border-color:#7f1d1d;color:#fff}
+.gt-answers .gs-opt:disabled{opacity:.75;cursor:default}
+@media (max-width:560px){
+  .gt-tabs button{font-size:.76rem;padding:.36rem .55rem}
+}

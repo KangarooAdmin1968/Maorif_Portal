@@ -102,13 +102,13 @@
     $("bzQ").innerHTML = `🏁 Анҷом!<br><span class="sym">${score} хол</span>`;
     $("bzOpts").innerHTML = "";
     const names = { elem: "Элементро ёб", form: "Формула ё ном", eq: "Муодила", tool: "Асбобро шинос" };
-    shell.finish({ topic: "Бозии химия — " + names[game], total: round, correct: score / 10, wrong: round - score / 10, score, won: score >= 50 });
+    shell.finish({ topic: "Санҷиши химия — " + names[game], total: round, correct: score / 10, wrong: round - score / 10, score, won: score >= 50 });
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     shell = window.OXLabShell.init({
       gameId: "boziho",
-      title: "Бозиҳои химия",
+      title: "Санҷишҳои химия",
       emoji: "🎮",
       minGrade: 5, maxGrade: 11,
       onStart: () => {},

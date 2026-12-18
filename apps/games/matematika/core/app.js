@@ -98,7 +98,7 @@
     }
 
     if(!list.length){
-      box.innerHTML = `<div class="om-empty">Дар ин бахш бозӣ ёфт нашуд. Бозиҳои дилхоҳро бо ❤️ қайд кунед!</div>`;
+      box.innerHTML = `<div class="om-empty">Дар ин бахш чизе ёфт нашуд. Модулҳои дилхоҳро бо ❤️ қайд кунед!</div>`;
       return;
     }
 
@@ -115,7 +115,7 @@
         <div class="om-card-top">
           <div class="om-card-icon">${g.icon}</div>
           <div style="padding-right:28px;">
-            <div class="om-card-num">Бозии ${g.num} • Синфҳои ${g.minGrade}–${g.maxGrade}</div>
+            <div class="om-card-num">Модули ${g.num} • Синфҳои ${g.minGrade}–${g.maxGrade}</div>
             <h3 class="om-card-title">${g.title}</h3>
             <p class="om-card-desc">${g.desc}</p>
           </div>
@@ -124,7 +124,7 @@
           <span>${starsStr}</span>
           <span>${bestStr}</span>
         </div>
-        <a class="om-btn om-btn-primary om-play-btn" href="${gameUrl(g)}">Бозӣ кун ▶</a>
+        <a class="om-btn om-btn-primary om-play-btn" href="${gameUrl(g)}">${g.id === "zuma-zarb" ? "Бозӣ кун" : "Оғоз кун"} ▶</a>
       `;
       card.querySelector(".om-fav-btn").onclick = e => {
         e.preventDefault();
@@ -140,7 +140,7 @@
     const hist = state.profile.history || [];
     const rBox = $("resultsBody");
     if(!hist.length){
-      rBox.innerHTML = `<tr><td colspan="7" class="om-empty">Ҳанӯз ягон бозӣ анҷом наёфтааст. Бозии аввалинро оғоз кунед!</td></tr>`;
+      rBox.innerHTML = `<tr><td colspan="7" class="om-empty">Ҳанӯз ягон модул анҷом наёфтааст. Машқи аввалинро оғоз кунед!</td></tr>`;
     } else {
       const diffNames = { easy: "Осон", med: "Миёна", hard: "Душвор" };
       rBox.innerHTML = hist.map(h => `

@@ -108,7 +108,7 @@
       const box = document.getElementById("gsModalBox");
       box.innerHTML = `
         <div style="font-size:44px;">⏸</div>
-        <h2 style="margin:6px 0;">Бозӣ боздошта шуд</h2>
+        <h2 style="margin:6px 0;">Машқ боздошта шуд</h2>
         <p style="color:var(--gs-muted);margin-bottom:16px;">Вақте омода шудӣ, машқро идома деҳ!</p>
         <div class="gs-modal-actions">
           <button class="gs-primary-btn" id="gsResumeBtn">Идома додан ▶</button>
@@ -158,7 +158,7 @@
       const box = document.getElementById("gsModalBox");
       box.innerHTML = `
         <div style="font-size:46px;">${e.won ? saved.medal.icon : "🌱"}</div>
-        <h2 style="margin:4px 0;">${e.won ? "Офарин! Бозӣ анҷом ёфт!" : "Кӯшиши хуб!"}</h2>
+        <h2 style="margin:4px 0;">${e.won ? "Офарин! Машқ анҷом ёфт!" : "Кӯшиши хуб!"}</h2>
         <div class="gs-stars">${starsHtml}</div>
         <div style="font-size:13px;font-weight:700;color:var(--gs-muted);margin-bottom:6px;">${saved.medal.name}</div>
         <div class="gs-res-grid">
@@ -172,7 +172,7 @@
         ${achHtml}
         <div class="gs-tip-box">💡 Тавсия: ${saved.recommendation}</div>
         <div class="gs-modal-actions">
-          <button class="gs-primary-btn" id="gsPlayAgainBtn">Бозии дубора 🔄</button>
+          <button class="gs-primary-btn" id="gsPlayAgainBtn">Аз нав оғоз 🔄</button>
           <a class="gs-home" href="${homeHref}">🏠 Саҳифаи асосӣ</a>
         </div>
       `;

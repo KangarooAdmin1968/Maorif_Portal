@@ -36,6 +36,13 @@ server_healthcheck.py
 /_*.mp4
 /_*/
 
+# Fliki/YouTube tooling — live login session, real student names in
+# screenshots and the generated docx; local-only deliverables
+fliki_auth.json
+fliki_screenshots/
+maorif_portal_fliki_scripts.docx
+debug_alloc.txt
+
 # Repetitor: raw NTC PDFs are re-downloadable artifacts, not source
 apps/repetitor/tools/_raw/
 

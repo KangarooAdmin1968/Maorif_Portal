@@ -184,7 +184,7 @@
 
   function finish(){
     $("fzStatus").textContent = "🏁 Анҷом";
-    $("fzQ").textContent = `Бозӣ анҷом ёфт! ${state.correct} дуруст аз ${state.total}.`;
+    $("fzQ").textContent = `Санҷиш анҷом ёфт! ${state.correct} дуруст аз ${state.total}.`;
     $("fzOpts").innerHTML = "";
     $("fzTopic").textContent = "Натиҷа";
     shell.finish({
@@ -207,7 +207,7 @@
     $("fzStartBtn").textContent = "▶ Оғоз";
     $("fzStartBtn").disabled = false;
     $("fzStatus").textContent = "🧠 Омода аст";
-    feedback("Бозии зеҳнӣ: саволҳои гуногуни физика — механика, барқ, оптика, гармӣ. Ҳар ҷавоби дуруст = хол!");
+    feedback("Санҷиши зеҳнӣ: саволҳои гуногуни физика — механика, барқ, оптика, гармӣ. Ҳар ҷавоби дуруст = хол!");
     updateHud();
     sim.start();
   }
@@ -221,7 +221,7 @@
       global.OFAudio.click();
       if(state.round >= state.total){ reset(state.diff); }
       $("fzStartBtn").disabled = true;
-      $("fzStatus").textContent = "🧠 Бозӣ…";
+      $("fzStatus").textContent = "🧠 Санҷиш…";
       state.round = 0;
       next();
     };

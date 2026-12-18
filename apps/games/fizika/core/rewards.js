@@ -2,16 +2,16 @@
   "use strict";
 
   const ACHIEVEMENTS = [
-    { id: "first_step", title: "Оғози нек", desc: "Аввалин таҷриба ё бозиро ба анҷом расондед", icon: "🌱", check: p => p.totalSessions >= 1 },
-    { id: "active_5", title: "Муҳаққиқи навкор", desc: "5 таҷриба ё бозиро анҷом додед", icon: "🔥", check: p => p.totalSessions >= 5 },
-    { id: "active_15", title: "Дӯстдори физика", desc: "15 таҷриба ё бозиро анҷом додед", icon: "🎓", check: p => p.totalSessions >= 15 },
-    { id: "perfect_100", title: "Аълочӣ (100%)", desc: "Дар як бозӣ бе ягон хато ҷавоб додед", icon: "💯", check: (p, r) => r && r.accuracy === 100 && r.total >= 5 },
+    { id: "first_step", title: "Оғози нек", desc: "Аввалин таҷриба ё озмоишро ба анҷом расондед", icon: "🌱", check: p => p.totalSessions >= 1 },
+    { id: "active_5", title: "Муҳаққиқи навкор", desc: "5 таҷриба ё озмоишро анҷом додед", icon: "🔥", check: p => p.totalSessions >= 5 },
+    { id: "active_15", title: "Дӯстдори физика", desc: "15 таҷриба ё озмоишро анҷом додед", icon: "🎓", check: p => p.totalSessions >= 15 },
+    { id: "perfect_100", title: "Аълочӣ (100%)", desc: "Дар як озмоиш бе ягон хато ҷавоб додед", icon: "💯", check: (p, r) => r && r.accuracy === 100 && r.total >= 5 },
     { id: "electrician", title: "Донишманди барқ", desc: "Озмоишгоҳи «Занҷири барқӣ»-ро анҷом додед", icon: "💡", check: (p, r) => r && r.gameId === "zanjir-barq" },
     { id: "stars_10", title: "Ситорачин", desc: "10 ситора ҷамъ кардед", icon: "⭐", check: p => p.totalStars >= 10 },
     { id: "stars_25", title: "Ситораи тиллоӣ", desc: "25 ситора ҷамъ кардед", icon: "🌟", check: p => p.totalStars >= 25 },
     { id: "score_500", title: "Қаҳрамони холҳо", desc: "Беш аз 500 хол ба даст овардед", icon: "🏆", check: p => p.totalScore >= 500 },
-    { id: "explorer_3", title: "Кошиф", desc: "Дар 3 озмоишгоҳ ё бозии гуногун машқ кардед", icon: "🧭", check: p => Object.keys(p.games).length >= 3 },
-    { id: "explorer_6", title: "Донишманди ҷавон", desc: "Дар 6 озмоишгоҳ ё бозии гуногун машқ кардед", icon: "🦉", check: p => Object.keys(p.games).length >= 6 },
+    { id: "explorer_3", title: "Кошиф", desc: "Дар 3 озмоишгоҳи гуногун машқ кардед", icon: "🧭", check: p => Object.keys(p.games).length >= 3 },
+    { id: "explorer_6", title: "Донишманди ҷавон", desc: "Дар 6 озмоишгоҳи гуногун машқ кардед", icon: "🦉", check: p => Object.keys(p.games).length >= 6 },
     { id: "master_15", title: "Устоди Олами физика", desc: "Ҳамаи 15 қисмро санҷидед", icon: "👑", check: p => Object.keys(p.games).length >= 15 },
     { id: "lab_master", title: "Устоди таҷрибаҳо", desc: "Дар як озмоишгоҳ 5 маротиба таҷриба гузарондед", icon: "🧪", check: p => Object.values(p.games).some(g => g.plays >= 5) }
   ];

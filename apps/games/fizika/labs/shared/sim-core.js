@@ -34,9 +34,16 @@
       elapsed = 0;
     }
 
-    // Ҳангоми кушодани варақаи дигар аниматсия мехобад — ҳифзи батарея
+    let pausedByHidden = false;
+    // Ҳангоми кушодани варақаи дигар аниматсия мехобад — ҳифзи батарея,
+    // вале ҳангоми баргаштан бояд дубора сар шавад
     document.addEventListener("visibilitychange", () => {
-      if(document.hidden) pause();
+      if(document.hidden){
+        if(running){ pausedByHidden = true; pause(); }
+      }else if(pausedByHidden){
+        pausedByHidden = false;
+        start();
+      }
     });
 
     return {

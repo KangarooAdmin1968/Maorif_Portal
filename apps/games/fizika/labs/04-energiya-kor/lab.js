@@ -248,6 +248,7 @@
     $("ekGoBtn").onclick = () => {
       global.OFAudio.unlock();
       global.OFAudio.click();
+      sim.start();
       if(state.u >= 1){ reset(state.diff); return; }
       if(!state.running){
         // Қулла ҳамвор аст — тӯбро аз нуқтаи беҳаракатӣ каме пеш мебароем

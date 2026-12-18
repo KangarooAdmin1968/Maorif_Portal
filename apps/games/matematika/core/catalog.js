@@ -219,6 +219,18 @@
       accent: "#f43f5e",
       emoji: "🎲",
       icon: `<svg viewBox="0 0 64 64"><rect x="10" y="10" width="44" height="44" rx="10" fill="#be123c" stroke="#fda4af" stroke-width="2.5"/><circle cx="22" cy="22" r="4" fill="#fff"/><circle cx="42" cy="22" r="4" fill="#fff"/><circle cx="32" cy="32" r="4" fill="#fff"/><circle cx="22" cy="42" r="4" fill="#fff"/><circle cx="42" cy="42" r="4" fill="#fff"/></svg>`
+    },
+    {
+      id: "formulaho",
+      num: 13,
+      folder: "13-formulaho",
+      title: "Формулаҳои математика",
+      desc: "Китобхонаи интерактивии формулаҳо: нақша, мисол, ҳисобкунак ва машқ барои ҳар формула.",
+      groups: ["1-4", "5-9", "10-11"],
+      minGrade: 3, maxGrade: 11,
+      accent: "#0ea5e9",
+      emoji: "📐",
+      icon: `<svg viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="10" fill="#0c4a6e"/><path d="M14 44 Q32 20 50 44" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="20" r="9" fill="none" stroke="#fde047" stroke-width="3"/><line x1="46" y1="20" x2="53" y2="16" stroke="#fde047" stroke-width="2.5"/><text x="18" y="25" fill="#fff" font-size="13" font-weight="bold">πr²</text></svg>`
     }
   ];
 

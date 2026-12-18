@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Формулаҳои математика — Олами математика</title>
+  <link rel="stylesheet" href="../shared/game-shell.css?v20261218a">
+  <link rel="stylesheet" href="style.css?v20261218a">
+</head>
+<body>
+  <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="gs-stage">
+
+    <div class="gs-hud">
+      <div class="gs-hud-pills">
+        <div class="gs-pill" id="mfStatus">📐 Омода аст</div>
+        <div class="gs-pill" id="mfCount">Ҳисобҳо: 0</div>
+      </div>
+      <div class="mf-tabs">
+        <button class="mf-tab active" data-pane="formulas">📐 Формулаҳо</button>
+        <button class="mf-tab" data-pane="calc">🧮 Ҳисобкунак</button>
+      </div>
+    </div>
+
+    <!-- ===== Рӯйхати формулаҳо ===== -->
+    <section id="mfListPane">
+      <div class="mf-search-row">
+        <input id="mfSearch" class="ab-input" type="search" placeholder="Ҷустуҷӯ: масалан «масоҳат», «Пифагор», «фоиз»…">
+        <select id="mfGrade" class="ab-input">
+          <option value="">Ҳамаи синфҳо</option>
+          <option value="junior">Синфҳои 1–4</option>
+          <option value="middle">Синфҳои 5–9</option>
+          <option value="senior">Синфҳои 10–11</option>
+        </select>
+      </div>
+      <div class="mf-chips" id="mfTopics"></div>
+      <div class="mf-grid" id="mfGrid"></div>
+    </section>
+
+    <!-- ===== Корти формула ===== -->
+    <section id="mfDetail" hidden>
+      <div class="mf-detail-head">
+        <button class="gs-btn" id="mfBack">← Рӯйхат</button>
+        <div>
+          <h2 class="mf-name" id="mfName"></h2>
+          <div class="mf-badges" id="mfBadges"></div>
+        </div>
+      </div>
+
+      <section class="gs-card mf-card-main">
+        <div class="mf-formula" id="mfFormula"></div>
+        <div class="mf-vars" id="mfVars"></div>
+      </section>
+
+      <section class="gs-card mf-desc-card">
+        <strong>📖 Шарҳ:</strong>
+        <p id="mfDesc"></p>
+        <p class="mf-note" id="mfNote" hidden></p>
+      </section>
+
+      <section class="gs-card" id="mfVizCard" hidden>
+        <strong>🎬 Нақша:</strong>
+        <div id="mfViz"></div>
+      </section>
+
+      <details class="gs-card mf-example">
+        <summary>✏️ Мисоли ҳалшуда</summary>
+        <div class="mf-ex" id="mfExample"></div>
+      </details>
+
+      <section class="gs-card" id="mfCalcCard" hidden>
+        <strong>🧮 Ҳисобкунак</strong>
+        <div class="lb-panel" id="mfUnknownRow">
+          <span class="lb-lbl">Номаълум:</span>
+          <select id="mfUnknown" class="ab-input" style="width:150px;text-align:right;"></select>
+        </div>
+        <div class="mf-inputs" id="mfInputs"></div>
+        <div class="lb-panel">
+          <button class="gs-primary-btn" id="mfCalcBtn">🧮 Ҳисоб кун</button>
+        </div>
+        <div class="mf-result" id="mfResultCard" style="display:none;">
+          <strong>📐 Ҳалл:</strong>
+          <div id="mfResult"></div>
+        </div>
+      </section>
+
+      <section class="gs-card" id="mfExCard" hidden>
+        <div class="mf-ex-head">
+          <strong>🎯 Машқ барои худ</strong>
+          <button class="gs-btn" id="mfExNew">↻ Машқи нав</button>
+        </div>
+        <div class="mf-ex-q" id="mfExQ"></div>
+        <div class="mf-ex-row">
+          <input id="mfExAns" class="ab-input" inputmode="decimal" placeholder="Ҷавоб">
+          <span class="lb-val" id="mfExUnit"></span>
+          <button class="gs-primary-btn" id="mfExCheck">Санҷиш</button>
+        </div>
+        <div class="mf-ex-msg" id="mfExMsg"></div>
+      </section>
+
+      <section class="gs-card" id="mfQuizCard" style="display:none;">
+        <div class="gs-pill" id="mfQuizProg" style="margin-bottom:8px;">Савол: 1 / 4</div>
+        <div class="mf-quiz-q" id="mfQuizQ"></div>
+        <div class="gs-opt-grid" id="mfQuizOpts"></div>
+      </section>
+    </section>
+
+    <!-- ===== Ҳисобкунак ===== -->
+    <section id="mfCalcPane" hidden>
+      <section class="gs-card">
+        <strong>🧮 Ҳисобкунаки содда</strong>
+        <div class="calc">
+          <div class="calc-screen" id="clScreen">0</div>
+          <div class="calc-grid" id="clGrid"></div>
+        </div>
+      </section>
+    </section>
+
+    <div class="gs-feedback" id="mfFeedback">Формуларо интихоб кунед ва онро дар амал бинед!</div>
+  </main>
+
+  <script src="../../core/config.js?v20261218a"></script>
+  <script src="../../core/catalog.js?v20261218a"></script>
+  <script src="../../core/storage.js?v20261218a"></script>
+  <script src="../../core/rewards.js?v20261218a"></script>
+  <script src="../../core/audio.js?v20261218a"></script>
+  <script src="../../core/bridge.js?v20261218a"></script>
+  <script src="../shared/game-shell.js?v20261218a"></script>
+  <script src="game.js?v20261218a"></script>
+</body>
+</html>

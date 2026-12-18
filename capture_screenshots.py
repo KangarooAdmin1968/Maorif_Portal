@@ -45,7 +45,7 @@ SHOTS = {
     15: ["monitoring", "monitoring", "nazorat", "monitoring"],
     16: ["feedback"] * 4,
     17: ["videos", "videos", "textbooks", "videos"],
-    18: ["mendeleev", "study", "formulas", "study"],
+    18: ["videos", "textbooks", "videos", "textbooks"],
     19: ["class_detail", "import", "import", "class_detail"],
     20: ["grade_entry"] * 4,
 }
@@ -181,9 +181,6 @@ def main():
             "feedback": "/fikri-volidon/",
             "videos": "/video-lessons/",
             "textbooks": "/textbooks/",
-            "study": "/study/",
-            "mendeleev": "/study/mendeleev/",
-            "formulas": "/study/formulas/",
             "import": f"/school/{sid}/import_excel/" if sid else None,
         }
 

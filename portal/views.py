@@ -12005,35 +12005,9 @@ def lib_download(request, filename):
         f'https://maorif.tj/storage/libraries/{filename}')
 
 
-def study_tools(request):
-    """📖 Маводи маълумотӣ — hub of free student reference tools.
-
-    Public (no login) like textbooks/video lessons — and every resource
-    is a plain static page: no database queries, no migrations, no load
-    on the shared box, works offline via the PWA service worker."""
-    return render(request, 'portal/study_index.html')
-
-
-def mendeleev(request):
-    """🧪 Interactive periodic table — all 118 elements live in a
-    client-side data array inside the template; zero queries."""
-    return render(request, 'portal/mendeleev.html')
-
-
-def tools(request):
-    """🧮 Воситаҳо — ҳисобкунак, табдилдиҳии андозаҳо ва ҷадвали зарб.
-    Everything runs in the browser; the page is one static template."""
-    return render(request, 'portal/tools.html')
-
-
-def formulas(request):
-    """📐 Формулаҳо — математика ва физика аз рӯи мавзӯъҳо.
-    Real stacked fractions via inline CSS — no MathJax, no queries."""
-    return render(request, 'portal/formulas.html')
-
-
-def countries(request):
-    """🗺️ Давлатҳои ҷаҳон — static country table with continent
-    filter and search; data array lives in the template."""
-    return render(request, 'portal/countries.html')
+def study_tools(request, rest=''):
+    """«Маводи маълумотӣ» бахши кӯҳна ҳазф шуд — формулаҳо ва воситаҳо
+    ба Олами дониш (matematika/fizika) кӯчиданд. Истинодҳои кӯҳна ва
+    хатогиҳои PWA-кэш ба саҳифаи оламҳо равона мешаванд."""
+    return redirect('/apps/games/')
 

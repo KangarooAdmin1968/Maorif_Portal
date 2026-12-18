@@ -122,7 +122,7 @@ def main():
                 "https://127.0.0.1/apps/repetitor/data/catalog.json' "
                 "-H 'Host: maorif-zafarobod.tj'")
     run(client, "curl -sk -o /dev/null -w '%{http_code} "
-                "https://127.0.0.1/study/' -H 'Host: maorif-zafarobod.tj'")
+                "https://127.0.0.1/apps/games/' -H 'Host: maorif-zafarobod.tj'")
     client.close()
     print("\nТайёр: https://maorif-zafarobod.tj/apps/repetitor/")
     return 0

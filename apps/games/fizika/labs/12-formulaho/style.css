@@ -1,18 +1,83 @@
-/* Формулаҳо */
-.fr-formula{
-  font-size:clamp(20px,5vw,28px);font-weight:900;font-family:Consolas,monospace;
-  text-align:center;color:#c7d2fe;padding:12px 4px;
+/* 12-formulaho — Формулаҳои интерактивии физика */
+.fr-tabs { display: flex; gap: 8px; }
+.fr-tab {
+  padding: 8px 16px; border: 1px solid rgba(148,163,184,.4); border-radius: 999px;
+  background: rgba(255,255,255,.08); color: inherit; font: inherit; cursor: pointer;
 }
-.fr-vars{font-size:13px;color:var(--gs-muted);text-align:center;line-height:1.6;}
-.fr-result{
-  margin-top:10px;font-family:Consolas,monospace;font-size:15px;line-height:1.9;
-  background:rgba(99,102,241,.08);border-radius:10px;padding:12px 14px;
+.fr-tab.active { background: linear-gradient(180deg,#6366f1,#4f46e5); color: #fff; border-color: transparent; }
+
+.fr-search-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.fr-search-row input { flex: 1 1 220px; }
+.fr-search-row select { flex: 0 0 auto; }
+
+.fr-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 12px; }
+.fr-chip {
+  padding: 6px 14px; border-radius: 999px; font: inherit; cursor: pointer;
+  border: 1px solid rgba(148,163,184,.35); background: rgba(255,255,255,.06); color: inherit;
+  font-size: .92rem;
 }
-.fr-result .hi{color:#fde047;font-weight:900;}
-.fr-quiz-q{font-size:clamp(16px,3.8vw,20px);font-weight:800;margin-bottom:12px;line-height:1.4;}
-.ab-input{
-  padding:9px 12px;border-radius:10px;border:2px solid var(--gs-card-border,#3b4a63);
-  background:var(--gs-card,#1e293b);color:var(--gs-text,#e2e8f0);
-  font-size:15px;font-weight:800;font-family:Consolas,monospace;
+.fr-chip.active { background: #4f46e5; color: #fff; border-color: transparent; }
+
+.fr-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(210px,1fr)); gap: 10px; }
+.fr-fcard {
+  padding: 12px; border-radius: 14px; cursor: pointer; text-align: right;
+  border: 1px solid rgba(148,163,184,.25); background: rgba(255,255,255,.05);
+  transition: transform .15s, border-color .15s;
 }
-.ab-input:focus{outline:none;border-color:#818cf8;}
+.fr-fcard:hover { transform: translateY(-2px); border-color: #818cf8; }
+.fr-fcard .ff { font-size: 1.15rem; font-weight: 700; margin-bottom: 4px; }
+.fr-fcard .fn { font-size: .9rem; opacity: .85; }
+.fr-fcard .ft { font-size: .75rem; opacity: .6; margin-top: 6px; }
+
+.fr-detail-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+.fr-name { margin: 0; font-size: 1.25rem; }
+.fr-badges { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+.fr-badge { font-size: .75rem; padding: 3px 10px; border-radius: 999px; background: rgba(99,102,241,.18); border: 1px solid rgba(129,140,248,.4); }
+
+.fr-formula { font-size: 1.7rem; font-weight: 700; text-align: center; padding: 10px 0; letter-spacing: .5px; }
+.fr-vars { text-align: center; font-size: .95rem; opacity: .9; line-height: 1.7; }
+.fr-desc-card p { margin: 6px 0 0; line-height: 1.6; }
+.fr-conv { font-size: .85rem; opacity: .8; border-top: 1px dashed rgba(148,163,184,.4); padding-top: 8px; }
+.fr-example { margin-top: 10px; }
+.fr-ex { margin-top: 10px; line-height: 1.8; }
+.fr-ex .ex-prob { opacity: .9; margin-bottom: 6px; }
+.fr-ex .ex-step { padding-right: 14px; }
+.fr-ex .ex-ans { font-weight: 700; margin-top: 4px; color: #4ade80; }
+
+.fr-inputs { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 10px; }
+.fr-field { display: flex; flex-direction: column; gap: 4px; }
+.fr-field label { font-size: .8rem; opacity: .8; }
+.fr-field .fr-in-row { display: flex; gap: 6px; align-items: center; }
+.fr-field input[type="range"] { width: 100%; }
+
+.fr-result { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(148,163,184,.4); line-height: 1.9; }
+.fr-result .hi { font-size: 1.2rem; font-weight: 700; color: #4ade80; margin-top: 4px; }
+
+.fr-ex-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.fr-ex-q { line-height: 1.7; margin-bottom: 10px; }
+.fr-ex-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.fr-ex-row input { width: 140px; }
+.fr-ex-msg { margin-top: 8px; min-height: 1.4em; font-weight: 600; }
+.fr-ex-msg.ok { color: #4ade80; }
+.fr-ex-msg.bad { color: #f87171; }
+
+.fr-quiz-q { font-size: 1.05rem; margin-bottom: 10px; line-height: 1.6; }
+
+#frViz { margin-top: 10px; display: flex; justify-content: center; }
+#frViz svg { max-width: 100%; height: auto; }
+
+.conv-cats { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.conv-cats button {
+  padding: 6px 14px; border-radius: 999px; font: inherit; cursor: pointer;
+  border: 1px solid rgba(148,163,184,.35); background: rgba(255,255,255,.06); color: inherit;
+}
+.conv-cats button.active { background: #4f46e5; color: #fff; border-color: transparent; }
+.conv-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.conv-row input { width: 130px; }
+.conv-arrow { font-size: 1.3rem; opacity: .7; }
+.conv-result { margin-top: 12px; font-size: 1.15rem; font-weight: 700; color: #4ade80; min-height: 1.5em; }
+
+@media (max-width: 560px) {
+  .fr-formula { font-size: 1.3rem; }
+  .fr-grid { grid-template-columns: repeat(auto-fill,minmax(150px,1fr)); }
+}

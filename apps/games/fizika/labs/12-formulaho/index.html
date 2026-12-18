@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Формулаҳои физика — Олами физика</title>
-  <link rel="stylesheet" href="../shared/lab-shell.css?v20261216a">
-  <link rel="stylesheet" href="style.css?v20261216a">
+  <link rel="stylesheet" href="../shared/lab-shell.css?v20261218a">
+  <link rel="stylesheet" href="style.css?v20261218a">
 </head>
 <body>
   <div id="gsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
@@ -16,70 +16,132 @@
         <div class="gs-pill" id="frStatus">📐 Омода аст</div>
         <div class="gs-pill" id="frCount">Ҳисобҳо: 0</div>
       </div>
+      <div class="fr-tabs">
+        <button class="fr-tab active" data-pane="formulas">📐 Формулаҳо</button>
+        <button class="fr-tab" data-pane="units">📏 Андозаҳо</button>
+      </div>
     </div>
 
-    <details class="gs-card lb-theory" id="frTheory">
-      <summary>📖 Тарзи истифода</summary>
-      <div style="margin-top:10px;">
-        <p><strong>Мақсад:</strong> формуларо интихоб карда, ками нодуруст номаълумро ҳисоб кунем.</p>
-        <p>Қадамҳо: 1) формуларо интихоб кунед → 2) тағйирёбандаи <em>номаълумро</em> интихоб кунед → 3) қиматҳои боқимондаро ворид намоед → 4) «Ҳисоб кун».</p>
-        <p>Ҳисобкунак ивазкуниро бо қадамҳо нишон медиҳад — мисли ҳалли масъала дар дафтар!</p>
+    <!-- ===== Рӯйхати формулаҳо ===== -->
+    <section id="frListPane">
+      <div class="fr-search-row">
+        <input id="frSearch" class="ab-input" type="search" placeholder="Ҷустуҷӯ: масалан «Ом», «суръат», «энергия»…">
+        <select id="frGrade" class="ab-input">
+          <option value="">Ҳамаи синфҳо</option>
+          <option value="junior">Синфҳои 1–4</option>
+          <option value="middle">Синфҳои 5–9</option>
+          <option value="senior">Синфҳои 10–11</option>
+        </select>
       </div>
-    </details>
-
-    <section class="gs-card" style="padding:10px;">
-      <div class="lb-panel" style="margin:0 0 10px;">
-        <span class="lb-lbl">Формула:</span>
-        <select id="frPick" class="ab-input" style="width:230px;text-align:right;"></select>
-      </div>
-      <div class="fr-formula" id="frFormula">—</div>
-      <div class="fr-vars" id="frVars"></div>
+      <div class="fr-chips" id="frTopics"></div>
+      <div class="fr-grid" id="frGrid"></div>
     </section>
 
-    <div class="lb-panel" id="frControls">
-      <span class="lb-lbl">Номаълум:</span>
-      <select id="frUnknown" class="ab-input" style="width:130px;text-align:right;"></select>
-    </div>
-    <div class="lb-panel" id="frInputs"></div>
-    <div class="lb-panel" id="frCalcRow">
-      <button class="gs-primary-btn" id="frCalcBtn" style="background:linear-gradient(180deg,#6366f1,#4f46e5);">🧮 Ҳисоб кун</button>
-    </div>
+    <!-- ===== Корти формула ===== -->
+    <section id="frDetail" hidden>
+      <div class="fr-detail-head">
+        <button class="gs-btn" id="frBack">← Рӯйхат</button>
+        <div>
+          <h2 class="fr-name" id="frName"></h2>
+          <div class="fr-badges" id="frBadges"></div>
+        </div>
+      </div>
 
-    <section class="gs-card" id="frResultCard" style="display:none;">
-      <strong>📐 Ҳалл:</strong>
-      <div class="fr-result" id="frResult"></div>
-    </section>
+      <section class="gs-card fr-card-main">
+        <div class="fr-formula" id="frFormula"></div>
+        <div class="fr-vars" id="frVars"></div>
+      </section>
 
-    <section class="gs-card" id="frMeasureCard" style="display:none;">
-      <div class="gs-hud-pills" style="justify-content:space-between;margin-bottom:8px;">
+      <section class="gs-card fr-desc-card" id="frDescCard">
+        <strong>📖 Шарҳ:</strong>
+        <p id="frDesc"></p>
+        <p class="fr-conv" id="frConv" hidden></p>
+      </section>
+
+      <section class="gs-card" id="frVizCard" hidden>
+        <strong>🎬 Намоиш:</strong>
+        <div id="frViz"></div>
+      </section>
+
+      <details class="gs-card fr-example" id="frExampleCard">
+        <summary>✏️ Мисоли ҳалшуда</summary>
+        <div class="fr-ex" id="frExample"></div>
+      </details>
+
+      <section class="gs-card" id="frCalcCard" hidden>
+        <strong>🧮 Ҳисобкунак</strong>
+        <div class="lb-panel" id="frUnknownRow">
+          <span class="lb-lbl">Номаълум:</span>
+          <select id="frUnknown" class="ab-input" style="width:150px;text-align:right;"></select>
+        </div>
+        <div class="fr-inputs" id="frInputs"></div>
+        <div class="lb-panel">
+          <button class="gs-primary-btn" id="frCalcBtn" style="background:linear-gradient(180deg,#6366f1,#4f46e5);">🧮 Ҳисоб кун</button>
+        </div>
+        <div class="fr-result" id="frResultCard" style="display:none;">
+          <strong>📐 Ҳалл:</strong>
+          <div id="frResult"></div>
+        </div>
+      </section>
+
+      <section class="gs-card" id="frExCard" hidden>
+        <div class="fr-ex-head">
+          <strong>🎯 Машқ барои худ</strong>
+          <button class="gs-btn" id="frExNew">↻ Машқи нав</button>
+        </div>
+        <div class="fr-ex-q" id="frExQ"></div>
+        <div class="fr-ex-row">
+          <input id="frExAns" class="ab-input" inputmode="decimal" placeholder="Ҷавоб">
+          <span class="lb-val" id="frExUnit"></span>
+          <button class="gs-primary-btn" id="frExCheck">Санҷиш</button>
+        </div>
+        <div class="fr-ex-msg" id="frExMsg"></div>
+      </section>
+
+      <section class="gs-card" id="frMeasureCard" style="display:none;">
         <strong>📊 Ҳисобҳои анҷомшуда</strong>
-      </div>
-      <div class="om-table-wrap">
-        <table class="lb-table">
-          <thead><tr><th>№</th><th>Формула</th><th>Номаълум</th><th>Натиҷа</th></tr></thead>
-          <tbody id="frMeasureBody"></tbody>
-        </table>
-      </div>
+        <div class="om-table-wrap">
+          <table class="lb-table">
+            <thead><tr><th>№</th><th>Формула</th><th>Номаълум</th><th>Натиҷа</th></tr></thead>
+            <tbody id="frMeasureBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="gs-card" id="frQuizCard" style="display:none;">
+        <div class="gs-pill" id="frQuizProg" style="margin-bottom:8px;">Савол: 1 / 4</div>
+        <div class="fr-quiz-q" id="frQuizQ"></div>
+        <div class="gs-opt-grid" id="frQuizOpts"></div>
+      </section>
     </section>
 
-    <section class="gs-card" id="frQuizCard" style="display:none;">
-      <div class="gs-pill" id="frQuizProg" style="margin-bottom:8px;">Савол: 1 / 4</div>
-      <div class="fr-quiz-q" id="frQuizQ"></div>
-      <div class="gs-opt-grid" id="frQuizOpts"></div>
+    <!-- ===== Табдилдиҳии андозаҳо ===== -->
+    <section id="frUnitsPane" hidden>
+      <section class="gs-card">
+        <strong>📏 Табдилдиҳии андозаҳо</strong>
+        <div class="conv-cats" id="convCats"></div>
+        <div class="conv-row">
+          <input id="convVal" class="ab-input" type="number" value="1" inputmode="decimal">
+          <select id="convFrom" class="ab-input"></select>
+          <span class="conv-arrow">→</span>
+          <select id="convTo" class="ab-input"></select>
+        </div>
+        <div class="conv-result" id="convResult"></div>
+      </section>
     </section>
 
-    <div class="gs-feedback" id="frFeedback">Формуларо интихоб кунед ва ҳисобро оғоз намоед!</div>
+    <div class="gs-feedback" id="frFeedback">Формуларо интихоб кунед ва онро дар амал бинед!</div>
   </main>
 
-  <script src="../../core/config.js?v20261216a"></script>
-  <script src="../../core/catalog.js?v20261216a"></script>
-  <script src="../../core/storage.js?v20261216a"></script>
-  <script src="../../core/rewards.js?v20261216a"></script>
-  <script src="../../core/audio.js?v20261216a"></script>
-  <script src="../../core/bridge.js?v20261216a"></script>
-  <script src="../shared/sim-core.js?v20261216a"></script>
-  <script src="../shared/quiz.js?v20261216a"></script>
-  <script src="../shared/lab-shell.js?v20261216a"></script>
-  <script src="lab.js?v20261216a"></script>
+  <script src="../../core/config.js?v20261218a"></script>
+  <script src="../../core/catalog.js?v20261218a"></script>
+  <script src="../../core/storage.js?v20261218a"></script>
+  <script src="../../core/rewards.js?v20261218a"></script>
+  <script src="../../core/audio.js?v20261218a"></script>
+  <script src="../../core/bridge.js?v20261218a"></script>
+  <script src="../shared/sim-core.js?v20261218a"></script>
+  <script src="../shared/quiz.js?v20261218a"></script>
+  <script src="../shared/lab-shell.js?v20261218a"></script>
+  <script src="lab.js?v20261218a"></script>
 </body>
 </html>

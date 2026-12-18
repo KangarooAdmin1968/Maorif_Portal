@@ -50,3 +50,6 @@ apps/repetitor/tools/_raw/
 apps/repetitor/tools/_expl_batches/
 apps/repetitor/tools/_expl_out/
 apps/repetitor/tools/_pilot_explain.json
+
+# Local backup copies (agent safety nets)
+/_backup/

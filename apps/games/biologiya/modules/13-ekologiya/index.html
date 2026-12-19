@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Экология ва ҳифзи табиат — Олами биология</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+</head>
+<body>
+  <div id="obsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="obs-stage">
+
+    <div class="obs-hud">
+      <div class="obs-hud-pills">
+        <div class="obs-pill" id="ekStatus">🌍 Омода аст</div>
+        <div class="obs-pill" id="ekHealth">Саломатӣ: 100%</div>
+        <div class="obs-pill" id="ekFish">Моҳӣ: 8</div>
+      </div>
+    </div>
+
+    <details class="obs-card lb-theory" id="ekTheory">
+      <summary>📖 Мақсад ва назария</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> таъсири ифлосшавӣ ва ҳифзи табиат ба экосистемаро тамошо кунем.</p>
+        <p><strong>Назария:</strong> <em>Экосистема</em> — ҷомеаи организмҳо ва муҳити зист. Агар об ифлос шавад, моҳӣ ва растанӣ зиён мебинанд; агар дарахтон зиёд бошанд, ҳаво ва об тоза мемонад. Ҳар омила ба ҳамдигар вобаста аст — занҷир вайрон шавад, тамоми система осеб мебинад!</p>
+        <p><strong>Қадамҳо:</strong> Ифлосшавӣ, дарахтон ва оби тозаро тағйир диҳед ва тамошо кунед, ки саломатии кӯл чӣ мешавад.</p>
+      </div>
+    </details>
+
+    <section class="obs-card" style="padding:8px;">
+      <canvas id="ekCanvas" class="lb-canvas" width="440" height="330" style="border-radius:14px;background:linear-gradient(180deg,#bae6fd 0%,#bae6fd 55%,#38bdf8 55%,#0ea5e9 100%);"></canvas>
+    </section>
+
+    <div class="lb-panel">
+      <span class="lb-lbl">🏭 Ифлосшавӣ:</span>
+      <input type="range" class="lb-slider" id="ekPoll" min="0" max="100" step="5" value="0">
+      <span class="lb-val" id="ekPollVal">0%</span>
+    </div>
+    <div class="lb-panel">
+      <span class="lb-lbl">🌲 Дарахтон:</span>
+      <input type="range" class="lb-slider" id="ekTrees" min="0" max="10" step="1" value="6">
+      <span class="lb-val" id="ekTreesVal">6</span>
+    </div>
+    <div class="lb-panel">
+      <span class="lb-lbl">☀️ Рӯшноӣ:</span>
+      <input type="range" class="lb-slider" id="ekSun" min="20" max="100" step="5" value="80">
+      <span class="lb-val" id="ekSunVal">80%</span>
+    </div>
+
+    <div class="lb-panel">
+      <button class="obs-primary-btn" id="ekSaveBtn">🌱 Ҳифз кун!</button>
+      <button class="obs-primary-btn" id="ekQuizBtn" style="background:linear-gradient(180deg,#0ea5e9,#0369a1);">❓ Санҷиш</button>
+    </div>
+
+    <section class="obs-card" id="ekQuizCard" style="display:none;">
+      <div class="obs-pill" id="ekQuizProg" style="margin-bottom:8px;">Савол: 1 / 5</div>
+      <div id="ekQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="obs-opt-grid" id="ekQuizOpts"></div>
+    </section>
+
+    <div class="obs-feedback" id="ekFeedback">Кӯли солимро бо дарахтон зиёд ва ифлосшавии паст ҳифз кунед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

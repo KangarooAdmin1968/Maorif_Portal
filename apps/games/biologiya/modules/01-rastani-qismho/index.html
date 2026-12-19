@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сохти растанӣ — Олами биология</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+</head>
+<body>
+  <div id="obsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="obs-stage">
+
+    <div class="obs-hud">
+      <div class="obs-hud-pills">
+        <div class="obs-pill" id="rqStatus">🌻 Омода аст</div>
+        <div class="obs-pill" id="rqFound">Ёфтшуда: 0</div>
+      </div>
+      <div class="lb-mode-wrap" id="rqModes">
+        <button class="lb-mode-btn active" data-mode="plant">🌻 Растанӣ</button>
+        <button class="lb-mode-btn" data-mode="flower">🌸 Гул</button>
+        <button class="lb-mode-btn" data-mode="leaf">🍃 Барг</button>
+      </div>
+    </div>
+
+    <details class="obs-card lb-theory" id="rqTheory">
+      <summary>📖 Мақсад ва назария</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> қисмҳои асосии растанӣ ва вазифаҳои онҳоро омӯзем.</p>
+        <p><strong>Назария:</strong> Растанӣ аз узвҳо иборат аст: <em>реша</em> аз хок об ва моддаҳои маъданӣ мегирад, <em>поя</em> растаниро рост нигоҳ медорад ва моддаҳоро мегузаронад, <em>барг</em> ғизо месозад (фотосинтез), <em>гул</em> узви ҳосилкунанда аст — аз он <em>мева</em> ва <em>тухм</em> ҳосил мешавад.</p>
+        <p><strong>Қадамҳо:</strong> 1) Ҳар қисми расмро пахш кунед ва шарҳашро хонед. 2) «Бозии ёб»-ро кушоед ва қисми номбаршударо дар расм ёбед. 3) Саволҳои назоратиро ҳал кунед.</p>
+      </div>
+    </details>
+
+    <section class="obs-card">
+      <div class="exp-wrap">
+        <div class="exp-scene" id="rqScene">
+          <svg viewBox="0 0 400 340" role="img" aria-label="Сохти растанӣ">
+            <!-- БОРИШ: растанӣ -->
+            <g id="vPlant">
+              <circle cx="336" cy="42" r="24" fill="#fde047" opacity=".9"/>
+              <g stroke="#facc15" stroke-width="2.5" stroke-linecap="round" opacity=".8">
+                <path d="M336 10 v8 M336 66 v8 M304 42 h8 M360 42 h8 M313 19 l6 6 M353 59 l6 6 M359 19 l-6 6 M319 59 l-6 6"/>
+              </g>
+              <rect x="20" y="232" width="360" height="86" rx="12" fill="#a16207"/>
+              <rect x="20" y="232" width="360" height="15" rx="7" fill="#854d0e"/>
+              <g data-part="tuxm">
+                <ellipse cx="112" cy="288" rx="17" ry="11" fill="#eab308" stroke="#78350f" stroke-width="2"/>
+                <path d="M103 285 q9 -5 18 0" stroke="#78350f" stroke-width="1.5" fill="none"/>
+              </g>
+              <g data-part="resha" fill="none" stroke="#e7cba9" stroke-width="6" stroke-linecap="round">
+                <path d="M200 238 v28 q-4 14 -14 22"/>
+                <path d="M200 252 q-16 10 -34 15"/>
+                <path d="M200 258 q15 12 30 16"/>
+                <path d="M200 268 q-6 16 -4 30"/>
+                <path d="M200 270 q9 13 19 22"/>
+              </g>
+              <path data-part="poya" d="M200 236 C196 195 204 152 200 108" stroke="#16a34a" stroke-width="10" fill="none" stroke-linecap="round"/>
+              <g data-part="barg">
+                <ellipse cx="163" cy="188" rx="36" ry="15" fill="#22c55e" transform="rotate(-18 163 188)"/>
+                <ellipse cx="236" cy="163" rx="36" ry="15" fill="#16a34a" transform="rotate(18 236 163)"/>
+                <ellipse cx="160" cy="140" rx="28" ry="12" fill="#4ade80" transform="rotate(-30 160 140)"/>
+                <path d="M136 194 q30 -8 56 -5 M208 167 q30 -10 56 -2" stroke="#14532d" stroke-width="1.6" fill="none"/>
+              </g>
+              <g data-part="meva">
+                <circle cx="252" cy="122" r="16" fill="#ef4444"/>
+                <circle cx="247" cy="117" r="5" fill="#fca5a5" opacity=".8"/>
+                <path d="M252 106 q6 -9 13 -11" stroke="#15803d" stroke-width="3" fill="none"/>
+                <ellipse cx="263" cy="97" rx="9" ry="4.5" fill="#16a34a" transform="rotate(-28 263 97)"/>
+              </g>
+              <g data-part="gul">
+                <ellipse cx="200" cy="62" rx="7" ry="13" fill="#f472b6"/>
+                <ellipse cx="200" cy="106" rx="7" ry="13" fill="#f472b6"/>
+                <ellipse cx="178" cy="84" rx="13" ry="7" fill="#f472b6"/>
+                <ellipse cx="222" cy="84" rx="13" ry="7" fill="#f472b6"/>
+                <ellipse cx="185" cy="69" rx="9" ry="9" fill="#f9a8d4"/>
+                <ellipse cx="215" cy="69" rx="9" ry="9" fill="#f9a8d4"/>
+                <ellipse cx="185" cy="99" rx="9" ry="9" fill="#f9a8d4"/>
+                <ellipse cx="215" cy="99" rx="9" ry="9" fill="#f9a8d4"/>
+                <circle cx="200" cy="84" r="10" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
+              </g>
+            </g>
+            <!-- БОРИШ: гул -->
+            <g id="vFlower" style="display:none">
+              <path d="M200 340 C198 302 202 284 200 252" stroke="#16a34a" stroke-width="11" fill="none" stroke-linecap="round"/>
+              <ellipse cx="158" cy="298" rx="26" ry="11" fill="#22c55e" transform="rotate(-16 158 298)"/>
+              <g data-part="kosabarg">
+                <path d="M200 252 l-34 30" stroke="#15803d" stroke-width="11" stroke-linecap="round" fill="none"/>
+                <path d="M200 252 l34 30" stroke="#15803d" stroke-width="11" stroke-linecap="round" fill="none"/>
+                <path d="M200 252 l0 38" stroke="#15803d" stroke-width="11" stroke-linecap="round" fill="none"/>
+              </g>
+              <g data-part="gulbarg">
+                <ellipse cx="200" cy="96" rx="17" ry="36" fill="#f472b6"/>
+                <ellipse cx="200" cy="232" rx="17" ry="34" fill="#f472b6" transform="rotate(180 200 232)"/>
+                <ellipse cx="130" cy="164" rx="36" ry="17" fill="#f472b6"/>
+                <ellipse cx="270" cy="164" rx="36" ry="17" fill="#f472b6"/>
+                <ellipse cx="151" cy="115" rx="15" ry="32" fill="#f9a8d4" transform="rotate(-45 151 115)"/>
+                <ellipse cx="249" cy="115" rx="15" ry="32" fill="#f9a8d4" transform="rotate(45 249 115)"/>
+                <ellipse cx="151" cy="213" rx="15" ry="32" fill="#f9a8d4" transform="rotate(45 151 213)"/>
+                <ellipse cx="249" cy="213" rx="15" ry="32" fill="#f9a8d4" transform="rotate(-45 249 213)"/>
+              </g>
+              <g data-part="parcham" stroke-linecap="round">
+                <path d="M200 164 L152 138" stroke="#d97706" stroke-width="3"/>
+                <circle cx="148" cy="136" r="6" fill="#fde047" stroke="#d97706" stroke-width="1.5"/>
+                <path d="M200 164 L248 138" stroke="#d97706" stroke-width="3"/>
+                <circle cx="252" cy="136" r="6" fill="#fde047" stroke="#d97706" stroke-width="1.5"/>
+                <path d="M200 164 L160 192" stroke="#d97706" stroke-width="3"/>
+                <circle cx="156" cy="194" r="6" fill="#fde047" stroke="#d97706" stroke-width="1.5"/>
+                <path d="M200 164 L240 192" stroke="#d97706" stroke-width="3"/>
+                <circle cx="244" cy="194" r="6" fill="#fde047" stroke="#d97706" stroke-width="1.5"/>
+              </g>
+              <g data-part="mayug">
+                <rect x="192" y="122" width="16" height="72" rx="8" fill="#84cc16" stroke="#4d7c0f" stroke-width="2"/>
+                <circle cx="200" cy="114" r="10" fill="#a3e635" stroke="#4d7c0f" stroke-width="2"/>
+              </g>
+              <g data-part="tuxmdon">
+                <ellipse cx="200" cy="206" rx="15" ry="12" fill="#65a30d" stroke="#3f6212" stroke-width="2"/>
+              </g>
+            </g>
+            <!-- БОРИШ: барг -->
+            <g id="vLeaf" style="display:none">
+              <path data-part="damgul" d="M78 306 C110 286 132 268 152 244" stroke="#15803d" stroke-width="9" fill="none" stroke-linecap="round"/>
+              <g data-part="lavha">
+                <path d="M150 246 C120 190 150 110 226 84 C296 60 340 96 332 152 C326 210 268 258 198 262 C178 264 160 258 150 246 Z" fill="#22c55e" stroke="#14532d" stroke-width="2.5"/>
+              </g>
+              <g data-part="ragho" stroke="#166534" stroke-width="2.2" fill="none">
+                <path d="M152 244 C200 210 260 160 326 122"/>
+                <path d="M196 218 C200 190 196 162 184 138"/>
+                <path d="M236 192 C244 168 244 142 236 118"/>
+                <path d="M272 168 C282 150 290 128 290 106"/>
+                <path d="M196 218 C224 222 252 224 282 218"/>
+                <path d="M236 192 C262 194 288 190 310 178"/>
+              </g>
+              <g data-part="nafasgoh">
+                <ellipse cx="230" cy="228" rx="9" ry="5" fill="#86efac" stroke="#166534" stroke-width="1.4"/>
+                <ellipse cx="262" cy="202" rx="9" ry="5" fill="#86efac" stroke="#166534" stroke-width="1.4" transform="rotate(-18 262 202)"/>
+                <ellipse cx="204" cy="196" rx="9" ry="5" fill="#86efac" stroke="#166534" stroke-width="1.4" transform="rotate(12 204 196)"/>
+                <ellipse cx="286" cy="150" rx="9" ry="5" fill="#86efac" stroke="#166534" stroke-width="1.4" transform="rotate(-30 286 150)"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="exp-info">
+          <div class="exp-info-name" id="rqName">Қисмро интихоб кунед</div>
+          <div class="exp-info-role" id="rqRole"></div>
+          <div class="exp-info-desc" id="rqDesc">Дар расм қисми растанӣ (ё гул, ё барг)-ро пахш кунед — ном, вазифа ва шарҳи он ин ҷо нишон дода мешавад.</div>
+          <div class="exp-found" id="rqFoundTxt">Ёфтшуда: 0</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="lb-panel">
+      <button class="obs-primary-btn" id="rqFindBtn">🔍 Бозии «Ёб»</button>
+      <button class="obs-primary-btn" id="rqQuizBtn" style="background:linear-gradient(180deg,#0ea5e9,#0369a1);">❓ Саволҳои назоратӣ</button>
+    </div>
+
+    <section class="obs-card" id="rqQuizCard" style="display:none;">
+      <div class="obs-pill" id="rqQuizProg" style="margin-bottom:8px;">Савол: 1 / 5</div>
+      <div id="rqQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="obs-opt-grid" id="rqQuizOpts"></div>
+    </section>
+
+    <div class="obs-feedback" id="rqFeedback">Расмро кушоед ва қисмҳои онро пахш кунед — ҳар қисм шарҳ дода мешавад.</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/explore.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

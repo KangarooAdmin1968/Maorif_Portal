@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Системаи ҳозима — Олами биология</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+</head>
+<body>
+  <div id="obsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="obs-stage">
+
+    <div class="obs-hud">
+      <div class="obs-hud-pills">
+        <div class="obs-pill" id="hzStatus">🍎 Омода аст</div>
+        <div class="obs-pill" id="hzStage">Марҳила: —</div>
+      </div>
+    </div>
+
+    <details class="obs-card lb-theory" id="hzTheory">
+      <summary>📖 Мақсад ва назария</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> роҳи хӯрок дар баданро — аз даҳон то ҷаббшавӣ — пайгирӣ кунем.</p>
+        <p><strong>Назария:</strong> Хӯрок аввал дар <em>даҳон</em> жӯида мешавад, аз <em>ҳалқум</em> ба <em>меъда</em> мегузарад, дар он бо шарбат коркард мешавад, сипас дар <em>рӯдаи борик</em> моддаҳои ғизоӣ ҷабб мешаванд. <em>Ҷигар</em> ва <em>панкреас</em> шарбатҳои кӯмакӣ месозанд. Боқимонда аз <em>рӯдаи калин</em> мебарояд.</p>
+        <p><strong>Қадамҳо:</strong> Узвҳоро пахш кунед, сипас «▶ Сафари хӯрок»-ро оғоз кунед ва тамошо кунед!</p>
+      </div>
+    </details>
+
+    <section class="obs-card">
+      <div class="exp-wrap">
+        <div class="exp-scene" id="hzScene">
+          <svg viewBox="0 0 400 420" role="img" aria-label="Системаи ҳозима">
+            <!-- даҳон -->
+            <g data-part="dahon">
+              <ellipse cx="200" cy="38" rx="26" ry="14" fill="#fda4af" stroke="#be123c" stroke-width="2"/>
+              <path d="M182 38 q18 10 36 0" stroke="#be123c" stroke-width="2" fill="none"/>
+            </g>
+            <!-- ҳалқум -->
+            <g data-part="halqum">
+              <rect x="194" y="54" width="12" height="90" rx="6" fill="#fcd9b8" stroke="#d4a373" stroke-width="2"/>
+            </g>
+            <!-- ҷигар -->
+            <g data-part="jigar">
+              <path d="M150 152 q-8 34 24 40 q34 5 34 -18 q0 -24 -30 -24 q-20 0 -28 2z" fill="#c084fc" stroke="#7e22ce" stroke-width="2"/>
+            </g>
+            <!-- панкреас -->
+            <g data-part="pankreas">
+              <ellipse cx="238" cy="216" rx="26" ry="8" fill="#fbcfe8" stroke="#db2777" stroke-width="2" transform="rotate(-18 238 216)"/>
+            </g>
+            <!-- меъда -->
+            <g data-part="meda">
+              <path d="M196 148 q-34 4 -30 34 q4 34 34 34 q26 0 30 -22 q4 -22 -12 -36 q-12 -12 -22 -10z" fill="#fdba74" stroke="#c2410c" stroke-width="2.5"/>
+            </g>
+            <!-- рӯдаи калин (ҳалқаи берунӣ) -->
+            <g data-part="rudakalin" fill="none" stroke="#d97706" stroke-width="11">
+              <path d="M148 246 v90 q0 12 12 12 h80 q12 0 12 -12 v-88"/>
+            </g>
+            <!-- рӯдаи борик (печҳо) -->
+            <g data-part="rudaborik" fill="none" stroke="#fbbf24" stroke-width="8" stroke-linecap="round">
+              <path d="M168 258 q30 -10 56 2 q-26 16 -52 6 q28 14 54 6 q-24 18 -52 8 q26 16 52 8"/>
+            </g>
+            <!-- хӯрок (ҳаракаткунанда) -->
+            <g id="hzFood" style="display:none">
+              <circle id="hzFoodDot" cx="200" cy="38" r="9" fill="#84cc16" stroke="#3f6212" stroke-width="2"/>
+            </g>
+          </svg>
+        </div>
+        <div class="exp-info">
+          <div class="exp-info-name" id="hzName">Узвро интихоб кунед</div>
+          <div class="exp-info-role" id="hzRole"></div>
+          <div class="exp-info-desc" id="hzDesc">Ҳар узвро пахш кунед ва шарҳи кори онро хонед.</div>
+          <div class="exp-found" id="hzFoundTxt"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="lb-panel">
+      <button class="obs-primary-btn" id="hzGoBtn">▶ Сафари хӯрок</button>
+      <button class="obs-primary-btn" id="hzQuizBtn" style="background:linear-gradient(180deg,#0ea5e9,#0369a1);">❓ Саволҳои назоратӣ</button>
+    </div>
+
+    <section class="obs-card" id="hzQuizCard" style="display:none;">
+      <div class="obs-pill" id="hzQuizProg" style="margin-bottom:8px;">Савол: 1 / 5</div>
+      <div id="hzQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="obs-opt-grid" id="hzQuizOpts"></div>
+    </section>
+
+    <div class="obs-feedback" id="hzFeedback">Узвҳоро пахш кунед ё «▶ Сафари хӯрок»-ро оғоз намоед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/explore.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

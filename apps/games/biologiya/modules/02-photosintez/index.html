@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Фотосинтез — Олами биология</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+</head>
+<body>
+  <div id="obsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="obs-stage">
+
+    <div class="obs-hud">
+      <div class="obs-hud-pills">
+        <div class="obs-pill" id="phStatus">☀️ Омода аст</div>
+        <div class="obs-pill" id="phRate">Суръат: 0%</div>
+        <div class="obs-pill" id="phO2">O₂: 0</div>
+        <div class="obs-pill" id="phGlu">Глюкоза: 0</div>
+      </div>
+    </div>
+
+    <details class="obs-card lb-theory" id="phTheory">
+      <summary>📖 Мақсад ва назария</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> бинем, ки нур, об, гази карбон (CO₂) ва ҳарорат ба суръати фотосинтез чӣ таъсир доранд.</p>
+        <p><strong>Назария:</strong> Фотосинтез раванде аст, ки дар он растанӣ дар хлоропластҳо аз об, CO₂ ва нури офтоб глюкоза месозад ва оксиген мебарорад:</p>
+        <p style="text-align:center;font-size:16px;font-weight:900;font-family:Consolas,monospace;">6CO₂ + 6H₂O + нур → C₆H₁₂O₆ + 6O₂</p>
+        <p><strong>Қоидаи муҳим:</strong> суръати фотосинтез аз ҷониби <em>омили камтарин</em> муайян мешавад — агар об кам бошад, ҳатто нури зиёд кӯмак намекунад!</p>
+        <p><strong>Қадамҳо:</strong> Слайдерҳоро ҳаракат диҳед ва ҳубобчаҳои оксигенро (O₂) ҳисоб кунед. Кадом омил маҳдудкунанда аст?</p>
+      </div>
+    </details>
+
+    <section class="obs-card" style="padding:8px;">
+      <canvas id="phCanvas" class="lb-canvas" width="440" height="300"></canvas>
+    </section>
+
+    <div class="lb-panel">
+      <button class="obs-primary-btn" id="phGoBtn">▶ Оғоз</button>
+      <span class="lb-lbl">☀️ Нур:</span>
+      <input type="range" class="lb-slider" id="phLight" min="0" max="100" step="5" value="70">
+      <span class="lb-val" id="phLightVal">70%</span>
+      <span class="lb-lbl">💧 Об:</span>
+      <input type="range" class="lb-slider" id="phWater" min="0" max="100" step="5" value="80">
+      <span class="lb-val" id="phWaterVal">80%</span>
+      <span class="lb-lbl">💨 CO₂:</span>
+      <input type="range" class="lb-slider" id="phCO2" min="0" max="100" step="5" value="60">
+      <span class="lb-val" id="phCO2Val">60%</span>
+      <span class="lb-lbl">🌡️ Ҳарорат:</span>
+      <input type="range" class="lb-slider" id="phTemp" min="0" max="45" step="1" value="24">
+      <span class="lb-val" id="phTempVal">24°</span>
+    </div>
+
+    <section class="obs-card" id="phLimitCard" style="display:none;">
+      <strong>🔎 Навиштаҳои мушоҳида:</strong>
+      <div id="phLimitTxt" style="margin-top:6px;font-size:14px;"></div>
+    </section>
+
+    <section class="obs-card" id="phQuizCard" style="display:none;">
+      <div class="obs-pill" id="phQuizProg" style="margin-bottom:8px;">Савол: 1 / 5</div>
+      <div id="phQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="obs-opt-grid" id="phQuizOpts"></div>
+    </section>
+
+    <div class="lb-panel">
+      <button class="obs-primary-btn" id="phNoteBtn">🔎 Мушоҳида сабт кун</button>
+      <button class="obs-primary-btn" id="phQuizBtn" style="background:linear-gradient(180deg,#0ea5e9,#0369a1);">❓ Саволҳо</button>
+    </div>
+
+    <div class="obs-feedback" id="phFeedback">Параметрҳоро интихоб кунед ва «▶ Оғоз»-ро пахш намоед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

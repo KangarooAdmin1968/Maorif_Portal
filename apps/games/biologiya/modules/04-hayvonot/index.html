@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ҷаҳони ҳайвонот — Олами биология</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <style>
+    .hv-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+    .hv-card{background:var(--obs-card-2);border:2px solid var(--obs-border);border-radius:16px;padding:12px;text-align:center;cursor:pointer;transition:.14s;}
+    .hv-card:hover{transform:translateY(-3px);border-color:var(--obs-primary);}
+    .hv-card .em{font-size:42px;line-height:1;}
+    .hv-card .nm{font-weight:900;font-size:14.5px;margin-top:6px;}
+    .hv-card .gr{font-size:11px;font-weight:700;color:var(--obs-muted);margin-top:2px;}
+    .hv-card .tj{font-size:10.5px;font-weight:800;color:#b45309;background:#fef3c7;border-radius:999px;padding:2px 8px;display:inline-block;margin-top:5px;}
+    .hv-detail{background:var(--obs-card-2);border:1px solid var(--obs-border);border-radius:16px;padding:14px;display:none;}
+    .hv-animal-big{font-size:72px;text-align:center;margin:6px 0;}
+    .hv-group-btns{display:flex;flex-wrap:wrap;gap:8px;}
+    .hv-group-btns .obs-opt{flex:1 1 140px;}
+  </style>
+</head>
+<body>
+  <div id="obsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="obs-stage">
+
+    <div class="obs-hud">
+      <div class="obs-hud-pills">
+        <div class="obs-pill" id="hvStatus">🦁 Шиносоӣ</div>
+        <div class="obs-pill" id="hvScore">Ҳол: —</div>
+      </div>
+      <div class="lb-mode-wrap">
+        <button class="lb-mode-btn active" data-mode="explore">🔍 Шиносоӣ</button>
+        <button class="lb-mode-btn" data-mode="sort">🗂️ Ҷудо кун</button>
+      </div>
+    </div>
+
+    <details class="obs-card lb-theory" id="hvTheory">
+      <summary>📖 Мақсад ва назария</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> гурӯҳҳои асосии ҳайвонот ва хусусиятҳои онҳоро омӯзем.</p>
+        <p><strong>Назария:</strong> Ҳайвонотро ба гурӯҳҳо тақсим мекунанд: <em>ширхӯрон</em> (бачаҳоро бо шир мепарваранд), <em>паррандаҳо</em> (пар ва бол доранд), <em>моҳӣ</em> (дар об, бо аласто нафас мекашанд), <em>хазандагон</em> (хунсарданд, тухм мегузоранд), <em>обхокиҳо</em> (ҳам дар об, ҳам дар хушкӣ), <em>ҳашарот</em> (шаш по, ҷуфт бол).</p>
+        <p><strong>Қадамҳо:</strong> 1) Кортҳои ҳайвонотро варақ занед ва пахш кунед — фактҳоро хонед. 2) Бозии «Ҷудо кун»-ро кушоед ва ҳайвонро ба гурӯҳи дуруст ҷойгир намоед. 🇹🇯 — ҳайвоноти Тоҷикистонанд.</p>
+      </div>
+    </details>
+
+    <section class="obs-card" id="hvExploreCard">
+      <div class="lb-mode-wrap" id="hvGroupChips" style="margin-bottom:12px;"></div>
+      <div class="hv-card-grid" id="hvGrid"></div>
+      <div class="hv-detail" id="hvDetail" style="margin-top:12px;"></div>
+    </section>
+
+    <section class="obs-card" id="hvSortCard" style="display:none;">
+      <div class="obs-pill" id="hvSortProg" style="margin-bottom:8px;">Ҳайвон: 1 / 8</div>
+      <div style="text-align:center;font-size:15px;font-weight:800;color:var(--obs-muted);">Ин ҳайвон кадом гурӯҳ аст?</div>
+      <div class="hv-animal-big" id="hvAnimal">🦁</div>
+      <div style="text-align:center;font-size:19px;font-weight:900;margin-bottom:12px;" id="hvAnimalName">Шер</div>
+      <div class="hv-group-btns" id="hvSortOpts"></div>
+    </section>
+
+    <section class="obs-card" id="hvQuizCard" style="display:none;">
+      <div class="obs-pill" id="hvQuizProg" style="margin-bottom:8px;">Савол: 1 / 5</div>
+      <div id="hvQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="obs-opt-grid" id="hvQuizOpts"></div>
+    </section>
+
+    <div class="lb-panel">
+      <button class="obs-primary-btn" id="hvQuizBtn" style="background:linear-gradient(180deg,#0ea5e9,#0369a1);">❓ Саволҳои назоратӣ</button>
+    </div>
+
+    <div class="obs-feedback" id="hvFeedback">Ҳайвонро интихоб кунед ва фактҳоро хонед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ҳуҷайра — Олами биология</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+</head>
+<body>
+  <div id="obsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="obs-stage">
+
+    <div class="obs-hud">
+      <div class="obs-hud-pills">
+        <div class="obs-pill" id="hjStatus">🔬 Омода аст</div>
+        <div class="obs-pill" id="hjFound">Ёфтшуда: 0</div>
+      </div>
+      <div class="lb-mode-wrap" id="hjModes">
+        <button class="lb-mode-btn active" data-mode="plant">🌿 Ҳуҷайраи растанӣ</button>
+        <button class="lb-mode-btn" data-mode="animal">🐾 Ҳуҷайраи ҳайвонот</button>
+      </div>
+    </div>
+
+    <details class="obs-card lb-theory" id="hjTheory">
+      <summary>📖 Мақсад ва назария</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> сохти ҳуҷайра ва вазифаи органоидҳоро омӯзем.</p>
+        <p><strong>Назария:</strong> Ҳуҷайра хурдтарин сохти зинда аст. Ҳамаи ҳуҷайраҳо <em>мембрана</em>, <em>ситоплазма</em> ва <em>ядро</em> доранд. Ҳуҷайраи растанӣ <em>девори ҳуҷайравӣ</em>, <em>хлоропласт</em> ва <em>вакуол</em> низ дорад — ҳуҷайраи ҳайвонот инҳоро надорад!</p>
+        <p><strong>Қадамҳо:</strong> Органоидҳоро пахш кунед ва номҳо/вазифаҳоро омӯзед. Сипас бозии «Ҳуҷайраро ҷамъ кун!» ё санҷишро оғоз кунед.</p>
+      </div>
+    </details>
+
+    <section class="obs-card">
+      <div class="exp-wrap">
+        <div class="exp-scene" id="hjScene">
+          <svg viewBox="0 0 400 320" role="img" aria-label="Ҳуҷайра">
+            <!-- ҲУҶАЙРАИ РАСТАНӢ -->
+            <g id="vPlant">
+              <g data-part="devor">
+                <rect x="60" y="40" width="280" height="240" rx="18" fill="none" stroke="#65a30d" stroke-width="10"/>
+              </g>
+              <g data-part="membrana">
+                <rect x="68" y="48" width="264" height="224" rx="14" fill="rgba(134,239,172,.25)" stroke="#4ade80" stroke-width="3" stroke-dasharray="6 4"/>
+              </g>
+              <g data-part="yadro">
+                <circle cx="200" cy="130" r="30" fill="#c4b5fd" stroke="#7c3aed" stroke-width="3"/>
+                <circle cx="200" cy="130" r="10" fill="#7c3aed"/>
+              </g>
+              <g data-part="xloroplast">
+                <ellipse cx="110" cy="90" rx="18" ry="10" fill="#4ade80" stroke="#166534" stroke-width="2" transform="rotate(-20 110 90)"/>
+                <ellipse cx="290" cy="100" rx="18" ry="10" fill="#4ade80" stroke="#166534" stroke-width="2" transform="rotate(15 290 100)"/>
+                <ellipse cx="120" cy="230" rx="18" ry="10" fill="#4ade80" stroke="#166534" stroke-width="2" transform="rotate(10 120 230)"/>
+              </g>
+              <g data-part="mitoxondr">
+                <ellipse cx="270" cy="200" rx="16" ry="9" fill="#fca5a5" stroke="#b91c1c" stroke-width="2" transform="rotate(-15 270 200)"/>
+                <ellipse cx="150" cy="180" rx="14" ry="8" fill="#fca5a5" stroke="#b91c1c" stroke-width="2" transform="rotate(20 150 180)"/>
+              </g>
+              <g data-part="vakuol">
+                <rect x="150" y="185" width="100" height="70" rx="14" fill="rgba(125,211,252,.5)" stroke="#0369a1" stroke-width="2.5"/>
+              </g>
+              <g data-part="sitoplazma">
+                <circle cx="95" cy="140" r="6" fill="#fde68a" opacity=".9"/>
+                <circle cx="305" cy="150" r="6" fill="#fde68a" opacity=".9"/>
+                <circle cx="110" cy="200" r="5" fill="#fde68a" opacity=".9"/>
+                <circle cx="290" cy="245" r="6" fill="#fde68a" opacity=".9"/>
+                <circle cx="90" cy="260" r="5" fill="#fde68a" opacity=".9"/>
+              </g>
+            </g>
+            <!-- ҲУҶАЙРАИ ҲАЙВОНОТ -->
+            <g id="vAnimal" style="display:none">
+              <g data-part="membranaA">
+                <ellipse cx="200" cy="160" rx="140" ry="115" fill="rgba(254,215,170,.3)" stroke="#f97316" stroke-width="4"/>
+              </g>
+              <g data-part="yadroA">
+                <circle cx="200" cy="160" r="32" fill="#c4b5fd" stroke="#7c3aed" stroke-width="3"/>
+                <circle cx="200" cy="160" r="11" fill="#7c3aed"/>
+              </g>
+              <g data-part="mitoxondrA">
+                <ellipse cx="120" cy="110" rx="17" ry="9" fill="#fca5a5" stroke="#b91c1c" stroke-width="2" transform="rotate(-25 120 110)"/>
+                <ellipse cx="280" cy="120" rx="17" ry="9" fill="#fca5a5" stroke="#b91c1c" stroke-width="2" transform="rotate(20 280 120)"/>
+                <ellipse cx="140" cy="230" rx="16" ry="9" fill="#fca5a5" stroke="#b91c1c" stroke-width="2" transform="rotate(15 140 230)"/>
+                <ellipse cx="265" cy="225" rx="16" ry="9" fill="#fca5a5" stroke="#b91c1c" stroke-width="2" transform="rotate(-10 265 225)"/>
+              </g>
+              <g data-part="ribosomA">
+                <circle cx="160" cy="90" r="4" fill="#f59e0b"/>
+                <circle cx="240" cy="85" r="4" fill="#f59e0b"/>
+                <circle cx="300" cy="170" r="4" fill="#f59e0b"/>
+                <circle cx="105" cy="170" r="4" fill="#f59e0b"/>
+                <circle cx="185" cy="240" r="4" fill="#f59e0b"/>
+                <circle cx="230" cy="215" r="4" fill="#f59e0b"/>
+              </g>
+              <g data-part="sitoplazmaA">
+                <circle cx="150" cy="150" r="6" fill="#fdba74" opacity=".8"/>
+                <circle cx="250" cy="180" r="6" fill="#fdba74" opacity=".8"/>
+                <circle cx="200" cy="105" r="5" fill="#fdba74" opacity=".8"/>
+                <circle cx="175" cy="210" r="5" fill="#fdba74" opacity=".8"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="exp-info">
+          <div class="exp-info-name" id="hjName">Органоидро интихоб кунед</div>
+          <div class="exp-info-role" id="hjRole"></div>
+          <div class="exp-info-desc" id="hjDesc">Қисми ҳуҷайраро пахш кунед — ном ва вазифаи он ин ҷо нишон дода мешавад.</div>
+          <div class="exp-found" id="hjFoundTxt"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="lb-panel">
+      <button class="obs-primary-btn" id="hjBuildBtn">🧩 Ҳуҷайраро ҷамъ кун!</button>
+      <button class="obs-primary-btn" id="hjQuizBtn" style="background:linear-gradient(180deg,#0ea5e9,#0369a1);">❓ Санҷиши дониш</button>
+    </div>
+
+    <section class="obs-card" id="hjQuizCard" style="display:none;">
+      <div class="obs-pill" id="hjQuizProg" style="margin-bottom:8px;">Савол: 1 / 5</div>
+      <div id="hjQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="obs-opt-grid" id="hjQuizOpts"></div>
+    </section>
+
+    <div class="obs-feedback" id="hjFeedback">Органоидҳоро пахш кунед ва ҳуҷайраро омӯзед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/explore.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

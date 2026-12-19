@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Олами биология — Синфҳои 1–11</title>
+  <link rel="stylesheet" href="assets/css/platform.css">
+  <link rel="stylesheet" href="assets/css/theme-junior.css">
+  <link rel="stylesheet" href="assets/css/theme-middle.css">
+  <link rel="stylesheet" href="assets/css/theme-senior.css">
+</head>
+<body class="ob-body theme-middle">
+  <div class="ob-wrap">
+    <header class="ob-header">
+      <div class="ob-brand">
+        <div class="ob-logo">🌿</div>
+        <div>
+          <h1 class="ob-title">ОЛАМИ БИОЛОГИЯ</h1>
+          <div class="ob-slogan">Олами зиндаро кашф намо!</div>
+        </div>
+      </div>
+      <div class="ob-top-actions">
+        <a class="ob-btn" href="../" style="text-decoration:none">🌍 Олами дониш</a>
+        <a class="ob-btn" href="/" style="text-decoration:none">← Ба сомона</a>
+        <button class="ob-btn" id="soundToggleBtn">🔊 Садо: фаъол</button>
+        <button class="ob-btn" id="guideShortcutBtn">❓ Дастури истифода</button>
+      </div>
+    </header>
+
+    <section class="ob-stats-strip" aria-label="Нишондиҳандаҳои умумӣ">
+      <div class="ob-stat-card">
+        <div class="ob-stat-ico">🏅</div>
+        <div><div class="ob-stat-val" id="statScore">0</div><div class="ob-stat-lbl">Холҳои умумӣ</div></div>
+      </div>
+      <div class="ob-stat-card">
+        <div class="ob-stat-ico">⭐</div>
+        <div><div class="ob-stat-val" id="statStars">0</div><div class="ob-stat-lbl">Ситораҳо</div></div>
+      </div>
+      <div class="ob-stat-card">
+        <div class="ob-stat-ico">🧬</div>
+        <div><div class="ob-stat-val" id="statPlayed">0</div><div class="ob-stat-lbl">Озмоишҳои анҷомшуда</div></div>
+      </div>
+      <div class="ob-stat-card">
+        <div class="ob-stat-ico">🎖️</div>
+        <div><div class="ob-stat-val" id="statBadges">0 / 17</div><div class="ob-stat-lbl">Дастовардҳо</div></div>
+      </div>
+    </section>
+
+    <section class="ob-mentor-card" aria-label="Паёми устод">
+      <div class="ob-mentor-main">
+        <div class="ob-mentor-ico" aria-hidden="true">🎓</div>
+        <div>
+          <div class="ob-mentor-label">Паёми устод Усар Дусарович</div>
+          <div class="ob-mentor-text" id="mentorMsgText">«Ҳар як мушоҳидаи хурд — як қадам ба сӯи кашфи бузург!»</div>
+        </div>
+      </div>
+      <button class="ob-btn ob-mentor-btn" id="mentorNextBtn" type="button">Паёми дигар ↻</button>
+    </section>
+
+    <section class="ob-section">
+      <div class="ob-sec-head">
+        <h2 class="ob-sec-title">📚 Интихоби гурӯҳ ва синф</h2>
+      </div>
+      <div class="ob-groups" id="groupsGrid"></div>
+      <div class="ob-grades-row" id="gradesRow"></div>
+      <div class="ob-topics-box">
+        <strong id="topicsTitle">Мавзӯъҳои таълимӣ:</strong>
+        <div class="ob-topics-list" id="topicsList"></div>
+        <p class="ob-note">Эзоҳ: Мавзӯъҳо мувофиқи барномаи таълимии Ҷумҳурии Тоҷикистон ба гурӯҳҳо тақсим шудаанд. Барои синфҳои 1–4 маводи мушоҳида ва бозиҳои оддӣ, барои синфҳои 5–9 асосҳои илмӣ ва барои синфҳои 10–11 биологияи муосир пешбинӣ шудааст.</p>
+      </div>
+    </section>
+
+    <nav class="ob-tabs" aria-label="Қисмҳои платформа">
+      <button class="ob-tab active" data-tab="games">🌿 Бахшҳо (16)</button>
+      <button class="ob-tab" data-tab="labs">🧪 Лабораторияи виртуалӣ</button>
+      <button class="ob-tab" data-tab="atlas">🗺️ Атласи биология</button>
+      <button class="ob-tab" data-tab="tests">📝 Тестҳо</button>
+      <button class="ob-tab" data-tab="fun">🎮 Бозиҳо</button>
+      <button class="ob-tab" data-tab="results">📊 Натиҷаҳо</button>
+      <button class="ob-tab" data-tab="records">🏆 Рекордҳо</button>
+      <button class="ob-tab" data-tab="achievements">🎖️ Дастовардҳо</button>
+      <button class="ob-tab" data-tab="glossary">📖 Истилоҳот</button>
+      <button class="ob-tab" data-tab="guide">❓ Дастур</button>
+    </nav>
+
+    <section class="ob-panel active" id="panel-games">
+      <div class="ob-section">
+        <div class="ob-search-box">
+          <input class="ob-search" id="searchInput" type="search" placeholder="🔍 Ҷустуҷӯи мавзӯъ… (масалан: ҳуҷайра, дил, фотосинтез)" aria-label="Ҷустуҷӯи мавзӯъҳо">
+        </div>
+        <div class="ob-cats" id="catsRow"></div>
+        <div class="ob-filter-bar">
+          <div class="ob-diff-pills">
+            <span class="ob-grade-lbl">Намоиш:</span>
+            <button class="ob-diff-btn active" data-filter="all">Ҳама (16)</button>
+            <button class="ob-diff-btn" data-filter="grade">Барои синфи ман</button>
+            <button class="ob-diff-btn" data-filter="fav">❤️ Дӯстдоштаҳо</button>
+          </div>
+          <div class="ob-diff-pills">
+            <span class="ob-grade-lbl">Дараҷаи душворӣ:</span>
+            <button class="ob-diff-btn active" data-diff="easy">🌱 Осон</button>
+            <button class="ob-diff-btn" data-diff="med">📘 Миёна</button>
+            <button class="ob-diff-btn" data-diff="hard">🔥 Душвор</button>
+          </div>
+        </div>
+        <div class="ob-games-grid" id="gamesGrid"></div>
+      </div>
+    </section>
+
+    <section class="ob-panel" id="panel-labs">
+      <div class="ob-section">
+        <div class="ob-sec-head"><h2 class="ob-sec-title">🧪 Лабораторияи виртуалии биология</h2></div>
+        <p class="ob-note" style="margin:0 0 12px;">Ҳар таҷриба мақсад, назария, қадамҳои иҷро, параметрҳои тағйирёбанда ва саволҳои санҷишӣ дорад. Параметрҳоро иваз кунед ва бинед, ки модел чӣ гуна вокуниш нишон медиҳад!</p>
+        <div class="ob-lab-grid" id="labGrid"></div>
+      </div>
+    </section>
+
+    <section class="ob-panel" id="panel-atlas">
+      <div class="ob-section">
+        <div class="ob-sec-head"><h2 class="ob-sec-title">🗺️ Атласи интерактивии биология</h2></div>
+        <p class="ob-note" style="margin:0 0 12px;">Тасвирҳои таълимиро кушоед ва қисмҳои онҳоро пахш кунед — ном, вазифа ва шарҳи ҳар қисм нишон дода мешавад.</p>
+        <div class="ob-lab-grid" id="atlasGrid"></div>
+      </div>
+    </section>
+
+    <section class="ob-panel" id="panel-tests">
+      <div class="ob-section">
+        <div class="ob-sec-head"><h2 class="ob-sec-title">📝 Тестҳои мавзӯӣ</h2></div>
+        <p class="ob-note" style="margin:0 0 12px;">Мавзӯи дилхоҳро интихоб кунед. Саволҳо аз рӯи синфи шумо мураккаб мешаванд. Пас аз ҳар ҷавоб шарҳи дуруст нишон дода мешавад.</p>
+        <div class="ob-lab-grid" id="testGrid"></div>
+      </div>
+    </section>
+
+    <section class="ob-panel" id="panel-fun">
+      <div class="ob-section">
+        <div class="ob-sec-head"><h2 class="ob-sec-title">🎮 Бозиҳои биологӣ</h2></div>
+        <p class="ob-note" style="margin:0 0 12px;">Бозиҳои омӯзишӣ: шинохтан, ёфтан ва ҷойгир кардан. Ҳар бозӣ дониши шуморо мустаҳкам мекунад.</p>
+        <div class="ob-lab-grid" id="funGrid"></div>
+      </div>
+    </section>
+
+    <section class="ob-panel" id="panel-results">
+      <div class="ob-section">
+        <div class="ob-sec-head"><h2 class="ob-sec-title">📊 Натиҷаҳои охирини ман</h2></div>
+        <div class="ob-table-wrap">
+          <table class="ob-table">
+            <thead>
+              <tr>
+                <th>Қисм</th><th>Синф</th><th>Дараҷа</th><th>Дурустӣ</th><th>Хол</th><th>Ситора</th><th>Вақт</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="ob-panel" id="panel-records">
+      <div class="ob-section">
+        <div class="ob-sec-head"><h2 class="ob-sec-title">🏆 Рекордҳо дар ҳар як қисм</h2></div>
+        <div class="ob-table-wrap">
+          <table class="ob-table">
+            <thead>
+              <tr>
+                <th>Қисм</th><th>Маротиба</th><th>Рекорди хол</th><th>Беҳтарин дурустӣ</th><th>Беҳтарин ситора</th>
+              </tr>
+            </thead>
+            <tbody id="recordsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="ob-panel" id="panel-achievements">
+      <div class="ob-section">
+        <div class="ob-sec-head"><h2 class="ob-sec-title">🎖️ Дастовардҳо ва медалҳо</h2></div>
+        <div class="ob-ach-grid" id="achGrid"></div>
+      </div>
+    </section>
+
+    <section class="ob-panel" id="panel-glossary">
+      <div class="ob-section">
+        <div class="ob-sec-head"><h2 class="ob-sec-title">📖 Истилоҳоти асосии биология</h2></div>
+        <div id="glossGrid"></div>
+        <p class="ob-note" style="margin-top:10px;">Агар истилоҳи илмӣ душвор бошад, дар модули мувофиқ он бо мисол ва тасвир шарҳ дода шудааст.</p>
+      </div>
+    </section>
+
+    <section class="ob-panel" id="panel-guide">
+      <div class="ob-section">
+        <div class="ob-sec-head"><h2 class="ob-sec-title">📖 Дастур оид ба истифодаи «Олами биология»</h2></div>
+        <div class="ob-guide-grid">
+          <div class="ob-guide-step">
+            <h4>1. Синфи худро интихоб кунед</h4>
+            <p>Аз боло гурӯҳи синфҳо (1–4, 5–9 ё 10–11) ва рақами синфи худро пахш кунед. Мавзӯъҳо ва тарҳи саҳифа мувофиқи синфи шумо иваз мешаванд.</p>
+          </div>
+          <div class="ob-guide-step">
+            <h4>2. Модул ё таҷрибаро кушоед</h4>
+            <p>Ҳар модул модели ҳаракаткунанда дорад: қисмҳои расмро пахш кунед, параметрҳоро тағйир диҳед ва натиҷаҳоро мушоҳида кунед.</p>
+          </div>
+          <div class="ob-guide-step">
+            <h4>3. Лаборатория ва атлас</h4>
+            <p>Дар «Лабораторияи виртуалӣ» 12 таҷрибаи воқеӣ, дар «Атлас» бошад тасвирҳои таълимӣ бо шарҳи ҳар қисм мавҷуданд.</p>
+          </div>
+          <div class="ob-guide-step">
+            <h4>4. Саволҳо ва натиҷаҳо</h4>
+            <p>Пас аз таҷриба ба саволҳои назоратӣ ҷавоб диҳед. Ҳар қисм аз 1 то 3 ситора, хол, медал ва тавсия медиҳад. Натиҷаҳо бе интернет дар дастгоҳи шумо нигоҳ дошта мешаванд.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="core/config.js"></script>
+  <script src="core/catalog.js"></script>
+  <script src="core/storage.js"></script>
+  <script src="core/rewards.js"></script>
+  <script src="core/audio.js"></script>
+  <script src="core/bridge.js"></script>
+  <script src="core/glossary.js"></script>
+  <script src="core/messages.js"></script>
+  <script src="core/app.js"></script>
+</body>
+</html>

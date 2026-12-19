@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ДНК ва ирсият — Олами биология</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <style>
+    .dn-base{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;font-weight:900;font-size:16px;margin:2px;color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+    .dn-a{background:#ef4444}.dn-t{background:#3b82f6}.dn-g{background:#16a34a}.dn-c{background:#f59e0b}.dn-q{background:#94a3b8;cursor:pointer;transition:transform .12s}
+    .dn-q:hover{transform:scale(1.15)}
+    .dn-strand{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px 0}
+    .dn-pair{display:flex;flex-direction:column;align-items:center;margin:0 3px}
+    .dn-run{width:16px;height:4px;background:#cbd5e1;border-radius:2px;margin:1px 0}
+    .mn-grid{display:grid;grid-template-columns:60px 1fr 1fr;gap:6px;max-width:340px;margin:10px auto}
+    .mn-cell{background:#fff;border:2px solid #d1fae5;border-radius:10px;padding:10px 6px;text-align:center;font-weight:800;font-size:15px}
+    .mn-head{background:#059669;color:#fff}
+    .mn-off{min-height:44px}
+  </style>
+</head>
+<body>
+  <div id="obsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="obs-stage">
+
+    <div class="obs-hud">
+      <div class="obs-hud-pills">
+        <div class="obs-pill" id="dnkStatus">🧬 Омода аст</div>
+        <div class="obs-pill" id="dnkProgress">Пешрафт: 0</div>
+      </div>
+      <div class="lb-mode-wrap" id="dnkModes">
+        <button class="lb-mode-btn active" data-mode="dna">🧬 ДНК-ро ҷамъ кун</button>
+        <button class="lb-mode-btn" data-mode="mendel">🌸 Таҷрибаи Мендел</button>
+      </div>
+    </div>
+
+    <details class="obs-card lb-theory" id="dnkTheory">
+      <summary>📖 Мақсад ва назария</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Назарияи ДНК:</strong> ДНК занҷири дукарата аст, ки аз 4 асос иборат аст: <em>А — аденин</em>, <em>Т — тимин</em>, <em>Г — гуанин</em>, <em>Ц — цитозин</em>. Қоидаи ҷуфтшавӣ: <strong>А ҳамеша бо Т, Г ҳамеша бо Ц</strong>!</p>
+        <p><strong>Назарияи ирсият:</strong> Генҳо аломатҳоро (ранг, шакл) муайян мекунанд. Ҳар аллат аз падар ва модар як нусха мегирад. Агар аллели <em>доминантӣ</em> (ҳарфи калон: R) мавҷуд бошад, аломати он нишон дода мешавад; <em>ретсессивӣ</em> (r) танҳо ҳангоми ҷуфт rr нишон дода мешавад.</p>
+      </div>
+    </details>
+
+    <!-- Реҷими ДНК -->
+    <section class="obs-card" id="dnkDnaCard">
+      <div style="text-align:center;font-weight:800;color:#0f766e;margin-bottom:8px;">
+        Риштаи поёнро пур кунед — ҳар асос бо ҷуфти худ (А↔Т, Г↔Ц)!
+      </div>
+      <div id="dnkHelix"></div>
+      <div class="lb-panel" style="justify-content:center;">
+        <button class="obs-primary-btn" data-b="A" style="background:#ef4444;">A</button>
+        <button class="obs-primary-btn" data-b="T" style="background:#3b82f6;">T</button>
+        <button class="obs-primary-btn" data-b="G" style="background:#16a34a;">G</button>
+        <button class="obs-primary-btn" data-b="C" style="background:#f59e0b;">C</button>
+      </div>
+    </section>
+
+    <!-- Реҷими Мендел -->
+    <section class="obs-card" id="dnkMendelCard" style="display:none;">
+      <div style="text-align:center;font-weight:800;color:#0f766e;">
+        Генотипи волидайнро интихоб кунед — наслро ҳисоб мекунем!
+      </div>
+      <div class="lb-panel" style="justify-content:center;">
+        <span class="lb-lbl">Падар:</span>
+        <div class="lb-mode-wrap" id="mnDad">
+          <button class="lb-mode-btn active" data-g="RR">RR (сурх)</button>
+          <button class="lb-mode-btn" data-g="Rr">Rr (сурх)</button>
+          <button class="lb-mode-btn" data-g="rr">rr (сафед)</button>
+        </div>
+      </div>
+      <div class="lb-panel" style="justify-content:center;">
+        <span class="lb-lbl">Модар:</span>
+        <div class="lb-mode-wrap" id="mnMom">
+          <button class="lb-mode-btn" data-g="RR">RR (сурх)</button>
+          <button class="lb-mode-btn active" data-g="Rr">Rr (сурх)</button>
+          <button class="lb-mode-btn" data-g="rr">rr (сафед)</button>
+        </div>
+      </div>
+      <button class="obs-primary-btn" id="mnCross" style="margin:4px auto;display:block;">🌸 Омезишро ҳисоб кун</button>
+      <div class="mn-grid" id="mnGrid"></div>
+      <div id="mnResult" style="text-align:center;font-weight:700;margin-top:6px;"></div>
+      <div id="mnOffspring" style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
+    </section>
+
+    <div class="lb-panel">
+      <button class="obs-primary-btn" id="dnkQuizBtn" style="background:linear-gradient(180deg,#0ea5e9,#0369a1);">❓ Санҷиши дониш</button>
+    </div>
+
+    <section class="obs-card" id="dnkQuizCard" style="display:none;">
+      <div class="obs-pill" id="dnkQuizProg" style="margin-bottom:8px;">Савол: 1 / 5</div>
+      <div id="dnkQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="obs-opt-grid" id="dnkQuizOpts"></div>
+    </section>
+
+    <div class="obs-feedback" id="dnkFeedback">Асосҳо бо ҷуфташонро интихоб кунед: А↔Т ва Г↔Ц!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

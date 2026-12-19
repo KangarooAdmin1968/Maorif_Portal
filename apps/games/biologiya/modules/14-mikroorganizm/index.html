@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Микроорганизмҳо — Олами биология</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+</head>
+<body>
+  <div id="obsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="obs-stage">
+
+    <div class="obs-hud">
+      <div class="obs-hud-pills">
+        <div class="obs-pill" id="moStatus">🦠 Омода аст</div>
+        <div class="obs-pill" id="moGerms">Микробҳо: 0</div>
+      </div>
+      <div class="lb-mode-wrap" id="moModes">
+        <button class="lb-mode-btn active" data-mode="learn">🔍 Омӯзиш</button>
+        <button class="lb-mode-btn" data-mode="spread">🧼 Таҷрибаи паҳншавӣ</button>
+      </div>
+    </div>
+
+    <details class="obs-card lb-theory" id="moTheory">
+      <summary>📖 Мақсад ва назария</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Назария:</strong> Микроорганизмҳо ниҳоят хурданд ва бо чашми оддӣ дида намешаванд. <em>Бактерияҳо</em> — ҳуҷайраҳои якҳуҷайравӣ (барои ҳозима фоиданок, барои беморӣ зараровар); <em>вирусҳо</em> — ҳатто ҳуҷайра нестанд, танҳо дар ҳуҷайраи зинда зиёд мешаванд; <em>занбӯруғҳо</em> — хамир, мӯйсарк ва занбӯруғҳои калонро ташкил мекунанд.</p>
+        <p><strong>Гигиена:</strong> Шустани даст бо собун микробҳоро тақрибан 95–99% кам мекунад — ин муҳимтарин роҳи пешгирӣ!</p>
+        <p><strong>Қадамҳо:</strong> Аввал шаклҳоро пахш кунед ва омӯзед; сипас дар таҷриба микробҳоро паҳн кунед ва бишӯед!</p>
+      </div>
+    </details>
+
+    <!-- Реҷими омӯзиш -->
+    <section class="obs-card" id="moLearnCard">
+      <div class="exp-wrap">
+        <div class="exp-scene" id="moScene">
+          <svg viewBox="0 0 400 300" role="img" aria-label="Микроорганизмҳо">
+            <g data-part="bacteria">
+              <line x1="60" y1="80" x2="140" y2="80" stroke="#0ea5e9" stroke-width="16" stroke-linecap="round"/>
+              <line x1="60" y1="80" x2="140" y2="80" stroke="#0369a1" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 6"/>
+              <path d="M60 80 q-18 -14 -10 -28" stroke="#0ea5e9" stroke-width="3" fill="none"/>
+              <path d="M60 80 q-20 6 -28 -4" stroke="#0ea5e9" stroke-width="3" fill="none"/>
+            </g>
+            <g data-part="virus">
+              <circle cx="300" cy="80" r="26" fill="#a78bfa" stroke="#6d28d9" stroke-width="3"/>
+              <g stroke="#6d28d9" stroke-width="4" stroke-linecap="round">
+                <line x1="300" y1="46" x2="300" y2="30"/><line x1="300" y1="114" x2="300" y2="130"/>
+                <line x1="266" y1="80" x2="250" y2="80"/><line x1="334" y1="80" x2="350" y2="80"/>
+                <line x1="276" y1="56" x2="264" y2="44"/><line x1="324" y1="56" x2="336" y2="44"/>
+                <line x1="276" y1="104" x2="264" y2="116"/><line x1="324" y1="104" x2="336" y2="116"/>
+              </g>
+              <circle cx="292" cy="74" r="5" fill="#ede9fe"/>
+              <circle cx="308" cy="88" r="5" fill="#ede9fe"/>
+            </g>
+            <g data-part="fungus">
+              <circle cx="90" cy="215" r="20" fill="#fdba74" stroke="#c2410c" stroke-width="3"/>
+              <circle cx="140" cy="230" r="15" fill="#fdba74" stroke="#c2410c" stroke-width="3"/>
+              <circle cx="115" cy="195" r="12" fill="#fdba74" stroke="#c2410c" stroke-width="3"/>
+            </g>
+            <g data-part="amoeba">
+              <path d="M250 200 q40 -30 80 -5 q30 20 10 45 q-20 25 -60 15 q-45 -10 -30 -55z" fill="#86efac" stroke="#16a34a" stroke-width="3"/>
+              <circle cx="290" cy="225" r="10" fill="#16a34a"/>
+              <circle cx="330" cy="215" r="4" fill="#dcfce7"/>
+              <circle cx="265" cy="235" r="4" fill="#dcfce7"/>
+            </g>
+          </svg>
+        </div>
+        <div class="exp-info">
+          <div class="exp-info-name" id="moName">Микробро интихоб кунед</div>
+          <div class="exp-info-role" id="moRole"></div>
+          <div class="exp-info-desc" id="moDesc">Бактерия, вирус, занбӯруғ ё амёбаро пахш кунед.</div>
+          <div class="exp-found" id="moFoundTxt"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Реҷими таҷриба -->
+    <section class="obs-card" id="moSpreadCard" style="display:none;padding:8px;">
+      <canvas id="moCanvas" class="lb-canvas" width="440" height="330" style="border-radius:14px;background:#fde8d8;"></canvas>
+      <div class="lb-panel" style="margin-top:8px;">
+        <button class="obs-primary-btn" id="moDirtyBtn">🤚 Дастро касиф кун</button>
+        <button class="obs-primary-btn" id="moWaterBtn" style="background:linear-gradient(180deg,#38bdf8,#0369a1);">💦 Бо об бишӯ</button>
+        <button class="obs-primary-btn" id="moSoapBtn" style="background:linear-gradient(180deg,#4ade80,#15803d);">🧼 Бо собун бишӯ</button>
+      </div>
+    </section>
+
+    <div class="lb-panel">
+      <button class="obs-primary-btn" id="moQuizBtn" style="background:linear-gradient(180deg,#0ea5e9,#0369a1);">❓ Санҷиши дониш</button>
+    </div>
+
+    <section class="obs-card" id="moQuizCard" style="display:none;">
+      <div class="obs-pill" id="moQuizProg" style="margin-bottom:8px;">Савол: 1 / 5</div>
+      <div id="moQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="obs-opt-grid" id="moQuizOpts"></div>
+    </section>
+
+    <div class="obs-feedback" id="moFeedback">Микробҳоро пахш кунед ва омӯзед — баъд таҷрибаи шустанро бинед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/explore.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

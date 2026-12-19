@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Микроскопи виртуалӣ — Олами биология</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+</head>
+<body>
+  <div id="obsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="obs-stage">
+
+    <div class="obs-hud">
+      <div class="obs-hud-pills">
+        <div class="obs-pill" id="mkStatus">🔬 Омода аст</div>
+        <div class="obs-pill" id="mkZoom">40×</div>
+        <div class="obs-pill" id="mkSample">Намуна: пиёз</div>
+      </div>
+    </div>
+
+    <details class="obs-card lb-theory" id="mkTheory">
+      <summary>📖 Мақсад ва назария</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> бо микроскопи виртуалӣ намунаҳои гуногунро мушоҳида кунем.</p>
+        <p><strong>Назария:</strong> Микроскоп объектҳои хурдро калон карда нишон медиҳад. <em>Калонкунӣ</em> — ҳосили калонкунии окуляр × объектив (40×, 100×, 400×). <em>Фокус</em> бояд танзим шавад, то тасвир равшан бинем. Намуна бояд борик ва шаффоф бошад!</p>
+        <p><strong>Қадамҳо:</strong> Намунаро интихоб кунед, калонкунӣ ва фокусро тағйир диҳед ва қисмҳоро бинед.</p>
+      </div>
+    </details>
+
+    <section class="obs-card" style="padding:8px;">
+      <canvas id="mkCanvas" class="lb-canvas" width="440" height="330" style="border-radius:14px;background:#0b1220;"></canvas>
+    </section>
+
+    <div class="lb-panel" style="flex-wrap:wrap;gap:8px;">
+      <span class="lb-lbl">Намуна:</span>
+      <div class="lb-mode-wrap" id="mkSamples">
+        <button class="lb-mode-btn active" data-s="piyoz">🧅 Пиёз</button>
+        <button class="lb-mode-btn" data-s="barg">🍃 Барг</button>
+        <button class="lb-mode-btn" data-s="xun">🩸 Хун</button>
+        <button class="lb-mode-btn" data-s="mikrob">🦠 Микробҳо</button>
+      </div>
+    </div>
+
+    <div class="lb-panel">
+      <span class="lb-lbl">Калонкунӣ:</span>
+      <input type="range" class="lb-slider" id="mkZoomR" min="40" max="400" step="20" value="40">
+      <span class="lb-val" id="mkZoomVal">40×</span>
+    </div>
+    <div class="lb-panel">
+      <span class="lb-lbl">Фокус:</span>
+      <input type="range" class="lb-slider" id="mkFocus" min="0" max="100" step="1" value="50">
+      <span class="lb-val" id="mkFocusVal">50%</span>
+      <span class="lb-lbl">Равшанӣ:</span>
+      <input type="range" class="lb-slider" id="mkLight" min="20" max="100" step="5" value="80">
+      <span class="lb-val" id="mkLightVal">80%</span>
+    </div>
+
+    <div class="lb-panel">
+      <button class="obs-primary-btn" id="mkTaskBtn">🔎 Вазифаи мушоҳида</button>
+      <button class="obs-primary-btn" id="mkQuizBtn" style="background:linear-gradient(180deg,#0ea5e9,#0369a1);">❓ Санҷиш</button>
+    </div>
+
+    <section class="obs-card" id="mkQuizCard" style="display:none;">
+      <div class="obs-pill" id="mkQuizProg" style="margin-bottom:8px;">Савол: 1 / 5</div>
+      <div id="mkQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="obs-opt-grid" id="mkQuizOpts"></div>
+    </section>
+
+    <div class="obs-feedback" id="mkFeedback">Намуна интихоб кунед ва фокусро танзим намоед — тасвир бояд равшан шавад!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

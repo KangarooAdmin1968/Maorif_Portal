@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Муҳити зист — Олами биология</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <style>
+    .mz-animal{font-size:80px;text-align:center;margin:8px 0;}
+    .mz-habs{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;}
+    .mz-hab{
+      border:2px solid var(--obs-border);background:var(--obs-card-2);
+      border-radius:16px;padding:14px 8px;cursor:pointer;text-align:center;
+      font-family:inherit;color:var(--obs-text);transition:.14s;
+    }
+    .mz-hab:hover{transform:translateY(-2px);border-color:var(--obs-primary);}
+    .mz-hab .em{font-size:40px;}
+    .mz-hab .nm{font-size:13px;font-weight:800;margin-top:5px;}
+    .mz-hab.ok{background:var(--obs-good);color:#fff;border-color:var(--obs-good);}
+    .mz-hab.no{background:var(--obs-bad);color:#fff;border-color:var(--obs-bad);}
+    .mz-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;}
+    .mz-fact{background:var(--obs-card-2);border:1px solid var(--obs-border);border-radius:14px;padding:12px;font-size:13px;line-height:1.5;}
+  </style>
+</head>
+<body>
+  <div id="obsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="obs-stage">
+
+    <div class="obs-hud">
+      <div class="obs-hud-pills">
+        <div class="obs-pill" id="mzStatus">🏞️ Омода аст</div>
+        <div class="obs-pill" id="mzProg">Ҳайвон: —</div>
+        <div class="obs-pill" id="mzScore">✅ 0  ❌ 0</div>
+      </div>
+      <div class="lb-mode-wrap">
+        <button class="lb-mode-btn active" data-mode="game">🎮 Бозӣ</button>
+        <button class="lb-mode-btn" data-mode="learn">📚 Омӯзиш</button>
+      </div>
+    </div>
+
+    <details class="obs-card lb-theory" id="mzTheory">
+      <summary>📖 Мақсад ва назария</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> муҳити зисти ҳайвонотро муайян кунем ва фаҳмем, ки чаро ҳар ҳайвон ба муҳити худ мутобиқ шудааст.</p>
+        <p><strong>Назария:</strong> <em>Муҳити зист</em> — ҷое, ки организм дар он зиндагӣ мекунад. Ҳар ҳайвон ба муҳити худ мутобиқ шудааст: моҳӣ дар об, саг дар кӯҳ, гов дар хона зиндагӣ наметавонад — ҳар куҷо шарти махсус дорад!</p>
+        <p><strong>Қадамҳо:</strong> Ҳайвонро бинед ва муҳити зисти дурусташро пахш кунед.</p>
+      </div>
+    </details>
+
+    <section class="obs-card" id="mzGameCard">
+      <div style="text-align:center;font-size:15px;font-weight:800;color:var(--obs-muted);">Ин ҳайвон дар куҷо зиндагӣ мекунад?</div>
+      <div class="mz-animal" id="mzAnimal">🦁</div>
+      <div style="text-align:center;font-size:20px;font-weight:900;margin-bottom:12px;" id="mzAnimalName">Шер</div>
+      <div class="mz-habs" id="mzHabs"></div>
+    </section>
+
+    <section class="obs-card" id="mzLearnCard" style="display:none;">
+      <div class="ob-sec-title" style="font-size:16px;margin-bottom:10px;">🏞️ Муҳити зист чист?</div>
+      <div class="mz-facts">
+        <div class="mz-fact">🌲 <strong>Ҷангал:</strong> дарахтҳо, соя, меваҳо — шер, гург, паррандаҳо ин ҷо шикор мекунанд.</div>
+        <div class="mz-fact">🏜️ <strong>Саҳро:</strong> кам об, гарм — уштур, мор, калтакалос ба камӣ одат кардаанд.</div>
+        <div class="mz-fact">💧 <strong>Об (кӯл, дарё):</strong> моҳӣ, қурбоқа, обонок — аласто ё пӯст нафас мегирад.</div>
+        <div class="mz-fact">⛰️ <strong>Кӯҳ:</strong> бебр, ҷайрон, уқоб — ба баландӣ ва сардӣ мутобиқанд.</div>
+        <div class="mz-fact">🏠 <strong>Хона/хоҷагӣ:</strong> гов, мурғ, гурба, саг — одамон онҳоро мепарваранд.</div>
+        <div class="mz-fact">🌍 <strong>Ҳифзи табиат:</strong> муҳити зистро ифлос накунем — ҳар ҳайвон ҷои худро дорад!</div>
+      </div>
+    </section>
+
+    <section class="obs-card" id="mzQuizCard" style="display:none;">
+      <div class="obs-pill" id="mzQuizProg" style="margin-bottom:8px;">Савол: 1 / 5</div>
+      <div id="mzQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="obs-opt-grid" id="mzQuizOpts"></div>
+    </section>
+
+    <div class="lb-panel">
+      <button class="obs-primary-btn" id="mzQuizBtn" style="background:linear-gradient(180deg,#0ea5e9,#0369a1);">❓ Саволҳои назоратӣ</button>
+    </div>
+
+    <div class="obs-feedback" id="mzFeedback">Ҳайвонро ба муҳити зисташ ҷойгир кунед!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/sim-core.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

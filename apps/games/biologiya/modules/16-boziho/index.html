@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Бозиҳои биологӣ — Олами биология</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css">
+  <style>
+    .bz-emoji{font-size:72px;text-align:center;margin:10px 0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.15))}
+    .bz-q{text-align:center;font-size:17px;font-weight:800;color:#0f766e;min-height:44px}
+  </style>
+</head>
+<body>
+  <div id="obsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="obs-stage">
+
+    <div class="obs-hud">
+      <div class="obs-hud-pills">
+        <div class="obs-pill" id="bzStatus">🎮 Омода аст</div>
+        <div class="obs-pill" id="bzScore">Ҳол: 0/0</div>
+        <div class="obs-pill" id="bzRound">Давр: —</div>
+      </div>
+      <div class="lb-mode-wrap" id="bzGames">
+        <button class="lb-mode-btn active" data-g="animal">🦁 Ҳайвонро ёб</button>
+        <button class="lb-mode-btn" data-g="habitat">🏠 Куҷо зиндагӣ?</button>
+        <button class="lb-mode-btn" data-g="plant">🌱 Растаниро шинос</button>
+      </div>
+    </div>
+
+    <details class="obs-card lb-theory" id="bzTheory">
+      <summary>📖 Дастур</summary>
+      <div style="margin-top:10px;">
+        <p>Бозии дилхоҳро интихоб кунед. Ҳар бозӣ 8 давр дорад — ҳар ҷавоби дуруст хол меорад!</p>
+        <p><strong>🦁 Ҳайвонро ёб:</strong> нишонаи ҳайвонро бинед ва номашро интихоб кунед.<br>
+        <strong>🏠 Куҷо зиндагӣ:</strong> муҳити зисти ҳайвонро пайдо кунед.<br>
+        <strong>🌱 Растаниро шинос:</strong> растаниро аз нишонааш шиносед.</p>
+      </div>
+    </details>
+
+    <section class="obs-card" id="bzPlayCard">
+      <div class="bz-q" id="bzQ">Бозӣ оғоз мешавад…</div>
+      <div class="bz-emoji" id="bzEmoji">🦁</div>
+      <div class="obs-opt-grid" id="bzOpts"></div>
+    </section>
+
+    <section class="obs-card" id="bzEndCard" style="display:none;text-align:center;padding:26px;">
+      <div style="font-size:44px;" id="bzEndEmoji">🏆</div>
+      <div style="font-size:18px;font-weight:800;margin:6px 0;" id="bzEndTxt"></div>
+      <button class="obs-primary-btn" id="bzAgainBtn">🔄 Боз бозӣ кун</button>
+    </section>
+
+    <div class="obs-feedback" id="bzFeedback">Бозиро интихоб кунед — 8 давр пеш роҳ!</div>
+  </main>
+
+  <script src="../../core/config.js"></script>
+  <script src="../../core/catalog.js"></script>
+  <script src="../../core/storage.js"></script>
+  <script src="../../core/rewards.js"></script>
+  <script src="../../core/audio.js"></script>
+  <script src="../../core/bridge.js"></script>
+  <script src="../shared/quiz.js"></script>
+  <script src="../shared/lab-shell.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

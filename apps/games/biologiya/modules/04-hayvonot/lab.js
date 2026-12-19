@@ -89,7 +89,7 @@
   function showAnimal(a){
     global.OBAudio.pop(3);
     const d = $("hvDetail");
-    d.style.display = "";
+    d.style.display = "block";
     d.innerHTML = `
       <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;">
         <div style="font-size:64px;">${a.e}</div>

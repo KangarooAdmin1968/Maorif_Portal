@@ -23,10 +23,11 @@
         ["🎵 Суруд", "«Суруди миллӣ» — шеъри Гулназар Келдӣ"],
         ["💡 Донистанӣ", "Рамзҳо нишонаи соҳибистиқлолӣ ва ифтихори миллатанд."]
       ] },
-    { id: "rahmon", em: "👤", nm: "Эмомалӣ Раҳмон", yr: "президент аз 1994",
+    { id: "rahmon", em: "👤", img: "../../assets/img/rahmon.jpg", nm: "Эмомалӣ Раҳмон", yr: "президент аз 1994",
       rows: [
         ["📅 Сана", "16 ноябри 1994 — аввалин интихоб"],
-        ["💡 Донистанӣ", "Пешвои миллат — раҳбари давраи истиқлолият; сулҳ, ваҳдат ва рушдро таъмин кард."]
+        ["💡 Донистанӣ", "Пешвои миллат — раҳбари давраи истиқлолият; сулҳ, ваҳдат ва рушдро таъмин кард."],
+        ["📷 Сурат", "Wikimedia Commons — kremlin.ru, CC BY 4.0"]
       ] },
     { id: "norak", em: "⚡", nm: "Норак ва Роғун", yr: "1961 — ҳоло",
       rows: [
@@ -77,7 +78,10 @@
     for(const it of ITEMS){
       const c = document.createElement("div");
       c.className = "in-card";
-      c.innerHTML = `<div class="em">${it.em}</div><div class="nm">${it.nm}</div><div class="yr">${it.yr}</div>`;
+      const icon = it.img
+        ? `<img src="${it.img}" alt="${it.nm}" loading="lazy" style="width:52px;height:66px;object-fit:cover;border-radius:8px;">`
+        : `<div class="em">${it.em}</div>`;
+      c.innerHTML = `${icon}<div class="nm">${it.nm}</div><div class="yr">${it.yr}</div>`;
       c.onclick = () => showItem(it);
       g.appendChild(c);
     }
@@ -88,7 +92,9 @@
     let rows = it.rows.map(r => `<div style="margin-top:6px;"><strong>${r[0]}</strong> ${r[1]}</div>`).join("");
     d.innerHTML = `
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-        <div style="font-size:56px;">${it.em}</div>
+        ${it.img
+          ? `<img src="${it.img}" alt="${it.nm}" style="width:84px;height:106px;object-fit:cover;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.18);">`
+          : `<div style="font-size:56px;">${it.em}</div>`}
         <div>
           <div style="font-size:20px;font-weight:900;">${it.nm}</div>
           <div style="font-size:13px;font-weight:700;color:var(--ots-muted);">${it.yr}</div>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Роҳи Абрешим — Олами таърих</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css?v=20261219h">
+  <style>
+    .sr-detail{background:var(--ots-card-2);border:1px solid var(--ots-border);border-radius:16px;padding:14px;display:none;}
+    .sr-goods{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+    .sr-good{background:#fef3c7;border:1px solid #e3d0a5;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;color:#7a6a4a;}
+  </style>
+</head>
+<body>
+  <div id="otsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="ots-stage">
+
+    <div class="ots-hud">
+      <div class="ots-hud-pills">
+        <div class="ots-pill" id="srStatus">🐪 Харита</div>
+        <div class="ots-pill" id="srScore">Хол: —</div>
+      </div>
+      <div class="lb-mode-wrap">
+        <button class="lb-mode-btn active" data-mode="map">🗺️ Харита</button>
+        <button class="lb-mode-btn" data-mode="quiz">📝 Тест</button>
+      </div>
+    </div>
+
+    <details class="ots-card lb-theory" id="srTheory" open>
+      <summary>📖 Мақсад ва назария</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> Роҳи бузурги Абрешим ва нақши Осиёи Марказӣ дар онро омӯзем.</p>
+        <p><strong>Назария:</strong> Роҳи Абрешим роҳи қадими тиҷоратӣ аз Чин то Аврупо буд — зиёда аз 6000 км. Аз асрҳои II п.м. то XV м. абрешим, зар, гаҳоҷираҳо ва дигар молҳо мегузаштанд. Маркази он — Суғд ва шаҳрҳои Бухоро, Самарқанд буд. Ин роҳ на танҳо мол, балки илм, дин ва фарҳанг низ мебурд.</p>
+        <p><strong>Қадамҳо:</strong> Доираҳои шаҳрҳоро дар харита пахш кунед ва дар бораи ҳар як маълумот гиред.</p>
+      </div>
+    </details>
+
+    <section class="ots-card" id="srMapCard">
+      <canvas class="lb-canvas" id="srCanvas" width="900" height="430" style="border-radius:12px;background:linear-gradient(160deg,#f5ecd7,#efe3c4);"></canvas>
+      <div class="sr-detail" id="srDetail" style="margin-top:12px;"></div>
+      <div class="sr-goods" id="srGoods"></div>
+    </section>
+
+    <section class="ots-card" id="srQuizCard" style="display:none;">
+      <div class="ots-pill" id="srQuizProg" style="margin-bottom:8px;">Савол: 1 / 8</div>
+      <div id="srQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="ots-opt-grid" id="srQuizOpts"></div>
+    </section>
+
+    <div class="ots-feedback" id="srFeedback">Шаҳрҳоро дар харита пахш кунед — ҳар нуқта ҳикояти худро дорад!</div>
+  </main>
+
+  <script src="../../core/config.js?v=20261219h"></script>
+  <script src="../../core/catalog.js?v=20261219h"></script>
+  <script src="../../core/storage.js?v=20261219h"></script>
+  <script src="../../core/rewards.js?v=20261219h"></script>
+  <script src="../../core/audio.js?v=20261219h"></script>
+  <script src="../../core/bridge.js?v=20261219h"></script>
+  <script src="../shared/quiz.js?v=20261219h"></script>
+  <script src="../shared/lab-shell.js?v=20261219h"></script>
+  <script src="lab.js?v=20261219h"></script>
+</body>
+</html>

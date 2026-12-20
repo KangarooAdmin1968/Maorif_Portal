@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сарчашмаҳои таърихӣ — Олами таърих</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css?v=20261219h">
+  <style>
+    .sc-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;}
+    .sc-card{background:var(--ots-card-2);border:2px solid var(--ots-border);border-radius:16px;padding:12px;text-align:center;cursor:pointer;transition:.14s;}
+    .sc-card:hover{transform:translateY(-3px);border-color:var(--ots-primary);}
+    .sc-card .em{font-size:42px;line-height:1;}
+    .sc-card .nm{font-weight:900;font-size:14.5px;margin-top:6px;}
+    .sc-card .yr{font-size:11px;font-weight:700;color:var(--ots-muted);margin-top:2px;}
+    .sc-detail{background:var(--ots-card-2);border:1px solid var(--ots-border);border-radius:16px;padding:14px;display:none;}
+    .sc-item-big{font-size:56px;text-align:center;margin:8px 0;}
+    .sc-sort-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
+    .sc-sort-btns .ots-opt{flex:1 1 180px;}
+  </style>
+</head>
+<body>
+  <div id="otsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="ots-stage">
+
+    <div class="ots-hud">
+      <div class="ots-hud-pills">
+        <div class="ots-pill" id="scStatus">📜 Шиносоӣ</div>
+        <div class="ots-pill" id="scScore">Хол: —</div>
+      </div>
+      <div class="lb-mode-wrap">
+        <button class="lb-mode-btn active" data-mode="explore">🔍 Шиносоӣ</button>
+        <button class="lb-mode-btn" data-mode="sort">🗂️ Ҷудо кун</button>
+        <button class="lb-mode-btn" data-mode="quiz">📝 Тест</button>
+      </div>
+    </div>
+
+    <details class="ots-card lb-theory" id="scTheory" open>
+      <summary>📖 Мақсад ва назария</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> омӯзем, ки сарчашмаҳои таърихӣ чӣанд ва чӣ тавр мо аз онҳо гузаштаро фаҳмем.</p>
+        <p><strong>Назария:</strong> <em>Сарчашмаи аввалия</em> — асари ҳамон давра: ҳуҷҷат, танга, катиба, мактуб. <em>Сарчашмаи дуюмдараҷа</em> — таҳқиқоти баъдӣ: китоби таърих, мақола. Муҳаққиқ ҳамеша мепурсад: ин кай навишта шуд, кӣ навиштааст ва чӣ мақсад дошт?</p>
+      </div>
+    </details>
+
+    <section class="ots-card" id="scExploreCard">
+      <div class="sc-card-grid" id="scGrid"></div>
+      <div class="sc-detail" id="scDetail" style="margin-top:12px;"></div>
+    </section>
+
+    <section class="ots-card" id="scSortCard" style="display:none;">
+      <div class="ots-pill" id="scSortProg" style="margin-bottom:8px;">Сарчашма: 1 / 8</div>
+      <div class="sc-item-big" id="scSortEm">📜</div>
+      <div style="text-align:center;font-size:18px;font-weight:900;margin-bottom:12px;" id="scSortName">—</div>
+      <div style="text-align:center;font-size:13px;color:var(--ots-muted);margin-bottom:12px;" id="scSortDesc"></div>
+      <div class="sc-sort-btns" id="scSortOpts"></div>
+    </section>
+
+    <section class="ots-card" id="scQuizCard" style="display:none;">
+      <div class="ots-pill" id="scQuizProg" style="margin-bottom:8px;">Савол: 1 / 8</div>
+      <div id="scQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="ots-opt-grid" id="scQuizOpts"></div>
+    </section>
+
+    <div class="ots-feedback" id="scFeedback">Сарчашмаи дилхоҳро пахш кунед ва бифаҳмед, ки аз гузашта чӣ мегӯяд!</div>
+  </main>
+
+  <script src="../../core/config.js?v=20261219h"></script>
+  <script src="../../core/catalog.js?v=20261219h"></script>
+  <script src="../../core/storage.js?v=20261219h"></script>
+  <script src="../../core/rewards.js?v=20261219h"></script>
+  <script src="../../core/audio.js?v=20261219h"></script>
+  <script src="../../core/bridge.js?v=20261219h"></script>
+  <script src="../shared/quiz.js?v=20261219h"></script>
+  <script src="../shared/lab-shell.js?v=20261219h"></script>
+  <script src="lab.js?v=20261219h"></script>
+</body>
+</html>

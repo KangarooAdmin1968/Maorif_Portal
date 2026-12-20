@@ -1,0 +1,327 @@
+:root{
+  --ot-bg: linear-gradient(160deg,#fdf6e3 0%,#fffbeb 55%,#f5ecd7 100%);
+  --ot-surface: #fffdf7;
+  --ot-surface-2: #faf3e0;
+  --ot-border: #e3d0a5;
+  --ot-text: #3f2f14;
+  --ot-muted: #7a6a4a;
+  --ot-primary: #b45309;
+  --ot-primary-dark: #92400e;
+  --ot-accent: #d97706;
+  --ot-success: #65a30d;
+  --ot-danger: #b91c1c;
+  --ot-radius: 20px;
+  --ot-shadow: 0 10px 28px rgba(63,47,20,.12);
+}
+
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+html,body.ot-body{max-width:100%;overflow-x:hidden;}
+body.ot-body{
+  font-family:"Segoe UI","Trebuchet MS",Arial,sans-serif;
+  background:var(--ot-bg);
+  color:var(--ot-text);
+  min-height:100vh;
+  line-height:1.45;
+}
+
+.ot-wrap{max-width:1160px;margin:0 auto;padding:14px 16px 36px;}
+.ot-wrap > *{min-width:0;}
+
+/* Сарлавҳа */
+.ot-header{
+  background:var(--ot-surface);
+  border:2px solid var(--ot-border);
+  border-radius:var(--ot-radius);
+  padding:16px 20px;
+  box-shadow:var(--ot-shadow);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
+  margin-bottom:14px;
+}
+.ot-brand{display:flex;align-items:center;gap:14px;}
+.ot-logo{
+  width:56px;height:56px;border-radius:16px;
+  background:linear-gradient(135deg,var(--ot-primary),#84cc16 65%,var(--ot-accent));
+  display:flex;align-items:center;justify-content:center;
+  font-size:30px;color:#fff;box-shadow:0 6px 14px rgba(0,0,0,.15);
+  flex:0 0 auto;
+}
+.ot-title{font-size:clamp(21px,4vw,30px);font-weight:900;letter-spacing:.3px;color:var(--ot-text);}
+.ot-slogan{font-size:clamp(13px,2.5vw,15px);color:var(--ot-muted);font-weight:600;}
+
+.ot-top-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.ot-btn{
+  border:2px solid var(--ot-border);background:var(--ot-surface-2);color:var(--ot-text);
+  font-family:inherit;font-weight:700;font-size:14px;
+  border-radius:12px;padding:9px 14px;cursor:pointer;touch-action:manipulation;
+  display:inline-flex;align-items:center;gap:6px;
+  transition:transform .12s,background .15s,border-color .15s;
+}
+.ot-btn:hover{border-color:var(--ot-primary);}
+.ot-btn:active{transform:scale(.97);}
+.ot-btn-primary{
+  background:linear-gradient(180deg,var(--ot-primary),var(--ot-primary-dark));
+  color:#fff;border-color:transparent;
+  box-shadow:0 4px 0 rgba(0,0,0,.18);
+}
+.ot-btn-primary:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18);}
+
+/* Омори мухтасар */
+.ot-stats-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+.ot-stat-card{
+  background:var(--ot-surface);border:2px solid var(--ot-border);
+  border-radius:16px;padding:12px 14px;box-shadow:var(--ot-shadow);
+  display:flex;align-items:center;gap:10px;
+}
+.ot-stat-ico{font-size:26px;}
+.ot-stat-val{font-size:20px;font-weight:900;color:var(--ot-text);}
+.ot-stat-lbl{font-size:12px;color:var(--ot-muted);font-weight:600;}
+
+/* Паёми устод */
+.ot-mentor-card{
+  background:var(--ot-surface);border:2px solid var(--ot-border);
+  border-left:6px solid var(--ot-accent);
+  border-radius:var(--ot-radius);padding:12px 16px;box-shadow:var(--ot-shadow);
+  margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.ot-mentor-main{display:flex;align-items:center;gap:12px;min-width:0;}
+.ot-mentor-ico{
+  width:44px;height:44px;border-radius:13px;flex:0 0 auto;
+  background:var(--ot-surface-2);border:1px solid var(--ot-border);
+  display:flex;align-items:center;justify-content:center;font-size:24px;
+}
+.ot-mentor-label{font-size:12.5px;font-weight:800;color:var(--ot-primary);letter-spacing:.2px;margin-bottom:2px;}
+.ot-mentor-text{font-size:clamp(14px,2.8vw,16.5px);font-weight:700;color:var(--ot-text);line-height:1.4;}
+.ot-mentor-btn{flex:0 0 auto;white-space:nowrap;}
+
+/* Қисмҳо */
+.ot-section{
+  background:var(--ot-surface);border:2px solid var(--ot-border);
+  border-radius:var(--ot-radius);padding:16px 18px;
+  box-shadow:var(--ot-shadow);margin-bottom:14px;
+}
+.ot-sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+.ot-sec-title{font-size:clamp(17px,3vw,21px);font-weight:800;}
+
+/* Ҷустуҷӯ */
+.ot-search-box{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.ot-search{
+  flex:1;font-family:inherit;font-size:15px;font-weight:600;
+  border:2px solid var(--ot-border);background:var(--ot-surface-2);color:var(--ot-text);
+  border-radius:13px;padding:11px 14px;outline:none;min-width:0;
+}
+.ot-search:focus{border-color:var(--ot-primary);}
+
+/* Гурӯҳҳои синфҳо */
+.ot-groups{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;}
+.ot-group-card{
+  border:2px solid var(--ot-border);background:var(--ot-surface-2);
+  border-radius:16px;padding:12px 14px;cursor:pointer;text-align:left;
+  font-family:inherit;color:var(--ot-text);
+  transition:transform .12s,border-color .15s,box-shadow .15s;
+}
+.ot-group-card:hover{transform:translateY(-2px);border-color:var(--ot-primary);}
+.ot-group-card.active{
+  border-color:var(--ot-primary);
+  background:linear-gradient(160deg,var(--ot-surface),var(--ot-surface-2));
+  box-shadow:0 0 0 3px rgba(22,163,74,.18);
+}
+.ot-group-badge{font-size:12px;font-weight:700;color:var(--ot-primary);margin-bottom:3px;}
+.ot-group-name{font-size:17px;font-weight:900;margin-bottom:2px;}
+.ot-group-sub{font-size:12px;color:var(--ot-muted);}
+
+.ot-grades-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:10px;}
+.ot-grade-lbl{font-size:14px;font-weight:800;color:var(--ot-muted);margin-right:4px;}
+.ot-grade-btn{
+  min-width:44px;height:40px;border-radius:12px;
+  border:2px solid var(--ot-border);background:var(--ot-surface-2);
+  color:var(--ot-text);font-family:inherit;font-weight:800;font-size:15px;
+  cursor:pointer;transition:all .12s;
+}
+.ot-grade-btn.active{
+  background:var(--ot-primary);color:#fff;border-color:var(--ot-primary);
+  box-shadow:0 4px 12px rgba(22,163,74,.3);
+}
+
+.ot-topics-box{background:var(--ot-surface-2);border:1px dashed var(--ot-border);border-radius:14px;padding:10px 12px;}
+.ot-topics-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.ot-topic-chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--ot-surface);border:1px solid var(--ot-border);color:var(--ot-text);}
+.ot-note{font-size:11.5px;color:var(--ot-muted);margin-top:8px;}
+
+/* Табҳо */
+.ot-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.ot-tab{
+  border:2px solid var(--ot-border);background:var(--ot-surface);
+  color:var(--ot-text);font-family:inherit;font-weight:800;font-size:14px;
+  border-radius:14px;padding:9px 15px;cursor:pointer;transition:all .12s;
+}
+.ot-tab.active{background:var(--ot-primary);color:#fff;border-color:var(--ot-primary);}
+
+/* Филтрҳо ва категорияҳо */
+.ot-filter-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;}
+.ot-diff-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.ot-diff-btn{
+  border:2px solid var(--ot-border);background:var(--ot-surface-2);
+  color:var(--ot-text);font-family:inherit;font-weight:700;font-size:13px;
+  border-radius:10px;padding:6px 11px;cursor:pointer;
+}
+.ot-diff-btn.active{background:var(--ot-accent);color:#3b2f00;border-color:var(--ot-accent);}
+
+.ot-cats{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;}
+.ot-cat-chip{
+  border:2px solid var(--ot-border);background:var(--ot-surface-2);
+  color:var(--ot-text);font-family:inherit;font-weight:800;font-size:13px;
+  border-radius:999px;padding:7px 13px;cursor:pointer;transition:all .12s;
+}
+.ot-cat-chip:hover{border-color:var(--ot-primary);}
+.ot-cat-chip.active{background:var(--ot-primary);color:#fff;border-color:var(--ot-primary);}
+
+/* Шабакаи модулҳо */
+.ot-games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+.ot-game-card{
+  background:var(--ot-surface);border:2px solid var(--ot-border);
+  border-radius:20px;padding:16px;box-shadow:var(--ot-shadow);
+  display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+  transition:transform .16s,border-color .16s;position:relative;
+}
+.ot-game-card:hover{transform:translateY(-3px);border-color:var(--ot-primary);}
+.ot-card-top{display:flex;align-items:flex-start;gap:12px;}
+.ot-card-top > div{min-width:0;overflow-wrap:anywhere;}
+.ot-card-icon{width:56px;height:56px;flex:0 0 auto;}
+.ot-card-icon svg{width:100%;height:100%;display:block;}
+.ot-card-num{font-size:11px;font-weight:800;color:var(--ot-primary);text-transform:uppercase;}
+.ot-card-title{font-size:17px;font-weight:900;margin:2px 0;}
+.ot-card-desc{font-size:13px;color:var(--ot-muted);line-height:1.4;}
+
+.ot-fav-btn{
+  position:absolute;top:12px;right:12px;border:none;background:var(--ot-surface-2);
+  border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.ot-card-meta{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:12.5px;font-weight:700;color:var(--ot-muted);
+  background:var(--ot-surface-2);padding:6px 10px;border-radius:10px;gap:6px;
+}
+.ot-play-btn{width:100%;justify-content:center;padding:11px 14px;font-size:15px;border-radius:14px;}
+
+.ot-badge-new{
+  position:absolute;top:-8px;left:14px;font-size:11px;font-weight:800;
+  background:#f43f5e;color:#fff;border-radius:999px;padding:3px 10px;
+  box-shadow:0 3px 8px rgba(244,63,94,.4);
+}
+.ot-badge-hot{font-size:11px;font-weight:800;color:#b45309;background:#fef3c7;border:1px solid #fde68a;border-radius:999px;padding:2px 8px;}
+
+/* Лаборатория / атлас / тестҳо — корточкаи васеъ */
+.ot-lab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.ot-lab-card{
+  display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:inherit;
+  background:var(--ot-surface);border:2px solid var(--ot-border);border-radius:18px;
+  padding:14px;box-shadow:var(--ot-shadow);transition:transform .14s,border-color .14s;
+}
+.ot-lab-card:hover{transform:translateY(-2px);border-color:var(--ot-primary);}
+.ot-lab-ico{
+  width:48px;height:48px;flex:0 0 auto;border-radius:14px;font-size:25px;
+  background:var(--ot-surface-2);border:1px solid var(--ot-border);
+  display:flex;align-items:center;justify-content:center;
+}
+.ot-lab-num{font-size:11px;font-weight:800;color:var(--ot-primary);text-transform:uppercase;}
+.ot-lab-title{font-size:15.5px;font-weight:900;margin:1px 0 3px;}
+.ot-lab-goal{font-size:12.5px;color:var(--ot-muted);line-height:1.4;}
+
+/* Панелҳо */
+.ot-panel{display:none;}
+.ot-panel.active{display:block;}
+
+.ot-table-wrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;}
+.ot-table{width:100%;border-collapse:collapse;font-size:14px;}
+.ot-table th,.ot-table td{padding:10px 10px;text-align:left;border-bottom:1px solid var(--ot-border);}
+.ot-table th{color:var(--ot-muted);font-size:12px;text-transform:uppercase;}
+
+.ot-ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;}
+.ot-ach-card{border:2px solid var(--ot-border);border-radius:16px;padding:14px;background:var(--ot-surface-2);display:flex;align-items:center;gap:12px;}
+.ot-ach-card.locked{opacity:.5;filter:grayscale(.7);}
+.ot-ach-card.unlocked{border-color:var(--ot-accent);background:var(--ot-surface);}
+.ot-ach-ico{font-size:32px;}
+
+.ot-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;}
+.ot-guide-step{background:var(--ot-surface-2);border:1px solid var(--ot-border);border-radius:16px;padding:14px;}
+.ot-guide-step h4{font-size:16px;margin-bottom:6px;color:var(--ot-primary);}
+
+.ot-empty{text-align:center;padding:26px 14px;color:var(--ot-muted);font-weight:700;}
+
+/* Глоссарий */
+.ot-gloss-group{margin-bottom:16px;}
+.ot-gloss-topic{font-size:14px;font-weight:900;color:var(--ot-primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px;}
+.ot-gloss-card{background:var(--ot-surface-2);border:1px solid var(--ot-border);border-radius:14px;padding:10px 14px;margin-bottom:8px;}
+.ot-gloss-term{font-size:15.5px;font-weight:900;color:var(--ot-text);}
+.ot-gloss-def{font-size:13px;color:var(--ot-muted);line-height:1.45;margin-top:2px;}
+
+@media (max-width:899px){
+  .ot-games-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+}
+@media (max-width:768px){
+  .ot-stats-strip{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:600px){
+  .ot-groups{grid-template-columns:1fr;}
+}
+@media (max-width:579px){
+  .ot-wrap{padding:10px 10px 28px;}
+  .ot-header{padding:12px 14px;gap:10px;}
+  .ot-brand{gap:10px;width:100%;}
+  .ot-logo{width:46px;height:46px;font-size:24px;border-radius:13px;}
+  .ot-top-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .ot-top-actions .ot-btn{justify-content:center;min-height:42px;padding:8px 10px;font-size:13px;text-align:center;}
+
+  .ot-stat-card{padding:10px 11px;gap:8px;}
+  .ot-stat-ico{font-size:22px;}
+  .ot-stat-val{font-size:18px;}
+  .ot-stat-lbl{font-size:11.5px;line-height:1.25;}
+
+  .ot-section{padding:13px 12px;}
+  .ot-grade-lbl{flex-basis:100%;margin-bottom:2px;}
+  .ot-grade-btn{flex:1 0 42px;min-height:42px;font-size:15px;}
+
+  .ot-mentor-card{flex-direction:column;align-items:stretch;padding:12px 13px;gap:10px;}
+  .ot-mentor-main{align-items:flex-start;}
+  .ot-mentor-text{overflow-wrap:anywhere;}
+  .ot-mentor-btn{align-self:flex-end;min-height:40px;font-size:13px;padding:7px 12px;}
+
+  .ot-tabs{gap:7px;}
+  .ot-tab{flex:1 1 calc(50% - 4px);min-height:42px;padding:8px 10px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;text-align:center;}
+
+  .ot-diff-pills{width:100%;}
+  .ot-diff-btn{min-height:38px;padding:6px 10px;font-size:13px;}
+
+  .ot-games-grid{grid-template-columns:1fr;gap:12px;}
+  .ot-game-card{padding:14px;}
+  .ot-card-icon{width:50px;height:50px;}
+  .ot-card-title{font-size:16.5px;}
+  .ot-card-desc{font-size:13.5px;}
+  .ot-play-btn{min-height:44px;font-size:15.5px;}
+  .ot-lab-grid{grid-template-columns:1fr;}
+}
+@media (max-width:380px){
+  .ot-top-actions .ot-btn{font-size:12.5px;padding:7px 8px;}
+  .ot-tab{font-size:12.5px;padding:7px 8px;}
+}
+
+img,svg,video,canvas{max-width:100%;height:auto}
+.ot-game-card,.ot-stat-card,.ot-group-card,.ot-ach-card,.ot-lab-card{overflow-wrap:anywhere}
+.ot-topics-box,.ot-mentor-text,.ot-card-desc{overflow-wrap:anywhere}
+
+@media (max-width:479px){
+  .ot-wrap{padding:10px 9px 26px;}
+  .ot-header{padding:11px 12px;}
+  .ot-title{font-size:19px;}
+  .ot-slogan{font-size:12.5px;}
+  .ot-section{padding:12px 11px;}
+  .ot-sec-title{font-size:16px;}
+  .ot-stat-card{gap:7px;padding:9px 10px;}
+  .ot-stat-ico{font-size:20px;}
+  .ot-stat-val{font-size:16.5px;}
+  .ot-stat-lbl{font-size:11px;}
+  .ot-card-icon{width:46px;height:46px;}
+  .ot-fav-btn{width:34px;height:34px;font-size:16px;top:10px;right:10px;}
+  .ot-card-meta{font-size:12px;flex-wrap:wrap;gap:4px;}
+}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тестҳои таърих — Олами таърих</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css?v=20261219h">
+</head>
+<body>
+  <div id="otsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="ots-stage">
+
+    <div class="ots-hud">
+      <div class="ots-hud-pills">
+        <div class="ots-pill" id="tsStatus">📝 Омода аст</div>
+        <div class="ots-pill" id="tsScore">Хол: —</div>
+      </div>
+      <div class="lb-mode-wrap" id="tsTopics">
+        <button class="lb-mode-btn active" data-t="all">🌐 Ҳама</button>
+        <button class="lb-mode-btn" data-t="tj">🇹🇯 Тоҷикистон</button>
+        <button class="lb-mode-btn" data-t="ca">🏔️ Осиёи Марказӣ</button>
+        <button class="lb-mode-btn" data-t="world">🌍 Ҷаҳон</button>
+        <button class="lb-mode-btn" data-t="people">👤 Шахсиятҳо</button>
+        <button class="lb-mode-btn" data-t="era">⏳ Санаҳо ва давраҳо</button>
+      </div>
+    </div>
+
+    <details class="ots-card lb-theory" id="tsTheory" open>
+      <summary>📖 Дастур</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Чӣ тавр:</strong> Мавзӯро интихоб кунед (ё «Ҳама») ва тестро оғоз кунед. Ҳар савол баъди ҷавоб шарҳ дорад — хатогиҳоро омӯзед!</p>
+        <p>Тестҳо аз рӯи синф фарқ мекунанд: осон (1–4), миёна (5–9), душвор (10–11).</p>
+      </div>
+    </details>
+
+    <section class="ots-card" id="tsStartCard" style="text-align:center;padding:30px 16px;">
+      <div style="font-size:44px;">📝</div>
+      <div style="font-size:18px;font-weight:800;margin:8px 0;">Тестҳои таърих</div>
+      <div style="color:var(--ots-muted);margin-bottom:14px;">10 савол — шарҳ бо ҳар ҷавоб!</div>
+      <button class="ots-primary-btn" id="tsStartBtn">▶ Оғози тест</button>
+    </section>
+
+    <section class="ots-card" id="tsQuizCard" style="display:none;">
+      <div class="ots-pill" id="tsQuizProg" style="margin-bottom:8px;">Савол: 1 / 10</div>
+      <div id="tsQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="ots-opt-grid" id="tsQuizOpts"></div>
+    </section>
+
+    <div class="ots-feedback" id="tsFeedback">Мавзӯро интихоб кунед ва тестро оғоз намоед!</div>
+  </main>
+
+  <script src="../../core/config.js?v=20261219h"></script>
+  <script src="../../core/catalog.js?v=20261219h"></script>
+  <script src="../../core/storage.js?v=20261219h"></script>
+  <script src="../../core/rewards.js?v=20261219h"></script>
+  <script src="../../core/audio.js?v=20261219h"></script>
+  <script src="../../core/bridge.js?v=20261219h"></script>
+  <script src="../shared/quiz.js?v=20261219h"></script>
+  <script src="../shared/lab-shell.js?v=20261219h"></script>
+  <script src="lab.js?v=20261219h"></script>
+</body>
+</html>

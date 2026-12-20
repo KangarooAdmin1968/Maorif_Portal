@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тоҷикистони Шӯравӣ — Олами таърих</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css?v=20261219h">
+  <style>
+    .sv-timeline{display:flex;flex-direction:column;position:relative;padding-left:26px;}
+    .sv-timeline::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:3px;background:var(--ots-border);border-radius:2px;}
+    .sv-event{position:relative;background:var(--ots-card-2);border:2px solid var(--ots-border);border-radius:14px;padding:9px 12px;margin:6px 0;cursor:pointer;transition:.14s;}
+    .sv-event::before{content:"";position:absolute;left:-22px;top:14px;width:12px;height:12px;border-radius:50%;background:#b91c1c;border:3px solid #fff;box-shadow:0 0 0 2px var(--ots-border);}
+    .sv-event:hover{transform:translateX(4px);border-color:var(--ots-primary);}
+    .sv-ev-year{font-weight:900;color:#b91c1c;font-size:14px;}
+    .sv-ev-t{font-weight:800;font-size:14px;}
+    .sv-ev-d{font-size:12.5px;color:var(--ots-muted);display:none;margin-top:4px;}
+    .sv-event.open .sv-ev-d{display:block;}
+  </style>
+</head>
+<body>
+  <div id="otsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="ots-stage">
+
+    <div class="ots-hud">
+      <div class="ots-hud-pills">
+        <div class="ots-pill" id="svStatus">🚩 Хати замон</div>
+        <div class="ots-pill" id="svScore">Хол: —</div>
+      </div>
+      <div class="lb-mode-wrap">
+        <button class="lb-mode-btn active" data-mode="line">📜 Хати замон</button>
+        <button class="lb-mode-btn" data-mode="quiz">📝 Тест</button>
+      </div>
+    </div>
+
+    <details class="ots-card lb-theory" id="svTheory" open>
+      <summary>📖 Мақсад ва назария</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> таърихи Тоҷикистони Шӯравӣ — аз 1924 то 1991 — бо тартиби замонӣ омӯзем.</p>
+        <p><strong>Назария:</strong> Соли 1924 ҶМШС Тоҷикистон ташкил ёфт, соли 1929 — ҶШС Тоҷикистон. Дар ин давра маориф, саноат ва обёркунӣ рушд кард. Миллионҳо нафар дар Ҷанги Бузурги Ватанӣ (1941–1945) иштирок карданд — 100,000 нафар ҳалок шуд.</p>
+      </div>
+    </details>
+
+    <section class="ots-card" id="svLineCard">
+      <div class="sv-timeline" id="svLine"></div>
+    </section>
+
+    <section class="ots-card" id="svQuizCard" style="display:none;">
+      <div class="ots-pill" id="svQuizProg" style="margin-bottom:8px;">Савол: 1 / 8</div>
+      <div id="svQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="ots-opt-grid" id="svQuizOpts"></div>
+    </section>
+
+    <div class="ots-feedback" id="svFeedback">Воқеаҳоро пахш кунед ва шарҳашонро бихонед!</div>
+  </main>
+
+  <script src="../../core/config.js?v=20261219h"></script>
+  <script src="../../core/catalog.js?v=20261219h"></script>
+  <script src="../../core/storage.js?v=20261219h"></script>
+  <script src="../../core/rewards.js?v=20261219h"></script>
+  <script src="../../core/audio.js?v=20261219h"></script>
+  <script src="../../core/bridge.js?v=20261219h"></script>
+  <script src="../shared/quiz.js?v=20261219h"></script>
+  <script src="../shared/lab-shell.js?v=20261219h"></script>
+  <script src="lab.js?v=20261219h"></script>
+</body>
+</html>

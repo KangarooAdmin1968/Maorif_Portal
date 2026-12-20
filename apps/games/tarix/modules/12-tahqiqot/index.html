@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Таҳқиқоти таърихӣ — Олами таърих</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css?v=20261219h">
+  <style>
+    .tq-picked{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;min-height:40px;}
+    .tq-picked span{background:var(--ots-card-2);border:1px solid var(--ots-border);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;}
+    .tq-order-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:10px;}
+    .tq-order-btn{background:var(--ots-card);border:2px solid var(--ots-border);border-radius:14px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;transition:.14s;color:var(--ots-text);}
+    .tq-order-btn:hover{border-color:var(--ots-primary);}
+    .tq-order-btn.picked{background:var(--ots-primary);color:#fff;border-color:var(--ots-primary);}
+    .tq-big{font-size:56px;text-align:center;margin:8px 0;}
+    .tq-cause{background:var(--ots-card-2);border:2px solid var(--ots-border);border-radius:14px;padding:14px;margin-bottom:10px;font-size:15px;font-weight:700;}
+  </style>
+</head>
+<body>
+  <div id="otsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="ots-stage">
+
+    <div class="ots-hud">
+      <div class="ots-hud-pills">
+        <div class="ots-pill" id="tqStatus">🔎 Таҳқиқот</div>
+        <div class="ots-pill" id="tqScore">Хол: —</div>
+      </div>
+      <div class="lb-mode-wrap">
+        <button class="lb-mode-btn active" data-mode="order">⏳ Тартибдиҳӣ</button>
+        <button class="lb-mode-btn" data-mode="cause">🔗 Сабаб–натиҷа</button>
+        <button class="lb-mode-btn" data-mode="era">🧭 Давраро ёб</button>
+      </div>
+    </div>
+
+    <details class="ots-card lb-theory" id="tqTheory" open>
+      <summary>📖 Мақсад ва назария</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> мисли муҳаққиқи воқеӣ кор кунем — воқеаҳоро тартиб диҳем, сабаб-натиҷаро ёбем ва давраро муайян кунем.</p>
+        <p><strong>Назария:</strong> Муҳаққиқи таърих савол мепурсад: <em>чи рӯй дод? кай? чаро? натиҷа чӣ буд?</em> Ҳар таҳқиқот як маҳорати муҳаққиқро мустаҳкам мекунад.</p>
+      </div>
+    </details>
+
+    <section class="ots-card" id="tqOrderCard">
+      <div class="ots-pill" id="tqOrderProg" style="margin-bottom:8px;">Давр: 1 / 5</div>
+      <div style="font-size:14px;font-weight:800;color:var(--ots-muted);margin-bottom:6px;">Воқеаҳоро аз ПЕШИН ба БАЪДӢ пахш кунед:</div>
+      <div class="tq-picked" id="tqPicked"></div>
+      <div class="tq-order-grid" id="tqOrderOpts"></div>
+    </section>
+
+    <section class="ots-card" id="tqCauseCard" style="display:none;">
+      <div class="ots-pill" id="tqCauseProg" style="margin-bottom:8px;">Давр: 1 / 6</div>
+      <div class="tq-cause" id="tqCauseTxt">—</div>
+      <div style="font-size:13px;font-weight:800;color:var(--ots-muted);margin-bottom:8px;">Натиҷаро интихоб кунед:</div>
+      <div class="ots-opt-grid" id="tqCauseOpts"></div>
+    </section>
+
+    <section class="ots-card" id="tqEraCard" style="display:none;">
+      <div class="ots-pill" id="tqEraProg" style="margin-bottom:8px;">Давр: 1 / 6</div>
+      <div class="tq-big" id="tqEraEm">🏺</div>
+      <div style="text-align:center;font-size:15px;font-weight:800;margin-bottom:12px;" id="tqEraTxt">—</div>
+      <div class="ots-opt-grid" id="tqEraOpts"></div>
+    </section>
+
+    <div class="ots-feedback" id="tqFeedback">Як таҳқиқотро интихоб кунед ва мисли муҳаққиқ амал кунед!</div>
+  </main>
+
+  <script src="../../core/config.js?v=20261219h"></script>
+  <script src="../../core/catalog.js?v=20261219h"></script>
+  <script src="../../core/storage.js?v=20261219h"></script>
+  <script src="../../core/rewards.js?v=20261219h"></script>
+  <script src="../../core/audio.js?v=20261219h"></script>
+  <script src="../../core/bridge.js?v=20261219h"></script>
+  <script src="../shared/quiz.js?v=20261219h"></script>
+  <script src="../shared/lab-shell.js?v=20261219h"></script>
+  <script src="lab.js?v=20261219h"></script>
+</body>
+</html>

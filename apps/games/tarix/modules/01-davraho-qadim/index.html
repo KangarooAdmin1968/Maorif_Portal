@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Давраҳои қадим — Олами таърих</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css?v=20261219h">
+  <style>
+    .dq-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+    .dq-card{background:var(--ots-card-2);border:2px solid var(--ots-border);border-radius:16px;padding:12px;text-align:center;cursor:pointer;transition:.14s;}
+    .dq-card:hover{transform:translateY(-3px);border-color:var(--ots-primary);}
+    .dq-card .em{font-size:42px;line-height:1;}
+    .dq-card .nm{font-weight:900;font-size:14.5px;margin-top:6px;}
+    .dq-card .pr{font-size:11px;font-weight:700;color:var(--ots-muted);margin-top:2px;}
+    .dq-detail{background:var(--ots-card-2);border:1px solid var(--ots-border);border-radius:16px;padding:14px;display:none;}
+  </style>
+</head>
+<body>
+  <div id="otsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="ots-stage">
+
+    <div class="ots-hud">
+      <div class="ots-hud-pills">
+        <div class="ots-pill" id="dqStatus">🏺 Шиносоӣ</div>
+        <div class="ots-pill" id="dqScore">Хол: —</div>
+      </div>
+      <div class="lb-mode-wrap">
+        <button class="lb-mode-btn active" data-mode="explore">🔍 Шиносоӣ</button>
+        <button class="lb-mode-btn" data-mode="quiz">📝 Тест</button>
+      </div>
+    </div>
+
+    <details class="ots-card lb-theory" id="dqTheory" open>
+      <summary>📖 Мақсад ва назария</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> давраҳои қадимтаърихии сарзамини мо — аз ҷомеаи ибтидоӣ то шаҳрҳои аввалин — шиносоӣ намоем.</p>
+        <p><strong>Назария:</strong> Дар сарзамини Тоҷикистони имрӯза ҳазорсолаҳо пеш одамон зиндагӣ мекарданд. Онҳо аввал шикор мекарданд, сипас кишоварзӣ ва ҳунармандиро ёд гирифтанд ва шаҳрҳои аввалинро бунёд карданд. <em>Саразм</em> (назди Панҷакент) яке аз кӯҳнатарин шаҳрҳои Осиёи Марказӣ аст — 5500 сол таърих дорад.</p>
+        <p><strong>Қадамҳо:</strong> 1) Кортҳоро пахш кунед ва дар бораи ҳар давра хонед. 2) Ба «Тест» гузаред ва дониши худро бисанҷед.</p>
+      </div>
+    </details>
+
+    <section class="ots-card" id="dqExploreCard">
+      <div class="dq-card-grid" id="dqGrid"></div>
+      <div class="dq-detail" id="dqDetail" style="margin-top:12px;"></div>
+    </section>
+
+    <section class="ots-card" id="dqQuizCard" style="display:none;">
+      <div class="ots-pill" id="dqQuizProg" style="margin-bottom:8px;">Савол: 1 / 8</div>
+      <div id="dqQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="ots-opt-grid" id="dqQuizOpts"></div>
+    </section>
+
+    <div class="ots-feedback" id="dqFeedback">Корти дилхоҳро пахш кунед ва таърихи қадимро омӯзед!</div>
+  </main>
+
+  <script src="../../core/config.js?v=20261219h"></script>
+  <script src="../../core/catalog.js?v=20261219h"></script>
+  <script src="../../core/storage.js?v=20261219h"></script>
+  <script src="../../core/rewards.js?v=20261219h"></script>
+  <script src="../../core/audio.js?v=20261219h"></script>
+  <script src="../../core/bridge.js?v=20261219h"></script>
+  <script src="../shared/quiz.js?v=20261219h"></script>
+  <script src="../shared/lab-shell.js?v=20261219h"></script>
+  <script src="lab.js?v=20261219h"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Хати замони таърих — Олами таърих</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css?v=20261219h">
+  <style>
+    .xr-timeline{display:flex;flex-direction:column;gap:0;position:relative;padding-left:26px;}
+    .xr-timeline::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:3px;background:var(--ots-border);border-radius:2px;}
+    .xr-event{position:relative;background:var(--ots-card-2);border:2px solid var(--ots-border);border-radius:14px;padding:9px 12px;margin:6px 0;cursor:pointer;transition:.14s;}
+    .xr-event::before{content:"";position:absolute;left:-22px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--ots-primary);border:3px solid #fff;box-shadow:0 0 0 2px var(--ots-border);}
+    .xr-event:hover{transform:translateX(4px);border-color:var(--ots-primary);}
+    .xr-ev-year{font-weight:900;color:var(--ots-primary);font-size:14px;}
+    .xr-ev-t{font-weight:800;font-size:14px;}
+    .xr-ev-d{font-size:12.5px;color:var(--ots-muted);display:none;margin-top:4px;}
+    .xr-event.open .xr-ev-d{display:block;}
+    .xr-order-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:10px;}
+    .xr-order-btn{background:var(--ots-card);border:2px solid var(--ots-border);border-radius:14px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;transition:.14s;color:var(--ots-text);}
+    .xr-order-btn:hover{border-color:var(--ots-primary);}
+    .xr-order-btn.picked{background:var(--ots-primary);color:#fff;border-color:var(--ots-primary);}
+    .xr-picked{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;min-height:40px;}
+    .xr-picked span{background:var(--ots-card-2);border:1px solid var(--ots-border);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;}
+  </style>
+</head>
+<body>
+  <div id="otsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="ots-stage">
+
+    <div class="ots-hud">
+      <div class="ots-hud-pills">
+        <div class="ots-pill" id="xrStatus">⏳ Хати замон</div>
+        <div class="ots-pill" id="xrScore">Хол: —</div>
+      </div>
+      <div class="lb-mode-wrap">
+        <button class="lb-mode-btn active" data-mode="line">📜 Хати замон</button>
+        <button class="lb-mode-btn" data-mode="order">🎮 Тартиб диҳ</button>
+      </div>
+    </div>
+
+    <details class="ots-card lb-theory" id="xrTheory" open>
+      <summary>📖 Мақсад ва назария</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> воқеаҳои муҳимро бо тартиби замонӣ омӯзем ва фаҳмем, ки кадом воқеа пештар ё баъдтар рӯй додааст.</p>
+        <p><strong>Назария:</strong> Хронология пайдарпайии воқеаҳост — аз қадим ба нав. Вақте воқеаҳоро бо тартиб мегузорем, сабаб ва натиҷаи онҳо равшан мешавад.</p>
+        <p><strong>Бозӣ:</strong> Дар «Тартиб диҳ» 4 воқеа нишон дода мешавад — онҳоро аз пешин ба баъдӣ пахш кунед!</p>
+      </div>
+    </details>
+
+    <section class="ots-card" id="xrLineCard">
+      <div class="xr-timeline" id="xrLine"></div>
+    </section>
+
+    <section class="ots-card" id="xrOrderCard" style="display:none;">
+      <div class="ots-pill" id="xrOrderProg" style="margin-bottom:8px;">Давр: 1 / 5</div>
+      <div style="font-size:14px;font-weight:800;color:var(--ots-muted);margin-bottom:6px;">Воқеаҳоро аз ПЕШИН ба БАЪДӢ пахш кунед:</div>
+      <div class="xr-picked" id="xrPicked"></div>
+      <div class="xr-order-grid" id="xrOrderOpts"></div>
+    </section>
+
+    <div class="ots-feedback" id="xrFeedback">Воқеаҳоро дар хати замон пахш кунед ва шарҳашонро бихонед!</div>
+  </main>
+
+  <script src="../../core/config.js?v=20261219h"></script>
+  <script src="../../core/catalog.js?v=20261219h"></script>
+  <script src="../../core/storage.js?v=20261219h"></script>
+  <script src="../../core/rewards.js?v=20261219h"></script>
+  <script src="../../core/audio.js?v=20261219h"></script>
+  <script src="../../core/bridge.js?v=20261219h"></script>
+  <script src="../shared/quiz.js?v=20261219h"></script>
+  <script src="../shared/lab-shell.js?v=20261219h"></script>
+  <script src="lab.js?v=20261219h"></script>
+</body>
+</html>

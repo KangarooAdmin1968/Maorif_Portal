@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Бозиҳои таърихӣ — Олами таърих</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css?v=20261219h">
+  <style>
+    .bz-big{font-size:56px;text-align:center;margin:8px 0;}
+    .bz-txt{text-align:center;font-size:17px;font-weight:800;margin-bottom:12px;}
+    .bz-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .bz-ev{background:var(--ots-card-2);border:2px solid var(--ots-border);border-radius:14px;padding:14px;text-align:center;cursor:pointer;transition:.14s;}
+    .bz-ev:hover{border-color:var(--ots-primary);transform:translateY(-3px);}
+    .bz-ev .y{font-size:13px;font-weight:800;color:var(--ots-muted);}
+    .bz-ev .t{font-size:15px;font-weight:900;margin-top:4px;}
+  </style>
+</head>
+<body>
+  <div id="otsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="ots-stage">
+
+    <div class="ots-hud">
+      <div class="ots-hud-pills">
+        <div class="ots-pill" id="bzStatus">🎮 Бозӣ</div>
+        <div class="ots-pill" id="bzScore">Хол: —</div>
+      </div>
+      <div class="lb-mode-wrap">
+        <button class="lb-mode-btn active" data-mode="sana">📅 Санаи дуруст</button>
+        <button class="lb-mode-btn" data-mode="shaxs">👤 Шахсиятро шинос</button>
+        <button class="lb-mode-btn" data-mode="pesh">⚖️ Пештар ё баъдтар</button>
+      </div>
+    </div>
+
+    <details class="ots-card lb-theory" id="bzTheory" open>
+      <summary>📖 Дастур</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Санаи дуруст:</strong> воқеа нишон дода мешавад — солро интихоб кунед.</p>
+        <p><strong>Шахсиятро шинос:</strong> маълумот нишон дода мешавад — номро интихоб кунед.</p>
+        <p><strong>Пештар ё баъдтар:</strong> ду воқеа — кадомаш пештар буд?</p>
+      </div>
+    </details>
+
+    <section class="ots-card" id="bzGameCard">
+      <div class="ots-pill" id="bzProg" style="margin-bottom:8px;">Давр: 1 / 6</div>
+      <div class="bz-big" id="bzEm">🏺</div>
+      <div class="bz-txt" id="bzTxt">—</div>
+      <div class="ots-opt-grid" id="bzOpts"></div>
+    </section>
+
+    <div class="ots-feedback" id="bzFeedback">Як бозиро интихоб кунед ва боз кунед!</div>
+  </main>
+
+  <script src="../../core/config.js?v=20261219h"></script>
+  <script src="../../core/catalog.js?v=20261219h"></script>
+  <script src="../../core/storage.js?v=20261219h"></script>
+  <script src="../../core/rewards.js?v=20261219h"></script>
+  <script src="../../core/audio.js?v=20261219h"></script>
+  <script src="../../core/bridge.js?v=20261219h"></script>
+  <script src="../shared/quiz.js?v=20261219h"></script>
+  <script src="../shared/lab-shell.js?v=20261219h"></script>
+  <script src="lab.js?v=20261219h"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Осорхонаи виртуалӣ — Олами таърих</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css?v=20261219h">
+  <style>
+    .mz-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;}
+    .mz-card{background:var(--ots-card-2);border:2px solid var(--ots-border);border-radius:16px;padding:12px;text-align:center;cursor:pointer;transition:.14s;}
+    .mz-card:hover{transform:translateY(-3px);border-color:var(--ots-primary);}
+    .mz-card .em{font-size:46px;line-height:1;}
+    .mz-card .nm{font-weight:900;font-size:14.5px;margin-top:6px;}
+    .mz-card .loc{font-size:11px;font-weight:700;color:var(--ots-muted);margin-top:2px;}
+    .mz-detail{background:var(--ots-card-2);border:1px solid var(--ots-border);border-radius:16px;padding:14px;display:none;}
+  </style>
+</head>
+<body>
+  <div id="otsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="ots-stage">
+
+    <div class="ots-hud">
+      <div class="ots-hud-pills">
+        <div class="ots-pill" id="mzStatus">🏛️ Осорхона</div>
+        <div class="ots-pill" id="mzScore">Хол: —</div>
+      </div>
+      <div class="lb-mode-wrap">
+        <button class="lb-mode-btn active" data-mode="explore">🖼️ Тамошо</button>
+        <button class="lb-mode-btn" data-mode="quiz">📝 Тест</button>
+      </div>
+    </div>
+
+    <details class="ots-card lb-theory" id="mzTheory" open>
+      <summary>📖 Мақсад ва назария</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> ёдгориҳои таърихии Тоҷикистон ва ҷаҳонро мисли меҳмони осорхона тамошо кунем.</p>
+        <p><strong>Назария:</strong> Ёдгориҳои таърихӣ — асарҳои беҳақиқати гузашта: қалъаҳо, мавзолеҳо, шаҳрҳои кӯҳна. Онҳо мегӯянд, ки одамон чӣ тавр зиндагӣ мекарданд, чӣ месохтанд ва ба чӣ эътиқод доштанд.</p>
+      </div>
+    </details>
+
+    <section class="ots-card" id="mzExploreCard">
+      <div class="mz-card-grid" id="mzGrid"></div>
+      <div class="mz-detail" id="mzDetail" style="margin-top:12px;"></div>
+    </section>
+
+    <section class="ots-card" id="mzQuizCard" style="display:none;">
+      <div class="ots-pill" id="mzQuizProg" style="margin-bottom:8px;">Савол: 1 / 8</div>
+      <div id="mzQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="ots-opt-grid" id="mzQuizOpts"></div>
+    </section>
+
+    <div class="ots-feedback" id="mzFeedback">Ёдгории дилхоҳро пахш кунед ва саёҳати виртуалиро оғоз намоед!</div>
+  </main>
+
+  <script src="../../core/config.js?v=20261219h"></script>
+  <script src="../../core/catalog.js?v=20261219h"></script>
+  <script src="../../core/storage.js?v=20261219h"></script>
+  <script src="../../core/rewards.js?v=20261219h"></script>
+  <script src="../../core/audio.js?v=20261219h"></script>
+  <script src="../../core/bridge.js?v=20261219h"></script>
+  <script src="../shared/quiz.js?v=20261219h"></script>
+  <script src="../shared/lab-shell.js?v=20261219h"></script>
+  <script src="lab.js?v=20261219h"></script>
+</body>
+</html>

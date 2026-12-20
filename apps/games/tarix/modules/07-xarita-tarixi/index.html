@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Харитаи таърихӣ — Олами таърих</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css?v=20261219h">
+  <style>
+    .xm-detail{background:var(--ots-card-2);border:1px solid var(--ots-border);border-radius:16px;padding:14px;display:none;}
+    .xm-eras{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+    .xm-era{background:var(--ots-card-2);border:2px solid var(--ots-border);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;cursor:pointer;transition:.14s;color:var(--ots-text);}
+    .xm-era.active{background:var(--ots-primary);color:#fff;border-color:var(--ots-primary);}
+    .xm-note{font-size:12px;color:var(--ots-muted);margin-top:8px;font-style:italic;}
+  </style>
+</head>
+<body>
+  <div id="otsShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="ots-stage">
+
+    <div class="ots-hud">
+      <div class="ots-hud-pills">
+        <div class="ots-pill" id="xmStatus">🗺️ Харита</div>
+        <div class="ots-pill" id="xmScore">Хол: —</div>
+      </div>
+      <div class="lb-mode-wrap">
+        <button class="lb-mode-btn active" data-mode="map">🗺️ Харита</button>
+        <button class="lb-mode-btn" data-mode="quiz">📝 Тест</button>
+      </div>
+    </div>
+
+    <details class="ots-card lb-theory" id="xmTheory" open>
+      <summary>📖 Мақсад ва назария</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> тағйирёбии ҳудуди давлатҳо дар Осиёи Марказӣ дар давраҳои гуногунро бинем.</p>
+        <p><strong>Назария:</strong> Ҳудудҳои таърихӣ бо сарҳадҳои имрӯза якхела нестанд. Давлатҳо ба амал меомаданд, васеъ мешуданд ва нопадид мегардиданд. Давраеро интихоб кунед ва бинед, ки кадом давлат кадом минтақаро дар бар мегирифт.</p>
+        <p><strong>Огоҳӣ:</strong> Харита схемавӣ аст — сарҳадҳои таърихӣ тахминӣ нишон дода шудаанд, зеро онҳо дар воқеъ мӯътадил набуданд.</p>
+      </div>
+    </details>
+
+    <section class="ots-card" id="xmMapCard">
+      <div class="xm-eras" id="xmEras"></div>
+      <canvas class="lb-canvas" id="xmCanvas" width="900" height="460" style="border-radius:12px;background:#e8dcc0;"></canvas>
+      <div class="xm-note">🗺️ Схемаи таърихӣ — сарҳадҳо тахминӣ ва мувофиқи давраи интихобшуда нишон дода шудаанд.</div>
+      <div class="xm-detail" id="xmDetail" style="margin-top:12px;"></div>
+    </section>
+
+    <section class="ots-card" id="xmQuizCard" style="display:none;">
+      <div class="ots-pill" id="xmQuizProg" style="margin-bottom:8px;">Савол: 1 / 8</div>
+      <div id="xmQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="ots-opt-grid" id="xmQuizOpts"></div>
+    </section>
+
+    <div class="ots-feedback" id="xmFeedback">Давраеро интихоб кунед ва минтақаҳоро дар харита пахш кунед!</div>
+  </main>
+
+  <script src="../../core/config.js?v=20261219h"></script>
+  <script src="../../core/catalog.js?v=20261219h"></script>
+  <script src="../../core/storage.js?v=20261219h"></script>
+  <script src="../../core/rewards.js?v=20261219h"></script>
+  <script src="../../core/audio.js?v=20261219h"></script>
+  <script src="../../core/bridge.js?v=20261219h"></script>
+  <script src="../shared/quiz.js?v=20261219h"></script>
+  <script src="../shared/lab-shell.js?v=20261219h"></script>
+  <script src="lab.js?v=20261219h"></script>
+</body>
+</html>

@@ -69,6 +69,8 @@
     { id: "ca",     label: "Осиёи Марказӣ",       emoji: "🏔️" },
     { id: "world",  label: "Таърихи ҷаҳон",       emoji: "🌐" },
     { id: "people", label: "Шахсиятҳо",           emoji: "👤" },
+    { id: "heroes", label: "Қаҳрамонон",          emoji: "🎖️" },
+    { id: "symbols",label: "Рамзҳои давлатӣ",     emoji: "🇹🇯" },
     { id: "map",    label: "Харита ва хронология",emoji: "🗺️" },
     { id: "museum", label: "Осорхона ва сарчашма",emoji: "🏛️" },
     { id: "lab",    label: "Таҳқиқот",            emoji: "🔎" },
@@ -322,6 +324,36 @@
       ready: true,
       keys: "бозӣ омӯзишӣ boziho game",
       icon: ic("🎮", "#047857", "#34d399")
+    },
+    {
+      id: "qahramonon",
+      num: 17,
+      folder: "17-qahramonon",
+      title: "Қаҳрамонони Тоҷикистон",
+      desc: "Соҳибони унвони «Қаҳрамони Тоҷикистон», қаҳрамонони ҶБВ, муборизон ва хизматнишондодаҳо.",
+      minGrade: 1, maxGrade: 11,
+      cat: "heroes",
+      accent: "#92400e",
+      emoji: "🎖️",
+      isNew: true,
+      ready: true,
+      keys: "қаҳрамон тоҷикистон айнӣ ғафуров турсунзода темурмалик спитамен qahramonon heroes",
+      icon: ic("🎖️", "#92400e", "#d97706")
+    },
+    {
+      id: "ramzho",
+      num: 18,
+      folder: "18-ramzho",
+      title: "Рамзҳои давлатӣ",
+      desc: "Парчам, Нишон ва Суруди миллии Тоҷикистон — маъно, таърих ва омӯзиши интерактивӣ.",
+      minGrade: 1, maxGrade: 11,
+      cat: "symbols",
+      accent: "#b91c1c",
+      emoji: "🇹🇯",
+      isNew: true,
+      ready: true,
+      keys: "парчам нишон суруд миллӣ рамз давлатӣ ramzho symbols flag emblem anthem",
+      icon: ic("🇹🇯", "#b91c1c", "#f59e0b")
     }
   ];
 

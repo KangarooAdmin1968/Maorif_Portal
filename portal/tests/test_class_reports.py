@@ -117,6 +117,35 @@ class ClassReportBuilderTests(GoldenBase):
         self.assertEqual(ws2[f'{letter}{row_s1}'].value, 4)
         self.assertIsNone(ws2[f'{letter}{row_s2}'].value)
 
+    def test_semiannual_period_combines_quarters(self):
+        """Нимсолаи 1 = миёнаи чоракҳои 1-2 (the journal's calc_quarterly
+        rule); a subject graded in only one quarter keeps that mark."""
+        ws = self._build(quarter='s1').worksheets[0]
+        math = get_column_letter(_subject_col(ws, MATH))
+        tajik = get_column_letter(_subject_col(ws, TAJIK))
+        row_s1 = 6 if ws['C6'].value == 'Фирӯз Раҳимов' else 7
+        row_s2 = 6 if ws['C6'].value == 'Мадина Каримова' else 7
+        self.assertEqual(ws[f'{math}{row_s1}'].value, 7)   # std_round(6.5)
+        self.assertEqual(ws[f'{tajik}{row_s1}'].value, 7)  # q1 only
+        self.assertEqual(ws[f'{math}{row_s2}'].value, 5)   # q1 only
+        self.assertEqual(ws[f'{tajik}{row_s2}'].value, 10)
+        self.assertIn('нимсолаи якум дар синфи', ws['A2'].value)
+
+    def test_second_semiannual_and_annual_periods(self):
+        """Нимсолаи 2 has no Q3/Q4 data -> blank cells; солона falls back
+        to the only filled нимсола, exactly like the journal."""
+        ws_s2 = self._build(quarter='s2').worksheets[0]
+        math = get_column_letter(_subject_col(ws_s2, MATH))
+        self.assertIsNone(ws_s2[f'{math}6'].value)
+        self.assertIsNone(ws_s2[f'{math}7'].value)
+        self.assertIn('нимсолаи дуюм дар синфи', ws_s2['A2'].value)
+
+        ws_y = self._build(quarter='year').worksheets[0]
+        math_y = get_column_letter(_subject_col(ws_y, MATH))
+        row_s1 = 6 if ws_y['C6'].value == 'Фирӯз Раҳимов' else 7
+        self.assertEqual(ws_y[f'{math_y}{row_s1}'].value, 7)
+        self.assertIn('солона дар синфи', ws_y['A2'].value)
+
     def test_gender_and_row_numbers(self):
         ws = self._build().worksheets[0]
         gender = {ws.cell(row=r, column=3).value: ws.cell(row=r, column=4).value
@@ -358,6 +387,36 @@ class ClassReportPageTests(GoldenBase):
                             {'class_name': '7-А', 'quarter': 1})
         self.assertIn('attachment', r['Content-Disposition'])
         self.assertIn('.xlsx', r['Content-Disposition'])
+
+    def test_period_dropdown_offers_semiannual_and_annual(self):
+        self.client.force_login(self.zavuch_a)
+        r = self.client.get(self.url)
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, '<option value="s1"')
+        self.assertContains(r, '<option value="s2"')
+        self.assertContains(r, '<option value="year"')
+        self.assertContains(r, 'Нимсолаи 1')
+        self.assertContains(r, 'Солона')
+
+    def test_export_semiannual_period(self):
+        make_quarter_grade(self.s1, '7-А', MATH, quarter=1, grade=9)
+        make_quarter_grade(self.s1, '7-А', MATH, quarter=2, grade=5)
+        self.client.force_login(self.zavuch_a)
+        r = self.client.get(
+            self.export_url, {'class_name': '7-А', 'quarter': 's1'})
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('attachment', r['Content-Disposition'])
+        self.assertIn('.xlsx', r['Content-Disposition'])
+        ws = load_workbook(io.BytesIO(r.content)).worksheets[0]
+        math = get_column_letter(_subject_col(ws, MATH))
+        row = 6 if ws['C6'].value == 'Фирӯз Раҳимов' else 7
+        self.assertEqual(ws[f'{math}{row}'].value, 7)  # (9+5)/2
+
+    def test_invalid_period_falls_back_to_current_quarter(self):
+        self.client.force_login(self.zavuch_a)
+        r = self.client.get(self.url, {'quarter': 'bogus'})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(len(r.context['period']), 1)
 
 
 BAND13_PATTERN = re.compile(

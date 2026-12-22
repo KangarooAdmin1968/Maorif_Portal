@@ -55,6 +55,18 @@ ROW_HEIGHT = 12.5
 
 QUARTER_ORDINALS = {1: '1-ум', 2: '2-юм', 3: '3-юм', 4: '4-ум'}
 
+# Report periods: single quarters plus the derived spans the journal
+# computes with calc_quarterly — нимсолаҳо and the whole-year figure.
+PERIOD_QUARTERS = {
+    '1': (1,), '2': (2,), '3': (3,), '4': (4,),
+    's1': (1, 2), 's2': (3, 4), 'year': (1, 2, 3, 4),
+}
+PERIOD_TITLE = {
+    '1': 'чоряки 1-ум', '2': 'чоряки 2-юм',
+    '3': 'чоряки 3-юм', '4': 'чоряки 4-ум',
+    's1': 'нимсолаи якум', 's2': 'нимсолаи дуюм', 'year': 'солона',
+}
+
 
 class ClassReportError(Exception):
     """Raised when a class cannot be rendered into the report template."""
@@ -220,12 +232,63 @@ def _capture_footer(ws):
     return spec
 
 
-def build_class_report_workbook(school, class_name, quarter, today=None):
-    """Build the «Ҳисобот» workbook for one school + class + quarter.
+def _quarter_mark_map(students, subjects, quarter, class_name, year):
+    """{(student_id, subject): mark} for one quarter — stored rows win,
+    the journal's live provisional value fills cells with no stored row."""
+    marks = {
+        (sid, subj): grade
+        for sid, subj, grade in QuarterGrade.objects.filter(
+            student__in=students, class_name=class_name, quarter=quarter,
+            grade__isnull=False, academic_year=year,
+        ).values_list('student_id', 'subject', 'grade')
+    }
+    for key, grade in _live_quarter_grade_map(
+            students, subjects, quarter, year).items():
+        marks.setdefault(key, grade)
+    return marks
 
-    Returns a BytesIO xlsx. Raises ClassReportError for an empty class or
-    a subject list that cannot fit the template's 20 subject columns.
+
+def _period_marks(students, subjects, period, class_name, year):
+    """{(student_id, subject): mark} for any report period.
+
+    Quarters resolve straight to their quarter map; нимсолаҳо and солона
+    combine the same maps through calc_quarterly — the exact rule the
+    journal uses (миёнаи ду чорак, fallback to the quarter that exists)
+    so the export can never diverge from the on-screen figure.
     """
+    quarters = PERIOD_QUARTERS[period]
+    per_q = {
+        q: _quarter_mark_map(students, subjects, q, class_name, year)
+        for q in quarters
+    }
+    if period in ('1', '2', '3', '4'):
+        return per_q[int(period)]
+    from .views import calc_quarterly  # local import: views imports this module
+    field = {'s1': 'semi_annual_1', 's2': 'semi_annual_2',
+             'year': 'annual'}[period]
+    keys = set()
+    for marks in per_q.values():
+        keys.update(marks)
+    out = {}
+    for sid, subj in keys:
+        qmap = {q: per_q.get(q, {}).get((sid, subj)) for q in (1, 2, 3, 4)}
+        value = calc_quarterly(qmap)[field]
+        if value is not None:
+            out[(sid, subj)] = value
+    return out
+
+
+def build_class_report_workbook(school, class_name, quarter, today=None):
+    """Build the «Ҳисобот» workbook for one school + class + period.
+
+    `quarter` accepts 1-4 (a single quarter, str or int) or a derived
+    period: 's1'/'s2' (нимсолаҳо) and 'year' (солона). Returns a BytesIO
+    xlsx. Raises ClassReportError for an empty class, an unknown period
+    or a subject list that cannot fit the template's 20 subject columns.
+    """
+    period = str(quarter).strip().lower()
+    if period not in PERIOD_QUARTERS:
+        raise ClassReportError('Давраи ҳисобот нодуруст интихоб шудааст.')
     class_name = normalize_class_name(class_name)
     students = sort_students(
         Student.objects.filter(school=school, class_name=class_name))
@@ -243,18 +306,8 @@ def build_class_report_workbook(school, class_name, quarter, today=None):
     # stored rows are read under that same year so a prior-year result
     # under the same class label can never appear in this year's report.
     report_year = int(_academic_year(today).split('-')[0])
-    grades = {
-        (sid, subj): grade
-        for sid, subj, grade in QuarterGrade.objects.filter(
-            student__in=students, class_name=class_name, quarter=quarter,
-            grade__isnull=False, academic_year=report_year,
-        ).values_list('student_id', 'subject', 'grade')
-    }
-    # Cells with no stored row get the provisional value the journal
-    # displays with the Ҷ marker; stored rows always win.
-    for key, grade in _live_quarter_grade_map(
-            students, subjects, quarter, report_year).items():
-        grades.setdefault(key, grade)
+    grades = _period_marks(
+        students, subjects, period, class_name, report_year)
     teacher_name = class_teacher_name(school, class_name)
 
     wb = load_workbook(TEMPLATE_PATH)
@@ -286,7 +339,7 @@ def build_class_report_workbook(school, class_name, quarter, today=None):
     # every graded subject is counted — identical while X stays empty.
     avg_last = 'X' if len(subjects) >= TJB_SUBJECT_LIMIT else SUBJ_AVG_LAST
 
-    _fill_header(ws, school, class_name, quarter, subjects, teacher_name, today)
+    _fill_header(ws, school, class_name, period, subjects, teacher_name, today)
     _fill_students(ws, students, subjects, grades, data_styles, avg_last)
     _fill_footer(ws, footer_spec, footer_merges, delta, last, school,
                  avg_last)
@@ -300,13 +353,13 @@ def build_class_report_workbook(school, class_name, quarter, today=None):
     return output
 
 
-def _fill_header(ws, school, class_name, quarter, subjects, teacher_name,
+def _fill_header(ws, school, class_name, period, subjects, teacher_name,
                  today):
     """Rows 1-5: title line, broken-INDIRECT fix, subject headers."""
-    ordinal = QUARTER_ORDINALS.get(quarter, f'{quarter}-ум')
+    label = PERIOD_TITLE.get(period, 'чоряки 1-ум')
     school_text = (school.name or '').lower()
     ws['A2'] = (
-        f'=CONCATENATE("чоряки {ordinal} дар синфи ", B6, " {school_text}'
+        f'=CONCATENATE("{label} дар синфи ", B6, " {school_text}'
         f' соли таҳсили {_academic_year(today)}")'
     )
     # Template A3 holds =INDIRECT("'"&$A$1&"'!A3") which evaluates to #REF!

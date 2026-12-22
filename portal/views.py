@@ -10053,6 +10053,30 @@ def _class_report_quarter(request):
     return get_date_quarter(timezone.localdate()), bool(raw)
 
 
+# Ҳисоботи синфҳо periods: quarters plus the derived spans the journal
+# computes (нимсолаҳо, солона). The ?quarter= param name is kept for
+# link compatibility.
+CLASS_REPORT_PERIODS = [
+    ('1', 'Чораки 1'), ('2', 'Чораки 2'),
+    ('3', 'Чораки 3'), ('4', 'Чораки 4'),
+    ('s1', 'Нимсолаи 1'), ('s2', 'Нимсолаи 2'), ('year', 'Солона'),
+]
+_CLASS_REPORT_PERIOD_LABELS = dict(CLASS_REPORT_PERIODS)
+_CLASS_REPORT_FILE_SUFFIX = {
+    '1': 'чорак1', '2': 'чорак2', '3': 'чорак3', '4': 'чорак4',
+    's1': 'нимсолаи_1', 's2': 'нимсолаи_2', 'year': 'солона',
+}
+
+
+def _class_report_period(request):
+    """(period '1'-'4'/'s1'/'s2'/'year', invalid) from ?quarter=."""
+    raw = (request.GET.get('quarter') or request.POST.get('quarter')
+           or '').strip().lower()
+    if raw in _CLASS_REPORT_PERIOD_LABELS:
+        return raw, False
+    return str(get_date_quarter(timezone.localdate())), bool(raw)
+
+
 def _class_report_classes(school):
     """Graded classes that actually have students, with headcounts."""
     rows = (
@@ -10081,9 +10105,9 @@ def class_reports(request):
     school = _class_report_school(request)
     if school and not _has_school_doc_access(request.user, school):
         return redirect('dashboard')
-    quarter, invalid_quarter = _class_report_quarter(request)
-    if invalid_quarter:
-        messages.warning(request, 'Чораки нодуруст — чораки ҷорӣ нишон дода шуд.')
+    period, invalid_period = _class_report_period(request)
+    if invalid_period:
+        messages.warning(request, 'Давраи нодуруст — чораки ҷорӣ нишон дода шуд.')
 
     can_pick_school = _maorif_report_access(request.user)
     schools = sorted(
@@ -10094,8 +10118,9 @@ def class_reports(request):
         'schools': schools,
         'can_pick_school': can_pick_school,
         'classes': classes,
-        'quarter': quarter,
-        'quarters': [1, 2, 3, 4],
+        'period': period,
+        'period_label': _CLASS_REPORT_PERIOD_LABELS[period].lower(),
+        'periods': CLASS_REPORT_PERIODS,
     })
 
 
@@ -10112,21 +10137,23 @@ def class_report_export(request):
     school = _class_report_school(request)
     if not school or not _has_school_doc_access(request.user, school):
         return redirect('dashboard')
-    quarter, _ = _class_report_quarter(request)
+    period, _ = _class_report_period(request)
     class_name = normalize_class_name(request.GET.get('class_name') or '')
     if not class_name or is_non_graded(class_name):
         messages.error(request, 'Синфи нодуруст интихоб шудааст.')
-        return _class_report_redirect(school, quarter)
+        return _class_report_redirect(school, period)
     if not Student.objects.filter(school=school, class_name=class_name).exists():
         messages.error(request, f'Синфи {class_name} дар муассиса ёфт нашуд.')
-        return _class_report_redirect(school, quarter)
+        return _class_report_redirect(school, period)
     try:
-        output = build_class_report_workbook(school, class_name, quarter)
+        output = build_class_report_workbook(school, class_name, period)
     except ClassReportError as exc:
         messages.error(request, str(exc))
-        return _class_report_redirect(school, quarter)
+        return _class_report_redirect(school, period)
 
-    filename = f"Ҳисобот_{class_name}_{get_school_number(school)}_чорак{quarter}.xlsx"
+    filename = (
+        f"Ҳисобот_{class_name}_{get_school_number(school)}"
+        f"_{_CLASS_REPORT_FILE_SUFFIX[period]}.xlsx")
     encoded_filename = urllib.parse.quote(filename)
     response = HttpResponse(
         output.read(),

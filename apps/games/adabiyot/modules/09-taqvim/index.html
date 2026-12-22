@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тақвими адабӣ — Олами адабиёт</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css?v=20261222c">
+  <style>
+    .tc-months{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+    .tc-m{border:2px solid var(--oas-border);background:var(--oas-card-2);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;cursor:pointer;color:var(--oas-text);}
+    .tc-m.active{background:var(--oas-primary);border-color:var(--oas-primary);color:#fff;}
+    .tc-list{display:flex;flex-direction:column;gap:8px;}
+    .tc-ev{display:flex;gap:12px;background:var(--oas-card-2);border:1px solid var(--oas-border);border-radius:14px;padding:10px 14px;align-items:flex-start;}
+    .tc-date{min-width:70px;text-align:center;background:var(--oas-primary);color:#fff;border-radius:10px;padding:6px 4px;font-weight:900;font-size:12px;line-height:1.3;flex:0 0 auto;}
+    .tc-date .d{font-size:18px;display:block;}
+    .tc-body{flex:1;}
+    .tc-t{font-weight:900;font-size:14px;}
+    .tc-d{font-size:13px;color:var(--oas-muted);margin-top:2px;line-height:1.4;}
+    .tc-yr{font-size:11px;font-weight:800;color:var(--oas-primary);}
+  </style>
+</head>
+<body>
+  <div id="oasShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="oas-stage">
+
+    <div class="oas-hud">
+      <div class="oas-hud-pills">
+        <div class="oas-pill" id="tcStatus">📅 Тақвими адабӣ</div>
+      </div>
+      <div class="lb-mode-wrap">
+        <button class="lb-mode-btn active" data-mode="cal">📅 Тақвим</button>
+        <button class="lb-mode-btn" data-mode="quiz">📝 Тест</button>
+      </div>
+    </div>
+
+    <details class="oas-card lb-theory" open>
+      <summary>📖 Мақсад</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> санаҳои муҳими адабиёт — таваллуд ва вафоти адибон, нашри асарҳо ва рӯзҳои байналмилалӣ — бишиносем.</p>
+        <p>Моҳро интихоб кунед ё ҳамаро тамошо намоед.</p>
+      </div>
+    </details>
+
+    <section class="oas-card" id="tcCalCard">
+      <div class="tc-months" id="tcMonths"></div>
+      <div class="tc-list" id="tcList"></div>
+    </section>
+
+    <section class="oas-card" id="tcQuizCard" style="display:none;">
+      <div class="oas-pill" id="tcQuizProg" style="margin-bottom:8px;"></div>
+      <div id="tcQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="oas-opt-grid" id="tcQuizOpts"></div>
+    </section>
+
+    <div class="oas-feedback" id="tcFeedback">Моҳро интихоб кунед!</div>
+  </main>
+
+  <script src="../../core/config.js?v=20261222c"></script>
+  <script src="../../core/catalog.js?v=20261222c"></script>
+  <script src="../../core/storage.js?v=20261222c"></script>
+  <script src="../../core/rewards.js?v=20261222c"></script>
+  <script src="../../core/audio.js?v=20261222c"></script>
+  <script src="../../core/bridge.js?v=20261222c"></script>
+  <script src="../shared/quiz.js?v=20261222c"></script>
+  <script src="../shared/lab-shell.js?v=20261222c"></script>
+  <script src="lab.js?v=20261222c"></script>
+</body>
+</html>

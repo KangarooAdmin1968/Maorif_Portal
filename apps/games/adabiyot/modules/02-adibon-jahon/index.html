@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Адибони ҷаҳон — Олами адабиёт</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css?v=20261222c">
+  <style>
+    .in-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+    .in-card{background:var(--oas-card-2);border:2px solid var(--oas-border);border-radius:16px;padding:12px;text-align:center;cursor:pointer;transition:.14s;}
+    .in-card:hover{transform:translateY(-3px);border-color:var(--oas-primary);}
+    .in-card .em{font-size:42px;line-height:1;}
+    .in-card .nm{font-weight:900;font-size:14px;margin-top:6px;}
+    .in-card .yr{font-size:11px;font-weight:700;color:var(--oas-muted);margin-top:2px;}
+    .in-card .bd{display:inline-block;font-size:10px;font-weight:800;border-radius:999px;padding:2px 8px;margin-top:5px;background:var(--oas-primary);color:#fff;}
+    .in-detail{background:var(--oas-card-2);border:1px solid var(--oas-border);border-radius:16px;padding:14px;display:none;}
+    .in-detail h3{margin:0 0 4px;}
+    .in-detail .bio{font-size:14px;line-height:1.55;margin:8px 0;}
+    .in-detail .works{font-size:13.5px;margin:6px 0;}
+    .in-detail .quote{font-style:italic;font-size:13.5px;border-right:3px solid var(--oas-primary);padding:6px 10px;background:var(--oas-card);border-radius:8px;margin:8px 0;}
+    .in-detail .src{font-size:11.5px;color:var(--oas-muted);margin-top:8px;}
+    .ad-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center;}
+    .ad-search{flex:1;min-width:180px;padding:9px 12px;border:2px solid var(--oas-border);border-radius:12px;font-size:14px;font-weight:700;background:var(--oas-card);color:var(--oas-text);}
+    .ad-chip{border:2px solid var(--oas-border);background:var(--oas-card-2);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;color:var(--oas-text);}
+    .ad-chip.active{background:var(--oas-primary);border-color:var(--oas-primary);color:#fff;}
+  </style>
+</head>
+<body>
+  <div id="oasShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="oas-stage">
+
+    <div class="oas-hud">
+      <div class="oas-hud-pills">
+        <div class="oas-pill" id="inStatus">✍️ Шиносоӣ</div>
+        <div class="oas-pill" id="inScore">Хол: —</div>
+      </div>
+      <div class="lb-mode-wrap">
+        <button class="lb-mode-btn active" data-mode="explore">🔍 Шиносоӣ</button>
+        <button class="lb-mode-btn" data-mode="quiz">📝 Тест</button>
+      </div>
+    </div>
+
+    <details class="oas-card lb-theory" id="inTheory" open>
+      <summary>📖 Мақсад ва назария</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> бо адибони ҷаҳон — аз Ҳомер то нависандагони муосир — шинос шавем.</p>
+        <p><strong>Назария:</strong> Адабиёти ҷаҳонро аз рӯи минтақа ва давраҳо омӯзем: адабиёти қадим, Шарқ, Аврупо, Русия, Осиё ва ҷаҳони муосир.</p>
+        <p><strong>Қадамҳо:</strong> 1) Минтақаро интихоб кунед ё номро ҷустуҷӯ кунед. 2) Корти адибро пахш кунед ва тарҷумаи ҳолашро хонед. 3) Ба «Тест» гузаред.</p>
+      </div>
+    </details>
+
+    <section class="oas-card" id="inExploreCard">
+      <div class="ad-tools">
+        <input class="ad-search" id="adSearch" type="search" placeholder="🔍 Ҷустуҷӯ аз рӯи ном… (масалан: Шекспир)">
+      </div>
+      <div class="ad-tools" id="adChips"></div>
+      <div class="in-card-grid" id="inGrid"></div>
+      <div class="in-detail" id="inDetail" style="margin-top:12px;"></div>
+    </section>
+
+    <section class="oas-card" id="inQuizCard" style="display:none;">
+      <div class="oas-pill" id="inQuizProg" style="margin-bottom:8px;">Савол: 1 / 8</div>
+      <div id="inQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="oas-opt-grid" id="inQuizOpts"></div>
+    </section>
+
+    <div class="oas-feedback" id="inFeedback">Адиби дилхоҳро ёбед ва пахш кунед!</div>
+  </main>
+
+  <script src="../../core/config.js?v=20261222c"></script>
+  <script src="../../core/catalog.js?v=20261222c"></script>
+  <script src="../../core/storage.js?v=20261222c"></script>
+  <script src="../../core/rewards.js?v=20261222c"></script>
+  <script src="../../core/audio.js?v=20261222c"></script>
+  <script src="../../core/bridge.js?v=20261222c"></script>
+  <script src="../shared/quiz.js?v=20261222c"></script>
+  <script src="../shared/lab-shell.js?v=20261222c"></script>
+  <script src="lab.js?v=20261222c"></script>
+</body>
+</html>

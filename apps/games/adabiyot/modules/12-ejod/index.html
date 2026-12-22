@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Асари ман — Олами адабиёт</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css?v=20261222c">
+  <style>
+    .ej-types{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+    .ej-type{border:2px solid var(--oas-border);background:var(--oas-card-2);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer;color:var(--oas-text);}
+    .ej-type.active{background:var(--oas-primary);border-color:var(--oas-primary);color:#fff;}
+    .ej-prompt{background:rgba(234,179,8,.12);border:1px solid var(--oas-accent);border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:700;margin-bottom:10px;}
+    .ej-input{width:100%;border:2px solid var(--oas-border);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:15px;font-weight:700;background:var(--oas-card);color:var(--oas-text);margin-bottom:8px;}
+    .ej-ta{width:100%;min-height:180px;border:2px solid var(--oas-border);border-radius:12px;padding:12px;font-family:inherit;font-size:15px;line-height:1.7;background:var(--oas-card);color:var(--oas-text);resize:vertical;}
+    .ej-count{font-size:12px;color:var(--oas-muted);font-weight:800;margin-top:6px;text-align:right;}
+    .ej-list{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+    .ej-item{background:var(--oas-card-2);border:1px solid var(--oas-border);border-radius:12px;padding:10px 12px;cursor:pointer;}
+    .ej-item .t{font-weight:900;font-size:14px;}
+    .ej-item .m{font-size:11.5px;color:var(--oas-muted);font-weight:700;}
+    .ej-view{background:var(--oas-card);border-radius:10px;padding:12px;font-size:14.5px;line-height:1.7;white-space:pre-line;margin-top:8px;display:none;}
+    .ej-del{font-size:11px;color:var(--oas-bad);font-weight:800;cursor:pointer;margin-top:6px;display:inline-block;}
+  </style>
+</head>
+<body>
+  <div id="oasShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="oas-stage">
+
+    <div class="oas-hud">
+      <div class="oas-hud-pills">
+        <div class="oas-pill">🖋️ Асари ман</div>
+        <div class="oas-pill" id="ejCount">0 асар</div>
+      </div>
+    </div>
+
+    <details class="oas-card lb-theory" open>
+      <summary>📖 Мақсад</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> ҳикояи кӯтоҳ ё шеъри худро эҷод кунед. Асарҳоятон танҳо дар дастгоҳи шумо нигоҳ дошта мешаванд — ба ягон ҷо фиристода намешаванд.</p>
+      </div>
+    </details>
+
+    <section class="oas-card">
+      <div class="ej-types" id="ejTypes"></div>
+      <div class="ej-prompt" id="ejPrompt"></div>
+      <input class="ej-input" id="ejTitle" placeholder="Сарлавҳаи асар…" maxlength="80">
+      <textarea class="ej-ta" id="ejText" placeholder="Матни асарро ин ҷо нависед…"></textarea>
+      <div class="ej-count" id="ejWords">0 калима</div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        <button class="oas-primary-btn" id="ejSave">💾 Нигоҳ доштан</button>
+        <button class="ej-type" id="ejClear">🗑 Тоза кардан</button>
+      </div>
+      <div class="ej-list" id="ejList"></div>
+    </section>
+
+    <div class="oas-feedback" id="ejFeedback">Навъи асарро интихоб кунед ва нависед!</div>
+  </main>
+
+  <script src="../../core/config.js?v=20261222c"></script>
+  <script src="../../core/catalog.js?v=20261222c"></script>
+  <script src="../../core/storage.js?v=20261222c"></script>
+  <script src="../../core/rewards.js?v=20261222c"></script>
+  <script src="../../core/audio.js?v=20261222c"></script>
+  <script src="../../core/bridge.js?v=20261222c"></script>
+  <script src="../shared/quiz.js?v=20261222c"></script>
+  <script src="../shared/lab-shell.js?v=20261222c"></script>
+  <script src="lab.js?v=20261222c"></script>
+</body>
+</html>

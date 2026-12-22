@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Бозиҳои адабӣ — Олами адабиёт</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css?v=20261222c">
+  <style>
+    .gm-menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;}
+    .gm-card{background:var(--oas-card-2);border:2px solid var(--oas-border);border-radius:16px;padding:16px 12px;cursor:pointer;transition:.14s;text-align:center;}
+    .gm-card:hover{transform:translateY(-3px);border-color:var(--oas-primary);}
+    .gm-em{font-size:40px;}
+    .gm-nm{font-weight:900;font-size:15px;margin-top:6px;}
+    .gm-ds{font-size:11.5px;color:var(--oas-muted);font-weight:700;margin-top:3px;}
+    .gm-qbox{background:var(--oas-card-2);border:2px dashed var(--oas-primary);border-radius:14px;padding:16px;font-size:17px;font-weight:800;line-height:1.5;margin-bottom:12px;text-align:center;}
+  </style>
+</head>
+<body>
+  <div id="oasShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="oas-stage">
+
+    <div class="oas-hud">
+      <div class="oas-hud-pills">
+        <div class="oas-pill" id="gmStatus">🎮 Бозиҳо</div>
+        <div class="oas-pill" id="gmScore">Хол: —</div>
+      </div>
+    </div>
+
+    <section class="oas-card" id="gmMenuCard">
+      <h3 style="margin:0 0 10px;">🎮 Бозиро интихоб кунед</h3>
+      <div class="gm-menu" id="gmMenu"></div>
+    </section>
+
+    <section class="oas-card" id="gmPlayCard" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div class="oas-pill" id="gmProg"></div>
+        <button class="gm-card" id="gmBackBtn" style="padding:6px 12px;font-size:12px;">← Меню</button>
+      </div>
+      <div class="gm-qbox" id="gmQ"></div>
+      <div class="oas-opt-grid" id="gmOpts"></div>
+    </section>
+
+    <div class="oas-feedback" id="gmFeedback">Бозии дилхоҳро интихоб кунед!</div>
+  </main>
+
+  <script src="../../core/config.js?v=20261222c"></script>
+  <script src="../../core/catalog.js?v=20261222c"></script>
+  <script src="../../core/storage.js?v=20261222c"></script>
+  <script src="../../core/rewards.js?v=20261222c"></script>
+  <script src="../../core/audio.js?v=20261222c"></script>
+  <script src="../../core/bridge.js?v=20261222c"></script>
+  <script src="../shared/quiz.js?v=20261222c"></script>
+  <script src="../shared/lab-shell.js?v=20261222c"></script>
+  <script src="lab.js?v=20261222c"></script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Олами адабиёт — Синфҳои 1–11</title>
+  <link rel="stylesheet" href="assets/css/platform.css?v=20261222c">
+  <link rel="stylesheet" href="assets/css/theme-junior.css?v=20261222c">
+  <link rel="stylesheet" href="assets/css/theme-middle.css?v=20261222c">
+  <link rel="stylesheet" href="assets/css/theme-senior.css?v=20261222c">
+</head>
+<body class="oa-body theme-middle">
+  <div class="oa-wrap">
+    <header class="oa-header">
+      <div class="oa-brand">
+        <div class="oa-logo">📚</div>
+        <div>
+          <h1 class="oa-title">ОЛАМИ АДАБИЁТ</h1>
+          <div class="oa-slogan">Адабиётро омӯз, олами калимаҳоро кашф намо!</div>
+        </div>
+      </div>
+      <div class="oa-top-actions">
+        <a class="oa-btn" href="../" style="text-decoration:none">🌍 Олами дониш</a>
+        <a class="oa-btn" href="/" style="text-decoration:none">← Ба сомона</a>
+        <button class="oa-btn" id="soundToggleBtn">🔊 Садо: фаъол</button>
+        <button class="oa-btn" id="guideShortcutBtn">❓ Дастури истифода</button>
+      </div>
+    </header>
+
+    <section class="oa-stats-strip" aria-label="Нишондиҳандаҳои умумӣ">
+      <div class="oa-stat-card">
+        <div class="oa-stat-ico">🏅</div>
+        <div><div class="oa-stat-val" id="statScore">0</div><div class="oa-stat-lbl">Холҳои умумӣ</div></div>
+      </div>
+      <div class="oa-stat-card">
+        <div class="oa-stat-ico">⭐</div>
+        <div><div class="oa-stat-val" id="statStars">0</div><div class="oa-stat-lbl">Ситораҳо</div></div>
+      </div>
+      <div class="oa-stat-card">
+        <div class="oa-stat-ico">📜</div>
+        <div><div class="oa-stat-val" id="statPlayed">0</div><div class="oa-stat-lbl">Машқҳои анҷомшуда</div></div>
+      </div>
+      <div class="oa-stat-card">
+        <div class="oa-stat-ico">🎖️</div>
+        <div><div class="oa-stat-val" id="statBadges">0 / 19</div><div class="oa-stat-lbl">Дастовардҳо</div></div>
+      </div>
+    </section>
+
+    <section class="oa-mentor-card" aria-label="Паёми устод">
+      <div class="oa-mentor-main">
+        <div class="oa-mentor-ico" aria-hidden="true">🎓</div>
+        <div>
+          <div class="oa-mentor-label">Паёми устод Усар Дусарович</div>
+          <div class="oa-mentor-text" id="mentorMsgText">«Китоб — дӯсти садоқатмандест, ки ҳеҷ гоҳ хиёнат намекунад.»</div>
+        </div>
+      </div>
+      <button class="oa-btn oa-mentor-btn" id="mentorNextBtn" type="button">Паёми дигар ↻</button>
+    </section>
+
+    <section class="oa-section">
+      <div class="oa-sec-head">
+        <h2 class="oa-sec-title">📚 Интихоби гурӯҳ ва синф</h2>
+      </div>
+      <div class="oa-groups" id="groupsGrid"></div>
+      <div class="oa-grades-row" id="gradesRow"></div>
+      <div class="oa-topics-box">
+        <strong id="topicsTitle">Мавзӯъҳои таълимӣ:</strong>
+        <div class="oa-topics-list" id="topicsList"></div>
+        <p class="oa-note">Эзоҳ: Мавзӯъҳо мувофиқи барномаи таълимии Ҷумҳурии Тоҷикистон ба гурӯҳҳо тақсим шудаанд. Барои синфҳои 1–4 афсонаҳо, шеърҳои кӯтоҳ ва бозиҳои оддӣ, барои синфҳои 5–9 ҳаёти адибон, жанрҳо ва таҳлил, барои синфҳои 10–11 таҳлили амиқ ва таърихи адабиёт пешбинӣ шудааст.</p>
+      </div>
+    </section>
+
+    <nav class="oa-tabs" aria-label="Қисмҳои платформа">
+      <button class="oa-tab active" data-tab="games">📚 Бахшҳо (12)</button>
+      <button class="oa-tab" data-tab="labs">🔬 Озмоишгоҳи адабӣ</button>
+      <button class="oa-tab" data-tab="atlas">📖 Китобхона ва музей</button>
+      <button class="oa-tab" data-tab="tests">📝 Тестҳо</button>
+      <button class="oa-tab" data-tab="fun">🎮 Бозиҳо</button>
+      <button class="oa-tab" data-tab="results">📊 Натиҷаҳо</button>
+      <button class="oa-tab" data-tab="records">🏆 Рекордҳо</button>
+      <button class="oa-tab" data-tab="achievements">🎖️ Дастовардҳо</button>
+      <button class="oa-tab" data-tab="glossary">📖 Истилоҳот</button>
+      <button class="oa-tab" data-tab="guide">❓ Дастур</button>
+    </nav>
+
+    <section class="oa-panel active" id="panel-games">
+      <div class="oa-section">
+        <div class="oa-search-box">
+          <input class="oa-search" id="searchInput" type="search" placeholder="🔍 Ҷустуҷӯи адиб, китоб ё жанр… (масалан: Айнӣ, Рӯдакӣ, Шекспир, роман)" aria-label="Ҷустуҷӯи мавзӯъҳо">
+        </div>
+        <div class="oa-cats" id="catsRow"></div>
+        <div class="oa-filter-bar">
+          <div class="oa-diff-pills">
+            <span class="oa-grade-lbl">Намоиш:</span>
+            <button class="oa-diff-btn active" data-filter="all">Ҳама (12)</button>
+            <button class="oa-diff-btn" data-filter="grade">Барои синфи ман</button>
+            <button class="oa-diff-btn" data-filter="fav">❤️ Дӯстдоштаҳо</button>
+          </div>
+          <div class="oa-diff-pills">
+            <span class="oa-grade-lbl">Дараҷаи душворӣ:</span>
+            <button class="oa-diff-btn active" data-diff="easy">🌱 Осон</button>
+            <button class="oa-diff-btn" data-diff="med">📘 Миёна</button>
+            <button class="oa-diff-btn" data-diff="hard">🔥 Душвор</button>
+          </div>
+        </div>
+        <div class="oa-games-grid" id="gamesGrid"></div>
+      </div>
+    </section>
+
+    <section class="oa-panel" id="panel-labs">
+      <div class="oa-section">
+        <div class="oa-sec-head"><h2 class="oa-sec-title">🔬 Озмоишгоҳи адабӣ — машқҳои интерактивӣ</h2></div>
+        <p class="oa-note" style="margin:0 0 12px;">Ҳар машқ шуморо мисли донишманди адабӣ кор мекунад: сохтори асарро ҷамъ кунед, ҷойи холиро пур кунед, шеърро таҳлил намоед ва қаҳрамонро бишиносед!</p>
+        <div class="oa-lab-grid" id="labGrid"></div>
+      </div>
+    </section>
+
+    <section class="oa-panel" id="panel-atlas">
+      <div class="oa-section">
+        <div class="oa-sec-head"><h2 class="oa-sec-title">📖 Китобхона, шеърхонӣ ва музейи адабӣ</h2></div>
+        <p class="oa-note" style="margin:0 0 12px;">Китобҳоро ҷустуҷӯ кунед, шеърҳоро хонед ва гӯш кунед, экспонатҳои музейи адабиро тамошо намоед.</p>
+        <div class="oa-lab-grid" id="atlasGrid"></div>
+      </div>
+    </section>
+
+    <section class="oa-panel" id="panel-tests">
+      <div class="oa-section">
+        <div class="oa-sec-head"><h2 class="oa-sec-title">📝 Тестҳои мавзӯӣ</h2></div>
+        <p class="oa-note" style="margin:0 0 12px;">Мавзӯи дилхоҳро интихоб кунед. Саволҳо аз рӯи синфи шумо мураккаб мешаванд. Пас аз ҳар ҷавоб шарҳи дуруст нишон дода мешавад.</p>
+        <div class="oa-lab-grid" id="testGrid"></div>
+      </div>
+    </section>
+
+    <section class="oa-panel" id="panel-fun">
+      <div class="oa-section">
+        <div class="oa-sec-head"><h2 class="oa-sec-title">🎮 Бозиҳои адабӣ</h2></div>
+        <p class="oa-note" style="margin:0 0 12px;">Бозиҳои омӯзишӣ: муаллифон, асарҳо, қаҳрамонон ва жанрҳо. Ҳар бозӣ дониши шуморо мустаҳкам мекунад.</p>
+        <div class="oa-lab-grid" id="funGrid"></div>
+      </div>
+    </section>
+
+    <section class="oa-panel" id="panel-results">
+      <div class="oa-section">
+        <div class="oa-sec-head"><h2 class="oa-sec-title">📊 Натиҷаҳои охирини ман</h2></div>
+        <div class="oa-table-wrap">
+          <table class="oa-table">
+            <thead>
+              <tr>
+                <th>Қисм</th><th>Синф</th><th>Дараҷа</th><th>Дурустӣ</th><th>Хол</th><th>Ситора</th><th>Вақт</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="oa-panel" id="panel-records">
+      <div class="oa-section">
+        <div class="oa-sec-head"><h2 class="oa-sec-title">🏆 Рекордҳо дар ҳар як қисм</h2></div>
+        <div class="oa-table-wrap">
+          <table class="oa-table">
+            <thead>
+              <tr>
+                <th>Қисм</th><th>Маротиба</th><th>Рекорди хол</th><th>Беҳтарин дурустӣ</th><th>Беҳтарин ситора</th>
+              </tr>
+            </thead>
+            <tbody id="recordsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="oa-panel" id="panel-achievements">
+      <div class="oa-section">
+        <div class="oa-sec-head"><h2 class="oa-sec-title">🎖️ Дастовардҳо ва медалҳо</h2></div>
+        <div class="oa-ach-grid" id="achGrid"></div>
+      </div>
+    </section>
+
+    <section class="oa-panel" id="panel-glossary">
+      <div class="oa-section">
+        <div class="oa-sec-head"><h2 class="oa-sec-title">📖 Истилоҳоти асосии адабиёт</h2></div>
+        <div id="glossGrid"></div>
+        <p class="oa-note" style="margin-top:10px;">Агар истилоҳи адабӣ душвор бошад, дар модули «Жанрҳои адабӣ» он бо мисол шарҳ дода шудааст.</p>
+      </div>
+    </section>
+
+    <section class="oa-panel" id="panel-guide">
+      <div class="oa-section">
+        <div class="oa-sec-head"><h2 class="oa-sec-title">📖 Дастур оид ба истифодаи «Олами адабиёт»</h2></div>
+        <div class="oa-guide-grid">
+          <div class="oa-guide-step">
+            <h4>1. Синфи худро интихоб кунед</h4>
+            <p>Аз боло гурӯҳи синфҳо (1–4, 5–9 ё 10–11) ва рақами синфи худро пахш кунед. Мавзӯъҳо ва тарҳи саҳифа мувофиқи синфи шумо иваз мешаванд.</p>
+          </div>
+          <div class="oa-guide-step">
+            <h4>2. Модул ё таҳқиқотро кушоед</h4>
+            <p>Ҳар модул кортҳои адибон, китобҳо, шеърҳо ё бозии адабӣ дорад — қисмҳоро пахш кунед ва маълумотро хонед.</p>
+          </div>
+          <div class="oa-guide-step">
+            <h4>3. Харита ва осорхона</h4>
+            <p>Дар «Китобхона» асарҳоро хонед, дар «Шеърхонӣ» шеърҳоро гӯш кунед, дар «Музейи адабӣ» мероси адибонро тамошо намоед.</p>
+          </div>
+          <div class="oa-guide-step">
+            <h4>4. Саволҳо ва натиҷаҳо</h4>
+            <p>Пас аз омӯзиш ба саволҳои назоратӣ ҷавоб диҳед. Ҳар қисм аз 1 то 3 ситора, хол, медал ва тавсия медиҳад. Натиҷаҳо бе интернет дар дастгоҳи шумо нигоҳ дошта мешаванд.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="core/config.js?v=20261222c"></script>
+  <script src="core/catalog.js?v=20261222c"></script>
+  <script src="core/storage.js?v=20261222c"></script>
+  <script src="core/rewards.js?v=20261222c"></script>
+  <script src="core/audio.js?v=20261222c"></script>
+  <script src="core/bridge.js?v=20261222c"></script>
+  <script src="core/glossary.js?v=20261222c"></script>
+  <script src="core/messages.js?v=20261222c"></script>
+  <script src="core/app.js?v=20261222c"></script>
+</body>
+</html>

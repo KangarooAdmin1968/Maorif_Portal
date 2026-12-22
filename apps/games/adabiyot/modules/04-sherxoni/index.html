@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Шеърхонӣ — Олами адабиёт</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css?v=20261222c">
+  <style>
+    .px-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+    .px-item{display:flex;align-items:center;gap:10px;background:var(--oas-card-2);border:2px solid var(--oas-border);border-radius:14px;padding:10px 12px;cursor:pointer;transition:.13s;text-align:right;}
+    .px-item:hover{border-color:var(--oas-primary);}
+    .px-item.active{border-color:var(--oas-primary);background:var(--oas-card);}
+    .px-em{font-size:30px;}
+    .px-t{font-weight:900;font-size:14px;}
+    .px-a{font-size:12px;color:var(--oas-muted);font-weight:700;}
+    .px-reader{background:var(--oas-card-2);border:2px solid var(--oas-border);border-radius:18px;padding:16px;display:none;}
+    .px-ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center;}
+    .px-cbtn{border:2px solid var(--oas-border);background:var(--oas-card);border-radius:10px;padding:6px 12px;font-weight:800;font-size:13px;cursor:pointer;color:var(--oas-text);}
+    .px-cbtn:hover{border-color:var(--oas-primary);}
+    .px-lines{font-size:var(--pxfs,18px);line-height:1.9;font-family:"Segoe UI",serif;}
+    .px-line{padding:2px 8px;border-radius:8px;transition:.2s;}
+    .px-line.now{background:var(--oas-primary);color:#fff;}
+    .px-meta{font-size:12px;color:var(--oas-muted);margin-top:10px;font-weight:700;}
+  </style>
+</head>
+<body>
+  <div id="oasShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="oas-stage">
+
+    <div class="oas-hud">
+      <div class="oas-hud-pills">
+        <div class="oas-pill">🎤 Шеърхонӣ</div>
+        <div class="oas-pill" id="pxStatus">Шеърро интихоб кунед</div>
+      </div>
+    </div>
+
+    <details class="oas-card lb-theory" open>
+      <summary>📖 Мақсад</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> шеърҳои тоҷикро хонед ва гӯш кунед. Матнҳо аз асарҳои домени ҷамъиятӣ ё рамзҳои расмии давлат гирифта шудаанд.</p>
+        <p><strong>Имкониятҳо:</strong> қироати овозӣ (бо равшан кардани ҳар мисраъ), тағйири андозаи ҳарф, таваққуф ва идома.</p>
+      </div>
+    </details>
+
+    <section class="oas-card">
+      <div class="px-list" id="pxList"></div>
+      <div class="px-reader" id="pxReader">
+        <div class="px-ctrl">
+          <button class="px-cbtn" id="pxPlay">▶ Гӯш кун</button>
+          <button class="px-cbtn" id="pxStop">⏹ Ист</button>
+          <button class="px-cbtn" id="pxSmaller">А-</button>
+          <button class="px-cbtn" id="pxBigger">А+</button>
+          <button class="px-cbtn" id="pxFontReset">↺</button>
+        </div>
+        <h3 id="pxTitle" style="margin-bottom:4px;"></h3>
+        <div id="pxAuthor" style="font-size:13px;color:var(--oas-muted);font-weight:800;margin-bottom:10px;"></div>
+        <div class="px-lines" id="pxLines"></div>
+        <div class="px-meta" id="pxMeta"></div>
+      </div>
+    </section>
+
+    <div class="oas-feedback" id="pxFeedback">Шеъри дилхоҳро интихоб кунед!</div>
+  </main>
+
+  <script src="../../core/config.js?v=20261222c"></script>
+  <script src="../../core/catalog.js?v=20261222c"></script>
+  <script src="../../core/storage.js?v=20261222c"></script>
+  <script src="../../core/rewards.js?v=20261222c"></script>
+  <script src="../../core/audio.js?v=20261222c"></script>
+  <script src="../../core/bridge.js?v=20261222c"></script>
+  <script src="../shared/quiz.js?v=20261222c"></script>
+  <script src="../shared/lab-shell.js?v=20261222c"></script>
+  <script src="lab.js?v=20261222c"></script>
+</body>
+</html>

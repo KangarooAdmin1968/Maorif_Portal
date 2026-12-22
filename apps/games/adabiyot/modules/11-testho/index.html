@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тестҳои адабиёт — Олами адабиёт</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css?v=20261222c">
+  <style>
+    .tt-topics{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+    .tt-chip{border:2px solid var(--oas-border);background:var(--oas-card-2);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer;color:var(--oas-text);}
+    .tt-chip.active{background:var(--oas-primary);border-color:var(--oas-primary);color:#fff;}
+  </style>
+</head>
+<body>
+  <div id="oasShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="oas-stage">
+
+    <div class="oas-hud">
+      <div class="oas-hud-pills">
+        <div class="oas-pill" id="ttStatus">📝 Тестҳо</div>
+        <div class="oas-pill" id="ttScore">Хол: —</div>
+      </div>
+    </div>
+
+    <details class="oas-card lb-theory" open>
+      <summary>📖 Мақсад</summary>
+      <div style="margin-top:10px;">
+        <p>Мавзӯро интихоб кунед ва ба саволҳо ҷавоб диҳед. Пас аз ҳар ҷавоб шарҳ нишон дода мешавад.</p>
+      </div>
+    </details>
+
+    <section class="oas-card">
+      <div class="tt-topics" id="ttTopics"></div>
+      <div id="ttBox" style="display:none;">
+        <div class="oas-pill" id="ttProg" style="margin-bottom:8px;"></div>
+        <div id="ttQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+        <div class="oas-opt-grid" id="ttOpts"></div>
+      </div>
+      <div id="ttHint" style="padding:14px;text-align:center;color:var(--oas-muted);font-size:14px;">Аввал мавзӯро интихоб кунед ↑</div>
+    </section>
+
+    <div class="oas-feedback" id="ttFeedback">Мавзӯи дилхоҳро интихоб кунед!</div>
+  </main>
+
+  <script src="../../core/config.js?v=20261222c"></script>
+  <script src="../../core/catalog.js?v=20261222c"></script>
+  <script src="../../core/storage.js?v=20261222c"></script>
+  <script src="../../core/rewards.js?v=20261222c"></script>
+  <script src="../../core/audio.js?v=20261222c"></script>
+  <script src="../../core/bridge.js?v=20261222c"></script>
+  <script src="../shared/quiz.js?v=20261222c"></script>
+  <script src="../shared/lab-shell.js?v=20261222c"></script>
+  <script src="lab.js?v=20261222c"></script>
+</body>
+</html>

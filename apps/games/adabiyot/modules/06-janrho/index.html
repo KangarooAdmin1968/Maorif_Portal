@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Жанрҳои адабӣ — Олами адабиёт</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css?v=20261222c">
+  <style>
+    .jn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+    .jn-card{background:var(--oas-card-2);border:2px solid var(--oas-border);border-radius:16px;padding:12px;cursor:pointer;transition:.14s;text-align:center;}
+    .jn-card:hover{transform:translateY(-3px);border-color:var(--oas-primary);}
+    .jn-em{font-size:40px;}
+    .jn-nm{font-weight:900;font-size:15px;margin-top:5px;}
+    .jn-tp{font-size:10.5px;color:var(--oas-muted);font-weight:700;margin-top:2px;}
+    .jn-detail{background:var(--oas-card-2);border:1px solid var(--oas-border);border-radius:16px;padding:14px;display:none;margin-top:12px;}
+    .jn-sample{background:var(--oas-card);border-radius:10px;padding:10px 12px;font-style:italic;font-size:13.5px;line-height:1.6;margin-top:8px;white-space:pre-line;}
+    .mt-game{display:none;}
+    .mt-sample{background:var(--oas-card-2);border:2px dashed var(--oas-primary);border-radius:14px;padding:14px;font-size:16px;font-style:italic;line-height:1.6;margin-bottom:12px;}
+  </style>
+</head>
+<body>
+  <div id="oasShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="oas-stage">
+
+    <div class="oas-hud">
+      <div class="oas-hud-pills">
+        <div class="oas-pill" id="jnStatus">🎭 Жанрҳо</div>
+        <div class="oas-pill" id="jnScore">Хол: —</div>
+      </div>
+      <div class="lb-mode-wrap">
+        <button class="lb-mode-btn active" data-mode="explore">🎭 Жанрҳо</button>
+        <button class="lb-mode-btn" data-mode="match">🔗 Жанрро ёб</button>
+        <button class="lb-mode-btn" data-mode="quiz">📝 Тест</button>
+      </div>
+    </div>
+
+    <details class="oas-card lb-theory" open>
+      <summary>📖 Мақсад</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> жанрҳои асосии адабиётро бишиносем ва намунаҳоро ба жанрашон пайваст кунем.</p>
+        <p><strong>Қадамҳо:</strong> 1) Кортҳои жанрро пахш кунед ва таърифро хонед. 2) Дар бозии «Жанрро ёб» намунаи матнро ба жанраш мувофиқ кунед. 3) Тест диҳед.</p>
+      </div>
+    </details>
+
+    <section class="oas-card" id="jnExploreCard">
+      <div class="jn-grid" id="jnGrid"></div>
+      <div class="jn-detail" id="jnDetail"></div>
+    </section>
+
+    <section class="oas-card mt-game" id="jnMatchCard">
+      <div class="oas-pill" id="mtProg" style="margin-bottom:8px;"></div>
+      <div class="mt-sample" id="mtSample"></div>
+      <div class="oas-opt-grid" id="mtOpts"></div>
+    </section>
+
+    <section class="oas-card" id="jnQuizCard" style="display:none;">
+      <div class="oas-pill" id="jnQuizProg" style="margin-bottom:8px;"></div>
+      <div id="jnQuizQ" style="font-size:17px;font-weight:800;margin-bottom:10px;"></div>
+      <div class="oas-opt-grid" id="jnQuizOpts"></div>
+    </section>
+
+    <div class="oas-feedback" id="jnFeedback">Жанри дилхоҳро интихоб кунед!</div>
+  </main>
+
+  <script src="../../core/config.js?v=20261222c"></script>
+  <script src="../../core/catalog.js?v=20261222c"></script>
+  <script src="../../core/storage.js?v=20261222c"></script>
+  <script src="../../core/rewards.js?v=20261222c"></script>
+  <script src="../../core/audio.js?v=20261222c"></script>
+  <script src="../../core/bridge.js?v=20261222c"></script>
+  <script src="../shared/quiz.js?v=20261222c"></script>
+  <script src="../shared/lab-shell.js?v=20261222c"></script>
+  <script src="lab.js?v=20261222c"></script>
+</body>
+</html>

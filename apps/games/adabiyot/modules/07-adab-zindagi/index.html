@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Адабиёт ва зиндагӣ — Олами адабиёт</title>
+  <link rel="stylesheet" href="../shared/lab-shell.css?v=20261222c">
+  <style>
+    .lf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;}
+    .lf-card{background:var(--oas-card-2);border:2px solid var(--oas-border);border-radius:16px;padding:14px 10px;cursor:pointer;transition:.14s;text-align:center;}
+    .lf-card:hover{transform:translateY(-3px);border-color:var(--oas-primary);}
+    .lf-em{font-size:38px;}
+    .lf-nm{font-weight:900;font-size:14px;margin-top:6px;}
+    .lf-story{background:var(--oas-card-2);border:1px solid var(--oas-border);border-radius:16px;padding:16px;display:none;margin-top:12px;}
+    .lf-story p{font-size:14.5px;line-height:1.65;margin:8px 0;}
+    .lf-moral{background:rgba(234,179,8,.12);border:1px solid var(--oas-accent);border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:700;margin-top:10px;}
+    .lf-qs{margin-top:10px;font-size:13.5px;}
+    .lf-qs li{margin:4px 0 4px 18px;}
+  </style>
+</head>
+<body>
+  <div id="oasShellTop" style="width:100%;display:flex;justify-content:center;"></div>
+  <main class="oas-stage">
+
+    <div class="oas-hud">
+      <div class="oas-hud-pills">
+        <div class="oas-pill">❤️ Адабиёт ва зиндагӣ</div>
+      </div>
+    </div>
+
+    <details class="oas-card lb-theory" open>
+      <summary>📖 Мақсад</summary>
+      <div style="margin-top:10px;">
+        <p><strong>Мақсад:</strong> бо ҳикояҳои кӯтоҳ дар бораи дӯстӣ, эҳтиром, ростқавлӣ ва меҳнатдӯстӣ фикр кунем — на фармон, балки тафаккур!</p>
+        <p><strong>Қадамҳо:</strong> Ҳикояро хонед ва ба саволҳои «фикр кун» ҷавоби худатонро пайдо кунед.</p>
+      </div>
+    </details>
+
+    <section class="oas-card">
+      <div class="lf-grid" id="lfGrid"></div>
+      <div class="lf-story" id="lfStory"></div>
+    </section>
+
+    <div class="oas-feedback" id="lfFeedback">Мавзӯи дилхоҳро интихоб кунед!</div>
+  </main>
+
+  <script src="../../core/config.js?v=20261222c"></script>
+  <script src="../../core/catalog.js?v=20261222c"></script>
+  <script src="../../core/storage.js?v=20261222c"></script>
+  <script src="../../core/rewards.js?v=20261222c"></script>
+  <script src="../../core/audio.js?v=20261222c"></script>
+  <script src="../../core/bridge.js?v=20261222c"></script>
+  <script src="../shared/quiz.js?v=20261222c"></script>
+  <script src="../shared/lab-shell.js?v=20261222c"></script>
+  <script src="lab.js?v=20261222c"></script>
+</body>
+</html>

@@ -250,7 +250,7 @@
       </div>
       <nav class="omw-nav">
         <button class="omw-btn" id="soundBtn" type="button">🔊 Садо</button>
-        <a class="omw-btn" href="index.html">📋 Рӯйхати кӯҳна</a>
+        <a class="omw-btn" href="games.html">🎮 Бозиҳо</a>
         <a class="omw-btn" href="../">🌍 Олами дониш</a>
         <a class="omw-btn" href="/">← Ба сомона</a>
       </nav>
@@ -358,6 +358,17 @@
     // Barscha greeting — voice only on explicit tap (never autoplay).
     $("barschaImg").onclick = () => { if(global.BarschaVoice) BarschaVoice.play("happy"); };
 
+    // First-time vs returning welcome — text only, no modal, no autoplay.
+    const returning = (profile.totalSessions || 0) > 0 || (profile.totalScore || 0) > 0
+      || global.OMAdaptive.stats().topics > 0 || !!global.OMAdaptive.getDiag();
+    if(returning){
+      $("heroTitle").textContent = "Хуш омадӣ! 👋";
+      $("heroText").textContent = "Омодаӣ, ки омӯзишро идома диҳем?";
+    } else {
+      $("heroTitle").textContent = "Салом! Ман Барсча ҳастам!";
+      $("heroText").textContent = "Ба Олами математика хуш омадӣ! Биё, якҷоя математика меомӯзем!";
+    }
+
     // Toast for areas that are not built yet.
     let tt = null;
     function soon(name){
@@ -378,7 +389,7 @@
       { id:"geometriya",name:"Олами геометрия",          cls:"isl-geo",     ico:"📏", dest:null },
       { id:"oli",      name:"Математикаи олӣ",           cls:"isl-high",    ico:"📈", dest:null },
       { id:"olimpiada",name:"Олимпиадаи математикӣ",     cls:"isl-olymp",   ico:"🏆", dest:null },
-      { id:"games",    name:"Машқҳо ва бозиҳо",          cls:"isl-games",   ico:"🎮", dest:"index.html", flag:"13 бозӣ" },
+      { id:"games",    name:"Машқҳо ва бозиҳо",          cls:"isl-games",   ico:"🎮", dest:"games.html", flag:"13 бозӣ" },
       { id:"results",  name:"Натиҷаҳо ва дастовардҳо",   cls:"isl-results", ico:"🏅", dest:"#progress" }
     ];
 
@@ -390,10 +401,10 @@
       b.innerHTML =
         (s.flag ? `<span class="omw-isl-flag">${s.flag}</span>` : "") +
         `<div class="omw-isl-head"><div class="omw-isl-ico">${s.ico}</div><div class="omw-isl-name">${s.name}</div></div>` +
-        `<div class="omw-isl-note" id="note-${s.id}">${s.dest === "index.html" ? "Ба 13 бозии омӯзишӣ гузаред" : s.id === "results" ? "Пешрафти шахсии шумо" : "Мавзӯъҳо омода мешаванд"}</div>`;
+        `<div class="omw-isl-note" id="note-${s.id}">${s.dest === "games.html" ? "Ба 13 бозии омӯзишӣ гузаред" : s.id === "results" ? "Пешрафти шахсии шумо" : "Мавзӯъҳо омода мешаванд"}</div>`;
       b.onclick = () => {
         global.OMAudio.click();
-        if(s.dest === "index.html") location.href = "index.html";
+        if(s.dest === "games.html") location.href = "games.html";
         else if(s.dest === "#progress") $("progGrid").scrollIntoView({behavior:"smooth", block:"center"});
         else soon(s.name);
       };
@@ -426,8 +437,8 @@
 
     const QU = global.OMDiagBank.QUESTIONS;
     const ORDER = [...global.OMDiagBank.STRANDS].sort((a,b) => a.lvl - b.lvl);
-    const sayGood = ["Аҷоиб! 🎉", "Дуруст! Ту хеле зерекӣ! ⭐", "Барои ҳалли дуруст! 💪", "Ҷавоби дуруст! 🌟"];
-    const sayBad  = ["Ҳеч вақоҳат нест — аз хато ёд мегирем! 💙", "Қариб расидӣ! Бори дигар фикр кун. 🤔", "Ин як қадами омӯзиш аст — пешравӣ идома дорад! 🌱"];
+    const sayGood = ["Офарин! Бисёр хуб! 🎉", "Дуруст! Ту хеле зерекӣ! ⭐", "Аҷоиб! Идома деҳ! 💪", "Ҷавоби дуруст! 🌟"];
+    const sayBad  = ["Ҳеҷ гап не! Биё, якҷоя мефаҳмем. 💙", "Қариб расидӣ! Бори дигар фикр кун. 🤔", "Ин як қадами омӯзиш аст — пешравӣ идома дорад! 🌱"];
 
     // ---- session state (persisted in om_adaptive_v1.diagnostic) ----
     let S = null; // {mode, level, wrongAtLevel, streak, asked:[], res:{strand:{att,ok}}, total, done}
@@ -459,7 +470,9 @@
       $("diagNum").textContent = `Савол ${S.asked.length + 1} аз ${S.total}`;
       $("diagBar").style.width = (S.asked.length / S.total * 100) + "%";
       $("diagQ").textContent = q.q;
-      coach("thinking", "Диққат! Саволро хуб хонда, ҷавобро интихоб кун.");
+      coach("thinking", S.asked.length === 0
+        ? "Офарин! Биё оғоз мекунем! Ба саволҳо ҷавоб деҳ. Ман ба ту ёрӣ медиҳам!"
+        : "Диққат! Саволро хуб хонда, ҷавобро интихоб кун.");
       const opts = $("diagOpts"), row = $("diagInputRow");
       opts.innerHTML = "";
       if(q.type === "choice"){
@@ -571,13 +584,15 @@
       let nextFound = false;
       $("pathList").innerHTML = ORDER.map(s => {
         const r = (res && res.strands && res.strands[s.id]) || null;
+        const unlocked = global.OMCurriculum.isUnlocked(s.id, fused);
         let tag, cls = "", ico = "📖", info = "Ҳанӯз омӯхта нашудааст";
         if(isDemonstrated(s.id)){ tag = `<span class="omw-step-tag done">✅ Нишон додед</span>`; ico = "⭐"; info = r ? `${r.ok}/${r.att} дуруст` : ""; }
-        else if(!global.OMCurriculum.isUnlocked(s.id, fused)){ tag = `<span class="omw-step-tag">🔒 Пеш аз инҳо</span>`; ico = "🔒"; }
+        else if(!unlocked){ tag = `<span class="omw-step-tag">🔒 Пеш аз инҳо</span>`; ico = "🔒"; }
         else if(r && r.att && r.ok / r.att < 0.5){ tag = `<span class="omw-step-tag weak">🔁 Такрор лозим</span>`; ico = "🔁"; info = `${r.ok}/${r.att} дуруст`; }
         else if(!nextFound){ tag = `<span class="omw-step-tag next">➡️ Аз ин ҷо</span>`; ico = "🎯"; cls = " next"; nextFound = true; if(r) info = `${r.ok}/${r.att} дуруст`; }
         else tag = `<span class="omw-step-tag">Дар навбат</span>`;
-        return `<div class="omw-step${cls}"><div class="omw-step-ico">${ico}</div>
+        return `<div class="omw-step${cls}" data-strand="${s.id}" data-locked="${unlocked ? 0 : 1}"${unlocked ? ' style="cursor:pointer"' : ""}>
+          <div class="omw-step-ico">${ico}</div>
           <div><div class="omw-step-name">${s.title}</div><div class="omw-step-info">${info}</div></div>${tag}</div>`;
       }).join("");
       // «Мактаби омодагӣ» — the 8 live prep lessons (draft content, real progress).
@@ -597,11 +612,22 @@
             <div class="omw-step-info">${doneL ? "Дарс гузаронида шудааст" : "Дарси омӯзишӣ"}</div></div>
             <span class="omw-step-tag${st === "mastered" ? " done" : st === "weak" || st === "review" ? " weak" : ""}">${tag}</span></div>`;
         }).join("");
+      // Bind AFTER all innerHTML writes — `innerHTML +=` reparses the list and
+      // destroys handlers attached earlier (that was the dead «Аз ин ҷо» bug).
       $("pathList").querySelectorAll("[data-lesson]").forEach(el => {
         el.onclick = () => { global.OMAudio.click(); location.href = "learn.html?t=" + el.dataset.lesson; };
       });
+      // Clicking an unlocked strand (incl. «Аз ин ҷо») starts/resumes the diagnostic.
+      $("pathList").querySelectorAll("[data-strand]").forEach(el => {
+        el.onclick = () => {
+          global.OMAudio.click();
+          if(el.dataset.locked === "1"){ soon("Аввал мавзӯъҳои қаблиро гузаронед"); return; }
+          $("ovPath").hidden = true;
+          startDiag("test");
+        };
+      });
       if(!res){
-        $("pathSay").textContent = "Салом! Ҳанӯз роҳи шахсии ту сохта нашудааст — аввал санҷиши кӯтоҳро гузар ё «Аз сифр» оғоз кун!";
+        $("pathSay").textContent = "Биё, аввал донишатро месанҷем, то барои ту роҳи мувофиқи омӯзишро интихоб кунем!";
         $("pathImg").src = EXPR("thinking");
       } else {
         $("pathSay").textContent = "Ман натиҷаҳои туро дидем ва роҳи мувофикро интихоб кардэм — қадам ба қадам!";

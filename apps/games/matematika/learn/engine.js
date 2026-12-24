@@ -8,8 +8,9 @@
   const EXPR = n => "../../academy/brand/mascot/expressions/barscha-" + n + "-cutout-480.webp";
   const voice = n => { if(global.BarschaVoice) global.BarschaVoice.play(n); };
   const rnd  = a => a[Math.floor(Math.random() * a.length)];
-  const GOOD = ["Аҷоиб! 🎉","Дуруст! Ту хеле зерекӣ! ⭐","Барои ҳалли дуруст! 💪","Ба ин тавр идома деҳ! 🌟"];
-  const BAD  = ["Ҳеч вақоҳат нест — аз хато ёд мегирем! 💙","Қариб расидӣ! Бори дигар боз кӯшиш кун. 🤔","Қадам ба қадам — ту гирифта мешавӣ! 🌱"];
+  const GOOD = ["Офарин! Бисёр хуб! 🎉","Дуруст! Ту хеле зерекӣ! ⭐","Аҷоиб! Идома деҳ! 💪","Ба ин тавр идома деҳ! 🌟"];
+  const BAD  = ["Ҳеҷ гап не! Биё, якҷоя мефаҳмем. 💙","Қариб расидӣ! Бори дигар боз кӯшиш кун. 🤔","Қадам ба қадам — ту гирифта мешавӣ! 🌱"];
+  const HINT = "Ман ба ту як ишора медиҳам: ";
 
   const topicId = new URLSearchParams(location.search).get("t");
   const LESSONS = global.OMLessons || {};
@@ -105,7 +106,7 @@
             stage().appendChild(goBtn(null, next));
           } else {
             el.classList.add("miss");
-            coach("encouraging", (st.hint || rnd(BAD)), "bad"); voice("encouraging");
+            coach("encouraging", st.hint ? HINT + st.hint : rnd(BAD), "bad"); voice("encouraging");
             setTimeout(() => el.classList.remove("miss"), 420);
           }
         };
@@ -213,8 +214,8 @@
       const done = global.OMAdaptive.getLearn();
       const nxt = ORDER[ORDER.indexOf(ID) + 1];
       let msg;
-      if(st8 === "mastered") msg = "Ту ин мавзӯъро пурра азбар кардӣ — Барсча аз ту фахр мекунад! 🏆";
-      else if(score >= 0.7) msg = "Хеле хуб! Мавзӯъ қариб азбар шуд — як маротиба дигар такрор кун. 🌟";
+      if(st8 === "mastered") msg = "Офарин! Як қадам пеш рафтӣ! Мавзӯъ пурра азбар шуд — Барсча аз ту фахр мекунад! 🏆";
+      else if(score >= 0.7) msg = "Офарин! Як қадам пеш рафтӣ! Мавзӯъ қариб азбар шуд — як маротиба дигар такрор кун. 🌟";
       else msg = "Қадами аввал гузошта шуд! Фикр накун — машқ ин мавзӯъро осон мекунад. 🌱";
       coach(score >= 0.5 ? "victory" : "encouraging", msg, score >= 0.5 ? "good" : "bad");
       if(score >= 0.5) voice("victory");

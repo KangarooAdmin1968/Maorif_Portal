@@ -79,3 +79,15 @@ canvas#zzCanvas{
   }
   .zz-lv{flex:0 0 auto;}
 }
+
+/* Barscha mascot beside feedback */
+.zz-feed-row{
+  width:100%; max-width:540px;
+  display:flex; align-items:center; gap:10px; flex:0 0 auto;
+}
+.zz-feed-row .gs-feedback{ flex:1 1 auto; margin:0; }
+.zz-barscha{
+  width:clamp(40px,7.5vh,64px); height:auto; flex:0 0 auto;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));
+  user-select:none; -webkit-user-select:none; pointer-events:none;
+}

@@ -1,0 +1,250 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" width="800" height="900">
+  <defs>
+    <!-- Fur: cool white with soft grey shading -->
+    <radialGradient id="furHead" cx="42%" cy="38%" r="75%">
+      <stop offset="0%" stop-color="#f7fafd"/>
+      <stop offset="55%" stop-color="#e6ecf4"/>
+      <stop offset="100%" stop-color="#c9d4e4"/>
+    </radialGradient>
+    <radialGradient id="furBody" cx="45%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#f4f8fc"/>
+      <stop offset="60%" stop-color="#dde5f0"/>
+      <stop offset="100%" stop-color="#bcc9db"/>
+    </radialGradient>
+    <linearGradient id="furTail" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e9eff7"/>
+      <stop offset="100%" stop-color="#b4c1d5"/>
+    </linearGradient>
+    <linearGradient id="belly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#eef3f9"/>
+    </linearGradient>
+    <linearGradient id="scarfG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="55%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#1e40af"/>
+    </linearGradient>
+    <radialGradient id="goldG" cx="38%" cy="32%" r="80%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="60%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </radialGradient>
+    <radialGradient id="irisL" cx="42%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#f7cf6d"/>
+      <stop offset="45%" stop-color="#d9a441"/>
+      <stop offset="78%" stop-color="#5d9e6b"/>
+      <stop offset="100%" stop-color="#2f6b4a"/>
+    </radialGradient>
+    <radialGradient id="earIn" cx="50%" cy="60%" r="70%">
+      <stop offset="0%" stop-color="#e0b8bc"/>
+      <stop offset="100%" stop-color="#b28e97"/>
+    </radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <filter id="soft6" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <!-- Rosette: ring of small spots around open center (reusable) -->
+    <g id="rosette">
+      <circle cx="0" cy="-9" r="3.4" fill="#5f6a7c"/>
+      <circle cx="8" cy="-3" r="3.4" fill="#5f6a7c"/>
+      <circle cx="7" cy="6" r="3.4" fill="#5f6a7c"/>
+      <circle cx="-2" cy="9" r="3.4" fill="#5f6a7c"/>
+      <circle cx="-8" cy="3" r="3.4" fill="#5f6a7c"/>
+      <circle cx="-7" cy="-5" r="3.4" fill="#5f6a7c"/>
+    </g>
+    <g id="spot"><circle r="4" fill="#5f6a7c"/></g>
+  </defs>
+
+  <!-- ground shadow -->
+  <ellipse cx="400" cy="852" rx="200" ry="26" fill="#0f172a" opacity="0.14" filter="url(#soft)"/>
+
+  <!-- ============ TAIL (behind body, curls around left leg to front) ============ -->
+  <path d="M 340 618
+           C 250 638, 158 692, 146 764
+           C 137 824, 178 858, 262 862
+           C 330 865, 386 856, 428 838
+           L 424 806
+           C 384 822, 326 828, 272 824
+           C 210 820, 178 796, 186 758
+           C 196 704, 268 662, 348 648 Z"
+        fill="url(#furTail)"/>
+  <!-- tail rosette bands -->
+  <g opacity="0.9">
+    <path d="M 236 668 C 218 676, 202 688, 190 700 L 176 684 C 190 670, 208 658, 228 650 Z" fill="#5f6a7c"/>
+    <path d="M 162 724 C 154 738, 148 754, 146 770 L 166 776 C 168 762, 174 748, 182 736 Z" fill="#5f6a7c"/>
+  </g>
+
+  <!-- ============ LEGS ============ -->
+  <path d="M 320 640 L 320 792 Q 320 830 356 830 L 372 830 Q 396 830 396 800 L 396 640 Z" fill="url(#furBody)"/>
+  <path d="M 404 640 L 404 800 Q 404 830 428 830 L 444 830 Q 480 830 480 792 L 480 640 Z" fill="url(#furBody)"/>
+  <!-- feet -->
+  <ellipse cx="352" cy="812" rx="46" ry="26" fill="#eef3f9"/>
+  <ellipse cx="448" cy="812" rx="46" ry="26" fill="#eef3f9"/>
+  <path d="M 336 800 L 336 812 M 352 798 L 352 810 M 368 800 L 368 812" stroke="#a8b6ca" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M 432 800 L 432 812 M 448 798 L 448 810 M 464 800 L 464 812" stroke="#a8b6ca" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <!-- leg spots -->
+  <use href="#spot" transform="translate(335,700)"/><use href="#spot" transform="translate(462,710)"/><use href="#spot" transform="translate(470,670)"/>
+
+  <!-- tail tip curling IN FRONT, tip resting on the ground left of the feet -->
+  <path d="M 180 772
+           C 216 818, 258 832, 302 824
+           C 322 820, 332 808, 326 794
+           C 320 782, 304 780, 294 788
+           C 272 804, 240 800, 224 780
+           C 210 764, 192 760, 180 772 Z"
+        fill="url(#furTail)"/>
+  <ellipse cx="297" cy="803" rx="24" ry="15" fill="#4a5260" opacity="0.9" transform="rotate(-16 297 803)"/>
+
+  <!-- ============ TORSO ============ -->
+  <path d="M 400 420
+           C 320 420, 286 470, 282 540
+           C 278 620, 292 690, 318 716
+           C 350 738, 450 738, 482 716
+           C 508 690, 522 620, 518 540
+           C 514 470, 480 420, 400 420 Z"
+        fill="url(#furBody)"/>
+  <!-- belly patch -->
+  <path d="M 400 480
+           C 350 480, 322 540, 324 610
+           C 326 670, 350 706, 400 710
+           C 450 706, 474 670, 476 610
+           C 478 540, 450 480, 400 480 Z"
+        fill="url(#belly)" opacity="0.95"/>
+  <!-- torso spots -->
+  <use href="#rosette" transform="translate(318,500) scale(0.9)"/>
+  <use href="#rosette" transform="translate(488,548) scale(0.85)"/>
+  <use href="#spot" transform="translate(492,470)"/><use href="#spot" transform="translate(300,580)"/>
+  <use href="#spot" transform="translate(316,640) scale(0.8)"/>
+  <use href="#spot" transform="translate(492,648) scale(0.8)"/>
+
+  <!-- ============ LEFT ARM (resting) ============ -->
+  <path d="M 314 472 C 292 515, 285 565, 296 606" stroke="url(#furBody)" stroke-width="54" stroke-linecap="round" fill="none"/>
+  <ellipse cx="298" cy="616" rx="29" ry="24" fill="#eef3f9"/>
+  <path d="M 285 610 L 285 622 M 297 608 L 297 620 M 309 612 L 309 624" stroke="#a8b6ca" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- ============ RIGHT ARM (raised, waving) ============ -->
+  <path d="M 496 468 C 540 440, 570 410, 590 366" stroke="url(#furBody)" stroke-width="54" stroke-linecap="round" fill="none"/>
+  <!-- waving paw -->
+  <g transform="rotate(14 606 322)">
+    <ellipse cx="606" cy="322" rx="42" ry="44" fill="url(#furHead)"/>
+    <!-- toes -->
+    <ellipse cx="580" cy="286" rx="12" ry="14" fill="url(#furHead)"/>
+    <ellipse cx="606" cy="278" rx="12" ry="15" fill="url(#furHead)"/>
+    <ellipse cx="632" cy="288" rx="12" ry="14" fill="url(#furHead)"/>
+    <path d="M 592 292 L 594 304 M 608 290 L 608 302 M 624 294 L 622 306" stroke="#a8b6ca" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="606" cy="330" rx="17" ry="14" fill="#e9c1c4"/>
+  </g>
+
+  <!-- ============ HEAD (slight tilt for life) ============ -->
+  <g transform="rotate(2 400 265)">
+    <!-- ears behind head: small, rounded, low-set like a snow leopard -->
+    <path d="M 258 168 C 244 116, 266 84, 302 88 C 330 92, 340 122, 332 162 Z" fill="url(#furHead)"/>
+    <path d="M 258 148 C 250 110, 268 84, 298 82" stroke="#a8b6ca" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <path d="M 274 152 C 268 124, 282 106, 302 108 C 318 111, 324 128, 318 152 Z" fill="url(#earIn)"/>
+    <path d="M 542 168 C 556 116, 534 84, 498 88 C 470 92, 460 122, 468 162 Z" fill="url(#furHead)"/>
+    <path d="M 542 148 C 550 110, 532 84, 502 82" stroke="#a8b6ca" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <path d="M 526 152 C 532 124, 518 106, 498 108 C 482 111, 476 128, 482 152 Z" fill="url(#earIn)"/>
+
+    <!-- head shape: wide cheeks, rounded crown -->
+    <path d="M 400 116
+             C 306 116, 246 176, 248 264
+             C 250 330, 288 380, 336 396
+             C 372 408, 428 408, 464 396
+             C 512 380, 550 330, 552 264
+             C 554 176, 494 116, 400 116 Z"
+          fill="url(#furHead)"/>
+    <!-- cheek fur tufts -->
+    <path d="M 252 320 L 224 336 L 254 344 L 230 366 L 268 364" fill="none" stroke="#dbe4ef" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 548 320 L 576 336 L 546 344 L 570 366 L 532 364" fill="none" stroke="#dbe4ef" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- forehead rosettes (locked pattern) -->
+    <use href="#rosette" transform="translate(356,196) scale(0.95)"/>
+    <use href="#rosette" transform="translate(418,182) scale(1.05)"/>
+    <use href="#rosette" transform="translate(452,222) scale(0.8)"/>
+    <use href="#spot" transform="translate(386,158) scale(0.9)"/>
+    <use href="#spot" transform="translate(330,230) scale(0.85)"/>
+    <!-- cheek spots -->
+    <use href="#spot" transform="translate(292,318) scale(0.8)"/>
+    <use href="#spot" transform="translate(276,290) scale(0.7)"/>
+    <use href="#spot" transform="translate(508,318) scale(0.8)"/>
+    <use href="#spot" transform="translate(524,290) scale(0.7)"/>
+
+    <!-- subtle brow shading -->
+    <path d="M 302 238 Q 330 226 354 236" stroke="#b9c6d8" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.5"/>
+    <path d="M 446 236 Q 470 226 498 238" stroke="#b9c6d8" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.5"/>
+
+    <!-- EYES: almond, amber-green -->
+    <g>
+      <path d="M 288 272 Q 330 244 372 272 Q 330 296 288 272 Z" fill="#ffffff"/>
+      <path d="M 288 272 Q 330 244 372 272" stroke="#5f6a7c" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <circle cx="332" cy="271" r="23" fill="url(#irisL)"/>
+      <circle cx="332" cy="271" r="11" fill="#2a2320"/>
+      <circle cx="325" cy="263" r="6.5" fill="#ffffff" opacity="0.95"/>
+      <circle cx="339" cy="278" r="3" fill="#ffffff" opacity="0.6"/>
+    </g>
+    <g>
+      <path d="M 428 272 Q 470 244 512 272 Q 470 296 428 272 Z" fill="#ffffff"/>
+      <path d="M 428 272 Q 470 244 512 272" stroke="#5f6a7c" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <circle cx="468" cy="271" r="23" fill="url(#irisL)"/>
+      <circle cx="468" cy="271" r="11" fill="#2a2320"/>
+      <circle cx="461" cy="263" r="6.5" fill="#ffffff" opacity="0.95"/>
+      <circle cx="475" cy="278" r="3" fill="#ffffff" opacity="0.6"/>
+    </g>
+
+    <!-- muzzle: lighter fur around nose & mouth -->
+    <ellipse cx="400" cy="352" rx="80" ry="46" fill="#ffffff" opacity="0.72" filter="url(#soft6)"/>
+    <ellipse cx="366" cy="358" rx="40" ry="30" fill="#ffffff" opacity="0.9"/>
+    <ellipse cx="434" cy="358" rx="40" ry="30" fill="#ffffff" opacity="0.9"/>
+
+    <!-- nose -->
+    <path d="M 382 330 Q 400 322 418 330 Q 416 348 400 352 Q 384 348 382 330 Z" fill="#4a3f45"/>
+    <path d="M 388 331 Q 400 326 412 331" stroke="#6b5a60" stroke-width="2.5" fill="none" opacity="0.8"/>
+    <!-- philtrum + smile -->
+    <path d="M 400 352 L 400 364" stroke="#8a7a80" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M 400 364 Q 378 386 352 374" stroke="#8a7a80" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M 400 364 Q 422 386 448 374" stroke="#8a7a80" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <!-- whiskers -->
+    <g stroke="#c9d4e4" stroke-width="2.2" stroke-linecap="round" opacity="0.85">
+      <path d="M 318 348 L 268 338"/><path d="M 320 360 L 272 360"/><path d="M 322 372 L 280 384"/>
+      <path d="M 482 348 L 532 338"/><path d="M 480 360 L 528 360"/><path d="M 478 372 L 520 384"/>
+    </g>
+  </g>
+
+  <!-- ============ SCARF ============ -->
+  <!-- neck band -->
+  <path d="M 296 400
+           C 330 428, 470 428, 506 404
+           C 522 394, 524 428, 512 442
+           C 470 470, 330 470, 292 444
+           C 280 434, 282 410, 296 400 Z"
+        fill="url(#scarfG)"/>
+  <path d="M 296 400 C 330 428, 470 428, 506 404" stroke="#3b82f6" stroke-width="4" fill="none" opacity="0.7"/>
+  <!-- knot -->
+  <ellipse cx="504" cy="438" rx="26" ry="24" fill="url(#scarfG)"/>
+  <path d="M 490 430 Q 504 442 518 432" stroke="#1e40af" stroke-width="4" fill="none"/>
+  <!-- hanging end with fringe -->
+  <path d="M 486 452
+           C 480 500, 486 540, 496 566
+           L 540 552
+           C 528 522, 522 486, 526 452
+           C 514 462, 498 462, 486 452 Z"
+        fill="url(#scarfG)"/>
+  <path d="M 496 566 L 494 580 M 508 563 L 508 578 M 520 559 L 522 573 M 532 555 L 536 568" stroke="#1d4ed8" stroke-width="6" stroke-linecap="round"/>
+  <!-- fold creases -->
+  <path d="M 330 432 Q 360 444 396 444 M 440 442 Q 470 440 492 430" stroke="#1e40af" stroke-width="4" fill="none" opacity="0.55"/>
+
+  <!-- ============ GOLDEN COMPASS PENDANT ============ -->
+  <!-- crown-inspired triangle bail -->
+  <path d="M 400 452 L 388 470 L 412 470 Z" fill="url(#goldG)"/>
+  <!-- ring -->
+  <circle cx="400" cy="502" r="30" fill="url(#goldG)"/>
+  <circle cx="400" cy="502" r="22" fill="#fff7e0"/>
+  <!-- compass ticks -->
+  <path d="M 400 484 L 400 489 M 400 515 L 400 520 M 382 502 L 387 502 M 413 502 L 418 502" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
+  <!-- needle -->
+  <path d="M 400 502 L 408 490 L 396 498 Z" fill="#1d4ed8"/>
+  <path d="M 400 502 L 392 514 L 404 506 Z" fill="#d94848"/>
+  <circle cx="400" cy="502" r="4" fill="#7c2d12"/>
+</svg>

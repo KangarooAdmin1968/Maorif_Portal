@@ -139,6 +139,7 @@
     if(!G || !G.balls.length){ $("zzTargetQ").textContent = "⏳"; return; }
     const lead = G.balls[0];
     $("zzTargetQ").textContent = `${lead.a} × ${lead.b} = ?`;
+    setBarscha("thinking"); barschaSay("thinking");
     G.options = makeOptions(lead.a, lead.b);
     G.qStart = performance.now();
     G.options.forEach((val, idx) => {
@@ -163,6 +164,15 @@
     el.className = "gs-feedback" + (cls ? " " + cls : "");
   }
 
+  const BARSCHA_DIR = "../../../../academy/brand/mascot/expressions/";
+  function setBarscha(name){
+    const im = $("zzBarscha");
+    if(im) im.src = `${BARSCHA_DIR}barscha-${name}-cutout-480.webp`;
+  }
+  function barschaSay(name){
+    if(window.BarschaVoice) window.BarschaVoice.play(name);
+  }
+
   let banT = null;
   function banner(msg){
     const el = $("zzBanner"); el.textContent = msg; el.classList.add("show");
@@ -177,6 +187,7 @@
     if(chosen === correct){
       G.correct++; G.combo++; G.bestCombo = Math.max(G.bestCombo, G.combo);
       btn.classList.add("correct");
+      setBarscha("happy"); barschaSay("happy");
       const sec = (performance.now() - G.qStart) / 1000;
       const pts = 10 + (sec < 2.2 ? 15 : sec < 4 ? 10 : 5) + Math.min(G.combo, 8)*3;
       G.score += pts;
@@ -195,6 +206,7 @@
       G.wrong++; G.combo = 0;
       btn.classList.add("wrong");
       [...$("zzAnswers").children].forEach((b,i) => { if(G.options[i] === correct) b.classList.add("correct"); });
+      setBarscha("encouraging");
       OMAudio.wrong();
       G.cooldown = 0.95; $("zzAnswers").classList.add("cooled");
       G.knockback = -70;
@@ -272,6 +284,7 @@
       seconds: Math.max(1, Math.round((performance.now() - G.startedAt) / 1000))
     };
     if(won){
+      setBarscha("victory");
       OMAudio.win();
       if(!localData.completedTables.includes(localData.table)) localData.completedTables.push(localData.table);
       // Марафон: ҷадвали навбатӣ автомат оғоз мешавад — 2→3→…→12→омехта
@@ -291,6 +304,8 @@
       }
       saveLocal();
       renderTables();
+    } else {
+      setBarscha("encouraging");
     }
     shell.finish(stats);
   }
@@ -465,6 +480,15 @@
     }
   });
 
+  if(window.OMRewards && OMRewards.evaluateAchievements){
+    const ev0 = OMRewards.evaluateAchievements;
+    OMRewards.evaluateAchievements = function(){
+      const r = ev0.apply(this, arguments);
+      if(r && r.length) setBarscha("reward");
+      return r;
+    };
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     shell = OMGameShell.init({
       gameId: "zuma-zarb",
@@ -472,7 +496,11 @@
       emoji: "🐸",
       minGrade: 2, maxGrade: 9,
       onStart: o => startRound(o),
-      onPause: p => { if(G) G.paused = p; }
+      onPause: p => {
+        if(G) G.paused = p;
+        if(p){ setBarscha("resting"); barschaSay("resting"); }
+        else if(G && !G.over) setBarscha("thinking");
+      }
     });
     renderTables();
     startRound(shell.getState());

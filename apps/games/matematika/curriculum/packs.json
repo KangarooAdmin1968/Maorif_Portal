@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "note": "Curriculum pack registry for OMCurriculum. Each pack file lists topics as data — never hardcode topics in JS.",
+    "topicSchema": {
+      "id": "string, unique",
+      "title": "Tajik Cyrillic, student-facing",
+      "world": "adadho | kasrho | algebra | geometriya | oli | olimpiada | prep",
+      "grades": "[1..11]",
+      "kind": "official | enrichment",
+      "status": "draft | ready | verified",
+      "official": "{ source, grade, ref } or null — required before status=verified",
+      "needsVerification": "bool",
+      "prereq": ["topicId"],
+      "difficulty": "1..5",
+      "lesson": "object|null — filled in later phases"
+    }
+  },
+  "packs": [
+    { "file": "grade1-prep.draft.json" }
+  ]
+}

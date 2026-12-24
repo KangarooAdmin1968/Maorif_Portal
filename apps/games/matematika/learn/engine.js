@@ -1,0 +1,248 @@
+﻿/* OMLesson — interactive lesson engine for the new Mathematics World.
+   Reads topic content from OMLessons (learn/g1prep.js), records every
+   attempt via OMAdaptive (om_adaptive_v1), drives Barscha expressions
+   and the existing voice module. No libraries, no autoplay. */
+(function(global){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const EXPR = n => "../../academy/brand/mascot/expressions/barscha-" + n + "-cutout-480.webp";
+  const voice = n => { if(global.BarschaVoice) global.BarschaVoice.play(n); };
+  const rnd  = a => a[Math.floor(Math.random() * a.length)];
+  const GOOD = ["Аҷоиб! 🎉","Дуруст! Ту хеле зерекӣ! ⭐","Барои ҳалли дуруст! 💪","Ба ин тавр идома деҳ! 🌟"];
+  const BAD  = ["Ҳеч вақоҳат нест — аз хато ёд мегирем! 💙","Қариб расидӣ! Бори дигар боз кӯшиш кун. 🤔","Қадам ба қадам — ту гирифта мешавӣ! 🌱"];
+
+  const topicId = new URLSearchParams(location.search).get("t");
+  const LESSONS = global.OMLessons || {};
+  // No ?t → pick the first lesson not yet completed (resume-friendly).
+  const ORDER = LESSONS.ORDER || Object.keys(LESSONS);
+  let topic = topicId ? LESSONS[topicId] : null;
+  if(!topic){
+    const done = global.OMAdaptive.getLearn();
+    const next = ORDER.find(id => !(done[id] && done[id].done));
+    topic = LESSONS[next]; if(!topicId && next) history.replaceState(null,"", "?t=" + next);
+  }
+  const ID = topic ? (topicId || ORDER.find(k => LESSONS[k] === topic)) : null;
+
+  if(!topic){ $("stage").innerHTML = `<div class="oml-prompt">Ин дарс ҳанӯз омода нест 🛠️</div>`; return; }
+
+  document.title = topic.title + " — Олами Математика";
+  $("lessonTitle").textContent = topic.icon + " " + topic.title;
+
+  const L = { i: 0, att: 0, ok: 0 };
+  const prev = global.OMAdaptive.getLearn()[ID];
+  if(prev && !prev.done && prev.step > 0 && prev.step < topic.steps.length) L.i = prev.step;
+
+  const store = extra => global.OMAdaptive.setLearn(ID,
+    Object.assign({ step: L.i, done: false, at: Date.now() }, extra || {}));
+
+  const rec = (ok, tag) => { L.att++; if(ok) L.ok++; global.OMAdaptive.recordResult(ID, ok, ok ? null : (tag || "step-" + L.i)); };
+
+  function coach(expr, say, cls){
+    $("coachImg").src = EXPR(expr);
+    const s = $("coachSay"); s.textContent = say; s.className = "oml-say" + (cls ? " " + cls : "");
+  }
+  const stage = () => $("stage");
+  function goBtn(txt, fn){
+    const b = document.createElement("button");
+    b.className = "oml-go"; b.type = "button"; b.textContent = txt || "Баъдӣ ➜"; b.onclick = fn;
+    return b;
+  }
+  function progress(){
+    $("bar").style.width = (L.i / topic.steps.length * 100) + "%";
+    $("stepLbl").textContent = `Қадами ${Math.min(L.i + 1, topic.steps.length)} аз ${topic.steps.length}`;
+  }
+  function next(){ L.i++; store(); L.i < topic.steps.length ? render() : finish(); }
+
+  function itemEl(it, clickable){
+    const d = document.createElement("div");
+    d.className = "oml-it" + (clickable ? "" : " static");
+    if(typeof it === "string") it = { e: it };
+    if(it.bar){
+      const bar = document.createElement("div");
+      bar.className = "oml-bar-it";
+      bar.style.width = it.bar.w + "px"; bar.style.background = it.bar.c || "#60a5fa";
+      d.appendChild(bar);
+    } else if(it.e){
+      const s = document.createElement("span"); s.textContent = it.e;
+      if(it.s) s.style.fontSize = (it.s) + "px";
+      d.appendChild(s);
+    }
+    if(it.txt){ const c = document.createElement("div"); c.className = "cap"; c.textContent = it.txt; d.appendChild(c); }
+    return d;
+  }
+
+  /* ---------- step renderers ---------- */
+  const RENDER = {
+    intro(st){
+      coach("happy", st.say);
+      stage().innerHTML = `<div class="oml-prompt">${st.title || topic.title}</div>` +
+        `<div style="font-size:clamp(52px,12vw,80px)">${topic.icon}</div>`;
+      stage().appendChild(goBtn("Оғоз мекунем! 🚀", () => { voice("happy"); next(); }));
+    },
+    explain(st){
+      coach("thinking", st.say || st.prompt || "");
+      stage().innerHTML = "";
+      const row = document.createElement("div"); row.className = "oml-items";
+      (st.items || []).forEach(it => row.appendChild(itemEl(it, false)));
+      stage().appendChild(row);
+      if(st.sub){ const s = document.createElement("div"); s.className = "oml-sub"; s.textContent = st.sub; stage().appendChild(s); }
+      stage().appendChild(goBtn("Фаҳмидам! ✅", next));
+    },
+    tap(st){
+      coach("thinking", st.say || st.prompt || "");
+      stage().innerHTML = `<div class="oml-prompt">${st.prompt || ""}</div>`;
+      const row = document.createElement("div"); row.className = "oml-items";
+      (st.items || []).forEach((it, idx) => {
+        const el = itemEl(it, true);
+        el.onclick = () => {
+          if(el.classList.contains("hit") || el.classList.contains("dim")) return;
+          const good = st.ok.includes(idx);
+          rec(good, "tap:" + (st.prompt || "").slice(0, 30));
+          if(good){
+            el.classList.add("hit");
+            row.querySelectorAll(".oml-it").forEach(o => { if(o !== el) o.classList.add("dim"); });
+            coach("happy", rnd(GOOD), "good"); voice("happy");
+            stage().appendChild(goBtn(null, next));
+          } else {
+            el.classList.add("miss");
+            coach("encouraging", (st.hint || rnd(BAD)), "bad"); voice("encouraging");
+            setTimeout(() => el.classList.remove("miss"), 420);
+          }
+        };
+        row.appendChild(el);
+      });
+      stage().appendChild(row);
+    },
+    pairs(st){
+      coach("thinking", st.say || st.prompt || "");
+      stage().innerHTML = `<div class="oml-prompt">${st.prompt}</div>`;
+      const grid = document.createElement("div"); grid.className = "oml-pairs";
+      const cards = st.cards.map((c, i) => ({ e: c, i })).sort(() => Math.random() - .5);
+      let open = [], locked = 0;
+      cards.forEach(cd => {
+        const b = document.createElement("button");
+        b.className = "oml-card"; b.type = "button"; b.dataset.e = cd.e; b.textContent = "❓";
+        b.onclick = () => {
+          if(b.classList.contains("open") || b.classList.contains("done") || open.length === 2) return;
+          b.classList.add("open"); b.textContent = cd.e; open.push(b);
+          if(open.length === 2){
+            const match = open[0].dataset.e === open[1].dataset.e;
+            rec(match, "pairs");
+            if(match){
+              locked += 2;
+              setTimeout(() => {
+                open.forEach(o => o.classList.replace("open", "done")); open = [];
+                if(locked === cards.length){
+                  coach("happy", "Ҳама ҷуфтҳо ёфтанд — баланд! 🎉", "good"); voice("happy");
+                  stage().appendChild(goBtn(null, next));
+                } else coach("happy", "Ҷуфти дуруст! 👏", "good");
+              }, 350);
+            } else {
+              coach("encouraging", rnd(BAD), "bad"); voice("encouraging");
+              setTimeout(() => open.forEach(o => { o.classList.remove("open"); o.textContent = "❓"; }) || (open = []), 800);
+            }
+          }
+        };
+        grid.appendChild(b);
+      });
+      stage().appendChild(grid);
+    },
+    game(st){
+      coach("thinking", st.say || st.prompt || "");
+      let r = 0, score = 0;
+      const total = st.rounds.length;
+      const play = () => {
+        if(r >= total){
+          coach("victory", `Бозӣ тамом — ${score} аз ${total} дуруст! 🏆`, "good"); voice("victory");
+          stage().appendChild(goBtn("Идома диҳ ➜", next));
+          return;
+        }
+        const rd = st.rounds[r];
+        stage().innerHTML =
+          `<div class="oml-round">Бозӣ — давраи ${r + 1} аз ${total} · ⭐ ${score}</div>` +
+          `<div class="oml-prompt">${rd.say || rd.prompt || ""}</div>`;
+        const row = document.createElement("div"); row.className = "oml-items";
+        rd.items.forEach((it, idx) => {
+          const el = itemEl(it, true);
+          el.onclick = () => {
+            if(el.classList.contains("dim") || el.classList.contains("hit")) return;
+            const good = idx === rd.ok;
+            rec(good, "game-r" + r);
+            if(good){ score++; el.classList.add("hit"); coach("happy", rnd(GOOD), "good"); voice("happy"); }
+            else { el.classList.add("miss"); coach("encouraging", rnd(BAD), "bad"); voice("encouraging"); }
+            row.querySelectorAll(".oml-it").forEach(o => o.classList.add("dim"));
+            setTimeout(() => { r++; play(); }, 1100);
+          };
+          row.appendChild(el);
+        });
+        stage().appendChild(row);
+      };
+      stage().innerHTML = "";
+      play();
+    },
+    mastery(st){
+      coach("thinking", st.say || st.prompt || "");
+      let qi = 0;
+      const ask = () => {
+        if(qi >= st.items.length){ next(); return; }
+        const q = st.items[qi];
+        stage().innerHTML =
+          `<div class="oml-round">Санҷиши хурд — саволи ${qi + 1} аз ${st.items.length}</div>` +
+          `<div class="oml-prompt">${q.q}</div>`;
+        const box = document.createElement("div"); box.className = "oml-opts";
+        q.opts.forEach((t, i) => {
+          const b = document.createElement("button");
+          b.className = "oml-opt"; b.type = "button"; b.textContent = t;
+          b.onclick = () => {
+            const good = i === q.ans; rec(good, "mastery:" + qi);
+            b.classList.add(good ? "ok" : "no");
+            box.querySelectorAll("button").forEach(o => o.disabled = true);
+            coach(good ? "happy" : "encouraging", good ? rnd(GOOD) : rnd(BAD), good ? "good" : "bad");
+            voice(good ? "happy" : "encouraging");
+            setTimeout(() => { qi++; ask(); }, 1400);
+          };
+          box.appendChild(b);
+        });
+        stage().appendChild(box);
+      };
+      stage().innerHTML = ""; ask();
+    },
+    outro(st){
+      const st8 = global.OMAdaptive.statusOf(ID);
+      const score = global.OMAdaptive.scoreOf(ID);
+      const done = global.OMAdaptive.getLearn();
+      const nxt = ORDER[ORDER.indexOf(ID) + 1];
+      let msg;
+      if(st8 === "mastered") msg = "Ту ин мавзӯъро пурра азбар кардӣ — Барсча аз ту фахр мекунад! 🏆";
+      else if(score >= 0.7) msg = "Хеле хуб! Мавзӯъ қариб азбар шуд — як маротиба дигар такрор кун. 🌟";
+      else msg = "Қадами аввал гузошта шуд! Фикр накун — машқ ин мавзӯъро осон мекунад. 🌱";
+      coach(score >= 0.5 ? "victory" : "encouraging", msg, score >= 0.5 ? "good" : "bad");
+      if(score >= 0.5) voice("victory");
+      stage().innerHTML =
+        `<div class="oml-prompt">${topic.icon} Дарс анҷом ёфт!</div>` +
+        `<div class="oml-sub">Кӯшишҳо: ${L.att} · Дуруст: ${L.ok} · Ҳолат: ` +
+        ({mastered:"✅ Азбаршуда", review:"🔁 Такрор", weak:"📖 Омӯзиш лозим", learning:"📚 Омӯхта шуда истодааст", new:"🆕 Нав"}[st8] || st8) + `</div>`;
+      const row = document.createElement("div"); row.style.display = "flex"; row.style.gap = "10px"; row.style.flexWrap = "wrap";
+      if(nxt && LESSONS[nxt]){
+        const b = goBtn(`Мавзӯъи навбатӣ: ${LESSONS[nxt].title} ➜`, () => location.href = "learn.html?t=" + nxt);
+        row.appendChild(b);
+      }
+      const again = goBtn("Такрор кардан 🔁", () => { L.i = 0; L.att = 0; L.ok = 0; store(); render(); });
+      again.classList.add("ghost"); row.appendChild(again);
+      const back = goBtn("Ба харита 🗺️", () => location.href = "index-new.html");
+      back.classList.add("ghost"); row.appendChild(back);
+      stage().appendChild(row);
+      store({ step: topic.steps.length, done: true });
+    }
+  };
+
+  function render(){
+    progress();
+    const st = topic.steps[L.i];
+    if(RENDER[st.t]) RENDER[st.t](st);
+    else next();
+  }
+  function finish(){ /* outro step handles the finish */ }
+
+  render();
+})(window);

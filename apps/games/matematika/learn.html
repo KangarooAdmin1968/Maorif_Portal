@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Дарс — Олами Математика</title>
+  <link rel="stylesheet" href="assets/css/platform.css">
+  <link rel="stylesheet" href="assets/css/theme-junior.css">
+  <link rel="stylesheet" href="assets/css/theme-middle.css">
+  <link rel="stylesheet" href="assets/css/theme-senior.css">
+  <link rel="stylesheet" href="learn/lesson.css">
+</head>
+<body class="oml theme-junior">
+  <div class="oml-wrap">
+    <header class="oml-top">
+      <h1 class="oml-title" id="lessonTitle">📘 Дарс</h1>
+      <nav class="oml-nav">
+        <button class="oml-btn" id="soundBtn" type="button">🔊 Садо</button>
+        <a class="oml-btn" href="index-new.html">🗺️ Харита</a>
+      </nav>
+    </header>
+    <div class="oml-bar"><i id="bar" style="width:0%"></i></div>
+    <div class="oml-step-lbl" id="stepLbl">Қадами 1</div>
+    <div class="oml-coach">
+      <img id="coachImg" src="../../academy/brand/mascot/expressions/barscha-happy-cutout-480.webp" alt="Барсча">
+      <div class="oml-say" id="coachSay">Салом! Омода шав!</div>
+    </div>
+    <main class="oml-stage" id="stage"></main>
+  </div>
+
+  <script src="core/config.js"></script>
+  <script src="core/catalog.js"></script>
+  <script src="core/storage.js"></script>
+  <script src="core/audio.js"></script>
+  <script src="core/bridge.js"></script>
+  <script src="core/adaptive.js"></script>
+  <script src="learn/g1prep.js"></script>
+  <script src="../../academy/brand/voice/barscha-voice.js"></script>
+  <script>
+  (function(global){
+    const p = global.OMStorage.load();
+    document.body.classList.remove("theme-junior","theme-middle","theme-senior");
+    document.body.classList.add(global.OMCatalog.themeForGrade(p.selectedGrade || 4));
+    global.OMAudio.setEnabled(p.sound !== false);
+    const b = document.getElementById("soundBtn");
+    const paint = () => b.textContent = global.OMAudio.isEnabled() ? "🔊 Садо: фаъол" : "🔇 Садо: хомӯш";
+    paint();
+    b.onclick = () => { global.PlatformBridge.setSound(!global.OMAudio.isEnabled()); paint(); global.OMAudio.click(); };
+  })(window);
+  </script>
+  <script src="learn/engine.js"></script>
+</body>
+</html>

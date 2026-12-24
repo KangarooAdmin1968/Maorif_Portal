@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Олами Математика — Академияи дониш</title>
+  <link rel="stylesheet" href="assets/css/platform.css">
+  <link rel="stylesheet" href="assets/css/theme-junior.css">
+  <link rel="stylesheet" href="assets/css/theme-middle.css">
+  <link rel="stylesheet" href="assets/css/theme-senior.css">
+  <style>
+    :root{
+      --island-r:26px;
+      --island-shadow:0 12px 28px rgba(10,40,70,.16);
+    }
+    *{box-sizing:border-box}
+    body.omw{
+      margin:0; min-height:100vh; font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+      background:var(--om-bg); color:var(--om-text);
+      display:flex; flex-direction:column; align-items:center;
+    }
+    .omw-wrap{width:100%;max-width:1120px;padding:14px 16px 46px;}
+
+    /* header */
+    .omw-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+    .omw-brand{display:flex;align-items:center;gap:11px;}
+    .omw-logo{
+      width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+      background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;
+      font-size:25px;font-weight:900;box-shadow:0 6px 14px rgba(29,78,216,.35);
+    }
+    .omw-title{font-size:clamp(20px,3.4vw,30px);font-weight:900;letter-spacing:.3px;margin:0;}
+    .omw-sub{font-size:12.5px;color:var(--om-muted);font-weight:700;margin-top:1px;}
+    .omw-nav{display:flex;gap:8px;flex-wrap:wrap;}
+    .omw-btn{
+      border:none;cursor:pointer;font-family:inherit;text-decoration:none;
+      background:var(--om-surface);color:var(--om-text);border:2px solid var(--om-border);
+      border-radius:14px;padding:8px 14px;font-size:13.5px;font-weight:800;
+      transition:transform .12s, box-shadow .12s;
+    }
+    .omw-btn:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(10,40,70,.14);}
+
+    /* hero — Barscha welcome */
+    .omw-hero{
+      margin-top:16px;display:flex;align-items:center;gap:18px;
+      background:var(--om-surface);border:2px solid var(--om-border);
+      border-radius:var(--island-r);box-shadow:var(--island-shadow);
+      padding:16px 20px;position:relative;overflow:hidden;
+    }
+    .omw-hero::before{
+      content:"";position:absolute;inset:0;
+      background:radial-gradient(420px 200px at 8% 110%,rgba(37,99,235,.12),transparent 70%);
+      pointer-events:none;
+    }
+    .omw-hero-img{
+      width:clamp(84px,14vw,140px);flex:0 0 auto;cursor:pointer;
+      filter:drop-shadow(0 6px 8px rgba(0,0,0,.22));
+      transition:transform .18s;user-select:none;
+    }
+    .omw-hero-img:hover{transform:scale(1.05) rotate(-1.5deg);}
+    .omw-hero-txt h2{margin:0 0 5px;font-size:clamp(17px,2.6vw,23px);font-weight:900;}
+    .omw-hero-txt p{margin:0;font-size:clamp(13px,2vw,15px);color:var(--om-muted);font-weight:600;line-height:1.45;}
+    .omw-hero-hint{font-size:11.5px;color:var(--om-muted);opacity:.8;margin-top:7px;font-weight:700;}
+
+    /* start choices */
+    .omw-start{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+    .omw-start-btn{
+      flex:1 1 200px;border:none;cursor:pointer;font-family:inherit;text-align:left;
+      border-radius:18px;padding:13px 16px;font-size:14.5px;font-weight:900;color:#fff;
+      box-shadow:0 8px 18px rgba(10,40,70,.16);transition:transform .14s, filter .14s;
+      display:flex;align-items:center;gap:10px;
+    }
+    .omw-start-btn:hover{transform:translateY(-2px);filter:brightness(1.06);}
+    .omw-start-btn span{font-size:22px;}
+    .sb1{background:linear-gradient(135deg,#22c55e,#15803d);}
+    .sb2{background:linear-gradient(135deg,#38bdf8,#0369a1);}
+    .sb3{background:linear-gradient(135deg,#a855f7,#6d28d9);}
+
+    /* world map */
+    .omw-map{
+      margin-top:18px;display:grid;gap:14px;
+      grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    }
+    .omw-island{
+      position:relative;border:none;cursor:pointer;font-family:inherit;text-align:left;
+      border-radius:var(--island-r);padding:18px 18px 15px;min-height:118px;
+      color:#fff;overflow:hidden;box-shadow:var(--island-shadow);
+      display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+      transition:transform .16s, box-shadow .16s;
+      animation:islandFloat 7s ease-in-out infinite;
+    }
+    .omw-island:nth-child(2n){animation-delay:-2.3s;}
+    .omw-island:nth-child(3n){animation-delay:-4.1s;}
+    .omw-island:hover{transform:translateY(-4px) scale(1.015);box-shadow:0 18px 34px rgba(10,40,70,.22);}
+    .omw-island:active{transform:translateY(0) scale(.99);}
+    @keyframes islandFloat{0%,100%{margin-top:0}50%{margin-top:5px}}
+    @media (prefers-reduced-motion:reduce){.omw-island{animation:none}}
+    .omw-isl-head{display:flex;align-items:center;gap:11px;}
+    .omw-isl-ico{
+      width:44px;height:44px;border-radius:13px;flex:0 0 auto;
+      display:grid;place-items:center;font-size:24px;
+      background:rgba(255,255,255,.22);backdrop-filter:blur(2px);
+      box-shadow:inset 0 0 0 2px rgba(255,255,255,.28);
+    }
+    .omw-isl-name{font-size:17px;font-weight:900;line-height:1.25;text-shadow:0 2px 4px rgba(0,0,0,.25);}
+    .omw-isl-note{font-size:12px;font-weight:700;opacity:.92;}
+    .omw-isl-flag{
+      position:absolute;top:11px;right:11px;font-size:10.5px;font-weight:900;
+      background:rgba(0,0,0,.22);padding:3px 9px;border-radius:999px;letter-spacing:.4px;
+    }
+    .isl-path{background:linear-gradient(135deg,#f59e0b,#b45309);grid-column:1/-1;min-height:104px;}
+    .isl-test{background:linear-gradient(135deg,#8b5cf6,#5b21b6);}
+    .isl-numbers{background:linear-gradient(135deg,#06b6d4,#0e7490);}
+    .isl-frac{background:linear-gradient(135deg,#ec4899,#9d174d);}
+    .isl-algebra{background:linear-gradient(135deg,#3b82f6,#1e40af);}
+    .isl-geo{background:linear-gradient(135deg,#10b981,#065f46);}
+    .isl-high{background:linear-gradient(135deg,#6366f1,#3730a3);}
+    .isl-olymp{background:linear-gradient(135deg,#f97316,#9a3412);}
+    .isl-games{background:linear-gradient(135deg,#14b8a6,#0f766e);}
+    .isl-results{background:linear-gradient(135deg,#eab308,#a16207);}
+
+    /* progress strip */
+    .omw-prog{
+      margin-top:18px;background:var(--om-surface);border:2px solid var(--om-border);
+      border-radius:var(--island-r);box-shadow:var(--island-shadow);padding:15px 18px;
+    }
+    .omw-prog h3{margin:0 0 10px;font-size:15.5px;font-weight:900;}
+    .omw-prog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;}
+    .omw-pill{
+      background:var(--om-surface-2);border:2px solid var(--om-border);border-radius:15px;
+      padding:10px 12px;display:flex;align-items:center;gap:9px;
+    }
+    .omw-pill-ico{font-size:20px;}
+    .omw-pill-val{font-size:19px;font-weight:900;line-height:1;}
+    .omw-pill-lbl{font-size:11px;color:var(--om-muted);font-weight:700;margin-top:2px;}
+
+    /* diagnostic + path overlays */
+    .omw-overlay{
+      position:fixed;inset:0;z-index:60;overflow-y:auto;
+      background:rgba(8,20,40,.55);backdrop-filter:blur(3px);
+      display:flex;align-items:flex-start;justify-content:center;padding:18px 12px 40px;
+    }
+    .omw-overlay[hidden]{display:none;}
+    .omw-panel{
+      width:100%;max-width:640px;background:var(--om-surface);
+      border:2px solid var(--om-border);border-radius:24px;
+      box-shadow:0 24px 60px rgba(0,0,0,.35);padding:18px 20px 22px;
+      animation:panelIn .25s ease-out;
+    }
+    @keyframes panelIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+    .omw-p-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+    .omw-p-title{font-size:18px;font-weight:900;margin:0;}
+    .omw-p-close{
+      border:none;cursor:pointer;background:var(--om-surface-2);color:var(--om-text);
+      border:2px solid var(--om-border);border-radius:12px;width:38px;height:38px;
+      font-size:17px;font-weight:900;
+    }
+    .omw-qbar{height:9px;background:var(--om-surface-2);border-radius:999px;overflow:hidden;margin-bottom:6px;}
+    .omw-qbar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#16a34a);border-radius:999px;transition:width .3s;}
+    .omw-qnum{font-size:12px;color:var(--om-muted);font-weight:800;margin-bottom:12px;}
+    .omw-coach{display:flex;align-items:center;gap:12px;margin-bottom:12px;min-height:74px;}
+    .omw-coach-img{width:64px;height:64px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 3px 4px rgba(0,0,0,.2));}
+    .omw-coach-say{
+      flex:1;background:var(--om-surface-2);border:2px solid var(--om-border);border-radius:16px;
+      padding:9px 13px;font-size:14px;font-weight:700;line-height:1.4;position:relative;
+    }
+    .omw-coach-say.good{border-color:#22c55e;background:#f0fdf4;}
+    .omw-coach-say.bad{border-color:#f59e0b;background:#fffbeb;}
+    .omw-question{
+      background:var(--om-surface-2);border:2px solid var(--om-border);border-radius:18px;
+      padding:16px 18px;font-size:clamp(17px,2.8vw,21px);font-weight:900;text-align:center;
+      margin-bottom:14px;line-height:1.5;
+    }
+    .omw-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .omw-opt{
+      border:2px solid var(--om-border);background:var(--om-surface);cursor:pointer;
+      border-radius:15px;padding:14px 10px;font-size:17px;font-weight:900;color:var(--om-text);
+      font-family:inherit;transition:transform .12s,border-color .12s,background .12s;
+    }
+    .omw-opt:hover:not(:disabled){transform:translateY(-2px);border-color:var(--om-primary);}
+    .omw-opt:disabled{cursor:default;opacity:.75;}
+    .omw-opt.ok{background:#dcfce7;border-color:#16a34a;}
+    .omw-opt.no{background:#fee2e2;border-color:#dc2626;}
+    .omw-ansrow{display:flex;gap:10px;}
+    .omw-ansrow[hidden]{display:none;}
+    .omw-ansrow input{
+      flex:1;border:2px solid var(--om-border);border-radius:15px;padding:13px 15px;
+      font-size:18px;font-weight:900;font-family:inherit;color:var(--om-text);
+      background:var(--om-surface);text-align:center;
+    }
+    .omw-go{
+      border:none;cursor:pointer;font-family:inherit;border-radius:15px;padding:13px 22px;
+      font-size:16px;font-weight:900;color:#fff;background:linear-gradient(135deg,#22c55e,#15803d);
+      box-shadow:0 6px 14px rgba(21,128,61,.3);transition:transform .12s,filter .12s;
+    }
+    .omw-go:hover{transform:translateY(-2px);filter:brightness(1.07);}
+    .omw-go.ghost{background:var(--om-surface-2);color:var(--om-text);border:2px solid var(--om-border);box-shadow:none;}
+    .omw-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+
+    /* learning-path list */
+    .omw-lvl{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      background:var(--om-surface-2);border:2px solid var(--om-border);border-radius:16px;
+      padding:11px 14px;margin-bottom:12px;font-weight:800;font-size:14px;
+    }
+    .omw-lvl b{font-size:17px;}
+    .omw-step{
+      display:flex;align-items:center;gap:11px;border:2px solid var(--om-border);
+      border-radius:16px;padding:11px 13px;margin-bottom:9px;background:var(--om-surface);
+    }
+    .omw-step.next{border-color:#f59e0b;background:#fffbeb;box-shadow:0 6px 16px rgba(245,158,11,.18);}
+    .omw-step-ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:19px;flex:0 0 auto;background:var(--om-surface-2);}
+    .omw-step-name{font-weight:900;font-size:15px;}
+    .omw-step-info{font-size:12px;color:var(--om-muted);font-weight:700;}
+    .omw-step-tag{margin-left:auto;font-size:11.5px;font-weight:900;padding:4px 10px;border-radius:999px;background:var(--om-surface-2);white-space:nowrap;}
+    .omw-step-tag.done{background:#dcfce7;color:#15803d;}
+    .omw-step-tag.weak{background:#fee2e2;color:#b91c1c;}
+    .omw-step-tag.next{background:#fef3c7;color:#b45309;}
+    .omw-done-flag{
+      text-align:center;background:linear-gradient(135deg,#fef9c3,#fef3c7);border:2px solid #fde68a;
+      border-radius:16px;padding:14px;font-weight:900;margin-bottom:12px;font-size:15px;
+    }
+
+    /* coming-soon toast */
+    .omw-toast{
+      position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);
+      background:#16324f;color:#fff;font-weight:800;font-size:14px;
+      padding:11px 20px;border-radius:999px;box-shadow:0 10px 26px rgba(0,0,0,.3);
+      opacity:0;transition:all .3s;pointer-events:none;z-index:50;max-width:92vw;text-align:center;
+    }
+    .omw-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+    @media (max-width:560px){
+      .omw-hero{flex-direction:column;text-align:center;padding:14px;}
+      .omw-start-btn{flex:1 1 100%;}
+      .omw-isl-name{font-size:15.5px;}
+    }
+  </style>
+</head>
+<body class="omw theme-junior">
+  <div class="omw-wrap">
+
+    <header class="omw-top">
+      <div class="omw-brand">
+        <div class="omw-logo">∑</div>
+        <div>
+          <h1 class="omw-title">Олами Математика</h1>
+          <div class="omw-sub">Сафари итерактивӣ ба ҷаҳони дониш ва ҳисоб</div>
+        </div>
+      </div>
+      <nav class="omw-nav">
+        <button class="omw-btn" id="soundBtn" type="button">🔊 Садо</button>
+        <a class="omw-btn" href="index.html">📋 Рӯйхати кӯҳна</a>
+        <a class="omw-btn" href="../">🌍 Олами дониш</a>
+        <a class="omw-btn" href="/">← Ба сомона</a>
+      </nav>
+    </header>
+
+    <section class="omw-hero" aria-label="Хуш омадед">
+      <img class="omw-hero-img" id="barschaImg"
+           src="../../academy/brand/mascot/expressions/barscha-happy-cutout-480.webp"
+           alt="Барсча — роҳбари дониш" loading="lazy" decoding="async">
+      <div class="omw-hero-txt">
+        <h2 id="heroTitle">Салом! Ман Барсча ҳастам!</h2>
+        <p id="heroText">Ба «Олами Математика» хуш омадӣ! Ман роҳбари ту дар сафари дониш ҳастам — якҷоя ҳисоб, мантиқ ва эҳтимолиятро кашф мекунем!</p>
+        <div class="omw-hero-hint">Барои шунидани овози ман ба акс даст зан 🔊</div>
+      </div>
+    </section>
+
+    <section class="omw-start" aria-label="Роҳи оғоз">
+      <button class="omw-start-btn sb1" type="button" data-dest="fresh"><span>🌱</span>Аз сифр оғоз мекунам</button>
+      <button class="omw-start-btn sb2" type="button" data-dest="some"><span>📗</span>Каме медонам</button>
+      <button class="omw-start-btn sb3" type="button" data-dest="test"><span>🧭</span>Донишамро санҷидан мехоҳам</button>
+    </section>
+
+    <section class="omw-map" id="worldMap" aria-label="Харитаи олами математика"></section>
+
+    <section class="omw-prog" aria-label="Пешрафти ман">
+      <h3>📊 Натиҷаҳо ва дастовардҳо</h3>
+      <div class="omw-prog-grid" id="progGrid"></div>
+    </section>
+
+  </div>
+
+  <!-- Diagnostic assessment overlay -->
+  <div class="omw-overlay" id="ovDiag" hidden>
+    <div class="omw-panel" role="dialog" aria-label="Санҷиши дониш">
+      <div class="omw-p-head">
+        <h2 class="omw-p-title">🧩 Санҷиши дониш</h2>
+        <button class="omw-p-close" id="diagClose" type="button" title="Ба харита баргаштан">✕</button>
+      </div>
+      <div class="omw-qbar"><i id="diagBar" style="width:0%"></i></div>
+      <div class="omw-qnum" id="diagNum">Савол 1</div>
+      <div class="omw-coach">
+        <img class="omw-coach-img" id="diagImg" src="../../academy/brand/mascot/expressions/barscha-thinking-cutout-480.webp" alt="Барсча">
+        <div class="omw-coach-say" id="diagSay">Омода шав — саволҳо аввал осонанд, пас каме мушкилтар мешаванд!</div>
+      </div>
+      <div class="omw-question" id="diagQ"></div>
+      <div class="omw-opts" id="diagOpts"></div>
+      <div class="omw-ansrow" id="diagInputRow" hidden>
+        <input type="text" inputmode="decimal" id="diagInput" placeholder="Ҷавоби худро нависед" autocomplete="off">
+        <button class="omw-go" id="diagSubmit" type="button">Ҷавоб</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Personalized learning path overlay -->
+  <div class="omw-overlay" id="ovPath" hidden>
+    <div class="omw-panel" role="dialog" aria-label="Роҳи омӯзиши ман">
+      <div class="omw-p-head">
+        <h2 class="omw-p-title">🧭 Роҳи омӯзиши ман</h2>
+        <button class="omw-p-close" id="pathClose" type="button" title="Ба харита баргаштан">✕</button>
+      </div>
+      <div class="omw-coach">
+        <img class="omw-coach-img" id="pathImg" src="../../academy/brand/mascot/expressions/barscha-happy-cutout-480.webp" alt="Барсча">
+        <div class="omw-coach-say" id="pathSay">Ин роҳи шахсии ту — қадам ба қадам пеш меравем!</div>
+      </div>
+      <div class="omw-lvl"><span id="pathLvlTxt">Сатҳи нишондодашуда:</span><b id="pathLvlVal">—</b></div>
+      <div class="omw-qbar"><i id="pathBar" style="width:0%"></i></div>
+      <div id="pathList" style="margin-top:12px"></div>
+      <div class="omw-actions">
+        <button class="omw-go" id="pathStart" type="button">Оғози омӯзиш 🚀</button>
+        <button class="omw-go ghost" id="pathRetest" type="button">Санҷиши дубора</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="omw-toast" id="omwToast" role="status"></div>
+
+  <script src="core/config.js"></script>
+  <script src="core/catalog.js"></script>
+  <script src="core/storage.js"></script>
+  <script src="core/rewards.js"></script>
+  <script src="core/audio.js"></script>
+  <script src="core/bridge.js"></script>
+  <script src="core/curriculum.js"></script>
+  <script src="core/adaptive.js"></script>
+  <script src="assessment/diagnostic.js"></script>
+  <script src="learn/g1prep.js"></script>
+  <script src="../../academy/brand/voice/barscha-voice.js"></script>
+  <script>
+  (function(global){
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const profile = global.OMStorage.load();
+
+    // Theme follows the stored grade — same rule as the classic page.
+    document.body.classList.remove("theme-junior","theme-middle","theme-senior");
+    document.body.classList.add(global.OMCatalog.themeForGrade(profile.selectedGrade || 4));
+    global.OMAudio.setEnabled(profile.sound !== false);
+
+    // Sound toggle — same persistence path as the classic page.
+    const sBtn = $("soundBtn");
+    const paintSnd = () => sBtn.textContent = global.OMAudio.isEnabled() ? "🔊 Садо: фаъол" : "🔇 Садо: хомӯш";
+    paintSnd();
+    sBtn.onclick = () => { global.PlatformBridge.setSound(!global.OMAudio.isEnabled()); paintSnd(); global.OMAudio.click(); };
+
+    // Barscha greeting — voice only on explicit tap (never autoplay).
+    $("barschaImg").onclick = () => { if(global.BarschaVoice) BarschaVoice.play("happy"); };
+
+    // Toast for areas that are not built yet.
+    let tt = null;
+    function soon(name){
+      const t = $("omwToast");
+      t.textContent = `«${name}» ҳанӯз омода нест — ба зудӣ! 🛠️`;
+      t.classList.add("show");
+      clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2400);
+      global.OMAudio.click();
+    }
+
+    // World map — exact section names; destinations only where they exist.
+    const SECTIONS = [
+      { id:"path",     name:"Роҳи омӯзиши ман",          cls:"isl-path",    ico:"🧭", dest:null, flag:"Асосӣ" },
+      { id:"test",     name:"Санҷиши дониш",             cls:"isl-test",    ico:"🧩", dest:null, flag:"Ба зудӣ" },
+      { id:"adadho",   name:"Олами ададҳо",              cls:"isl-numbers", ico:"🔢", dest:null },
+      { id:"kasrho",   name:"Олами касрҳо",              cls:"isl-frac",    ico:"🥧", dest:null },
+      { id:"algebra",  name:"Олами алгебра",             cls:"isl-algebra", ico:"📐", dest:null },
+      { id:"geometriya",name:"Олами геометрия",          cls:"isl-geo",     ico:"📏", dest:null },
+      { id:"oli",      name:"Математикаи олӣ",           cls:"isl-high",    ico:"📈", dest:null },
+      { id:"olimpiada",name:"Олимпиадаи математикӣ",     cls:"isl-olymp",   ico:"🏆", dest:null },
+      { id:"games",    name:"Машқҳо ва бозиҳо",          cls:"isl-games",   ico:"🎮", dest:"index.html", flag:"13 бозӣ" },
+      { id:"results",  name:"Натиҷаҳо ва дастовардҳо",   cls:"isl-results", ico:"🏅", dest:"#progress" }
+    ];
+
+    const map = $("worldMap");
+    SECTIONS.forEach(s => {
+      const b = document.createElement("button");
+      b.className = "omw-island " + s.cls;
+      b.type = "button";
+      b.innerHTML =
+        (s.flag ? `<span class="omw-isl-flag">${s.flag}</span>` : "") +
+        `<div class="omw-isl-head"><div class="omw-isl-ico">${s.ico}</div><div class="omw-isl-name">${s.name}</div></div>` +
+        `<div class="omw-isl-note" id="note-${s.id}">${s.dest === "index.html" ? "Ба 13 бозии омӯзишӣ гузаред" : s.id === "results" ? "Пешрафти шахсии шумо" : "Мавзӯъҳо омода мешаванд"}</div>`;
+      b.onclick = () => {
+        global.OMAudio.click();
+        if(s.dest === "index.html") location.href = "index.html";
+        else if(s.dest === "#progress") $("progGrid").scrollIntoView({behavior:"smooth", block:"center"});
+        else soon(s.name);
+      };
+      map.appendChild(b);
+    });
+
+    // Curriculum counts per world (draft topics — never shown as verified).
+    global.OMCurriculum.init("curriculum/").then(() => {
+      SECTIONS.forEach(s => {
+        const n = global.OMCurriculum.byWorld(s.id).length;
+        const note = $("note-" + s.id);
+        if(note && n) note.textContent = `${n} мавзӯъ — дар ҳоли омодагӣ`;
+      });
+    });
+
+    /* ============ DIAGNOSTIC + PERSONALIZED PATH ============ */
+    const EXPR = n => "../../academy/brand/mascot/expressions/barscha-" + n + "-cutout-480.webp";
+    const voice = n => { if(global.BarschaVoice) global.BarschaVoice.play(n); };
+    const rand = a => a[Math.floor(Math.random() * a.length)];
+
+    // Register diagnostic strands as (clearly draft/enrichment) curriculum topics.
+    global.OMCurriculum.registerPack({
+      id: "diag-strands", title: "Роҳбандҳои санҷиш", status: "draft",
+      topics: global.OMDiagBank.STRANDS.map(s => ({
+        id: s.id, title: s.title, world: "diag", grades: [], kind: "enrichment",
+        status: "draft", needsVerification: false, official: null,
+        prereq: s.prereq, difficulty: s.lvl
+      }))
+    });
+
+    const QU = global.OMDiagBank.QUESTIONS;
+    const ORDER = [...global.OMDiagBank.STRANDS].sort((a,b) => a.lvl - b.lvl);
+    const sayGood = ["Аҷоиб! 🎉", "Дуруст! Ту хеле зерекӣ! ⭐", "Барои ҳалли дуруст! 💪", "Ҷавоби дуруст! 🌟"];
+    const sayBad  = ["Ҳеч вақоҳат нест — аз хато ёд мегирем! 💙", "Қариб расидӣ! Бори дигар фикр кун. 🤔", "Ин як қадами омӯзиш аст — пешравӣ идома дорад! 🌱"];
+
+    // ---- session state (persisted in om_adaptive_v1.diagnostic) ----
+    let S = null; // {mode, level, wrongAtLevel, streak, asked:[], res:{strand:{att,ok}}, total, done}
+    const store = () => global.OMAdaptive.setDiag({ session: S, result: getResult() });
+    function getResult(){
+      const d = global.OMAdaptive.getDiag(); return d ? d.result : null;
+    }
+    function strandRes(id){ return (S.res && S.res[id]) || { att:0, ok:0 }; }
+
+    function pickQuestion(){
+      const un = QU.filter(q => !S.asked.includes(q.id));
+      if(!un.length) return null;
+      let pool = un.filter(q => q.lvl === S.level && q.strand !== S.lastStrand);
+      if(!pool.length) pool = un.filter(q => q.lvl === S.level);
+      if(!pool.length) pool = un.filter(q => q.lvl < S.level);
+      if(!pool.length) pool = un;
+      return rand(pool);
+    }
+
+    function coach(expr, text, cls){
+      $("diagImg").src = EXPR(expr);
+      const say = $("diagSay");
+      say.textContent = text;
+      say.className = "omw-coach-say" + (cls ? " " + cls : "");
+    }
+
+    function renderQuestion(){
+      const q = S.cur;
+      $("diagNum").textContent = `Савол ${S.asked.length + 1} аз ${S.total}`;
+      $("diagBar").style.width = (S.asked.length / S.total * 100) + "%";
+      $("diagQ").textContent = q.q;
+      coach("thinking", "Диққат! Саволро хуб хонда, ҷавобро интихоб кун.");
+      const opts = $("diagOpts"), row = $("diagInputRow");
+      opts.innerHTML = "";
+      if(q.type === "choice"){
+        row.hidden = true; opts.style.display = "";
+        q.opts.forEach((t, i) => {
+          const b = document.createElement("button");
+          b.className = "omw-opt"; b.type = "button"; b.textContent = t;
+          b.onclick = () => answer(i === q.ans, b);
+          opts.appendChild(b);
+        });
+      } else {
+        opts.style.display = "none"; row.hidden = false;
+        const inp = $("diagInput"); inp.value = ""; inp.disabled = false;
+        $("diagSubmit").disabled = false;
+        setTimeout(() => inp.focus(), 60);
+      }
+    }
+
+    function lockAnswers(){
+      $("diagOpts").querySelectorAll("button").forEach(b => b.disabled = true);
+      $("diagInput").disabled = true; $("diagSubmit").disabled = true;
+    }
+
+    function answer(correct, btn){
+      const q = S.cur;
+      if(S.answered) return;
+      S.answered = true; lockAnswers();
+      if(btn) btn.classList.add(correct ? "ok" : "no");
+      const r = S.res[q.strand] || (S.res[q.strand] = { att:0, ok:0 });
+      r.att++;
+      if(correct){
+        r.ok++; S.streak++; S.wrongAtLevel = 0;
+        if(S.streak % 2 === 0 && S.level < 5) S.level++;
+        coach("happy", rand(sayGood), "good"); voice("happy");
+      } else {
+        S.streak = 0; S.wrongAtLevel++;
+        if(S.wrongAtLevel >= 2 && S.level > 1){ S.level--; S.wrongAtLevel = 0; }
+        coach("encouraging", rand(sayBad) + (q.hint ? " " + q.hint : ""), "bad");
+        voice("encouraging");
+      }
+      global.OMAdaptive.recordResult(q.strand, correct, correct ? null : q.id);
+      S.asked.push(q.id); S.lastStrand = q.strand;
+      store();
+      setTimeout(nextStep, 1500);
+    }
+
+    function nextStep(){
+      if(S.asked.length >= S.total) return finish();
+      const q = pickQuestion();
+      if(!q) return finish();
+      S.cur = q; S.answered = false;
+      store(); renderQuestion();
+    }
+
+    function finish(){
+      S.done = true;
+      const res = { finishedAt: Date.now(), strands: S.res, level: demoLevel(), answered: S.asked.length };
+      global.OMAdaptive.setDiag({ session: S, result: res });
+      $("diagBar").style.width = "100%";
+      $("diagNum").textContent = "Санҷиш анҷом ёфт!";
+      coach("victory", "Офарин! Санҷиш тамом шуд — ҳоло роҳи шахсии туро месозам! 🏆");
+      voice("victory");
+      $("diagQ").textContent = "Натиҷаҳо омодаанд!";
+      $("diagOpts").innerHTML = ""; $("diagInputRow").hidden = true;
+      setTimeout(() => { $("ovDiag").hidden = true; openPath(); }, 2200);
+    }
+
+    // Highest level where >=2 correct were demonstrated — real evidence only.
+    function demoLevel(){
+      let lv = 0;
+      for(const s of global.OMDiagBank.STRANDS){
+        const r = (S ? S.res : (getResult() || {}).strands || {})[s.id];
+        if(r && r.ok >= 2) lv = Math.max(lv, s.lvl);
+      }
+      return lv;
+    }
+
+    function startDiag(mode){
+      const prev = global.OMAdaptive.getDiag();
+      if(prev && prev.session && !prev.session.done && prev.session.asked.length < prev.session.total){
+        S = prev.session; // resume
+      } else {
+        S = { mode, level: mode === "some" ? 2 : 1, wrongAtLevel: 0, streak: 0,
+              asked: [], res: {}, total: mode === "some" ? 8 : 10, done: false, lastStrand: null };
+      }
+      S.cur = null; S.answered = false;
+      store();
+      $("ovDiag").hidden = false;
+      voice("happy");
+      nextStep();
+    }
+
+    // ---- path view ----
+    function isDemonstrated(id){
+      const res = getResult();
+      const r = res && res.strands && res.strands[id];
+      return !!(r && r.att >= 2 && r.ok / r.att >= 0.7);
+    }
+
+    function openPath(){
+      $("ovPath").hidden = false;
+      const res = getResult();
+      const lv = res ? res.level : 0;
+      $("pathLvlVal").textContent = res && lv ? `Сатҳи ${lv} аз 5` : "Ҳанӯз муайян нашудааст";
+      const demo = ORDER.filter(s => isDemonstrated(s.id)).length;
+      $("pathBar").style.width = (ORDER.length ? demo / ORDER.length * 100 : 0) + "%";
+      const fused = global.OMAdaptive.masteryMap();
+      ORDER.forEach(s => { if(isDemonstrated(s.id)) fused[s.id] = "mastered"; });
+      let nextFound = false;
+      $("pathList").innerHTML = ORDER.map(s => {
+        const r = (res && res.strands && res.strands[s.id]) || null;
+        let tag, cls = "", ico = "📖", info = "Ҳанӯз омӯхта нашудааст";
+        if(isDemonstrated(s.id)){ tag = `<span class="omw-step-tag done">✅ Нишон додед</span>`; ico = "⭐"; info = r ? `${r.ok}/${r.att} дуруст` : ""; }
+        else if(!global.OMCurriculum.isUnlocked(s.id, fused)){ tag = `<span class="omw-step-tag">🔒 Пеш аз инҳо</span>`; ico = "🔒"; }
+        else if(r && r.att && r.ok / r.att < 0.5){ tag = `<span class="omw-step-tag weak">🔁 Такрор лозим</span>`; ico = "🔁"; info = `${r.ok}/${r.att} дуруст`; }
+        else if(!nextFound){ tag = `<span class="omw-step-tag next">➡️ Аз ин ҷо</span>`; ico = "🎯"; cls = " next"; nextFound = true; if(r) info = `${r.ok}/${r.att} дуруст`; }
+        else tag = `<span class="omw-step-tag">Дар навбат</span>`;
+        return `<div class="omw-step${cls}"><div class="omw-step-ico">${ico}</div>
+          <div><div class="omw-step-name">${s.title}</div><div class="omw-step-info">${info}</div></div>${tag}</div>`;
+      }).join("");
+      // «Мактаби омодагӣ» — the 8 live prep lessons (draft content, real progress).
+      const learn = global.OMAdaptive.getLearn();
+      const ST_LBL = { mastered:"✅ Азбаршуда", review:"🔁 Такрор", weak:"📖 Омӯзиш", learning:"📚 Омӯхта шуда истодааст" };
+      $("pathList").innerHTML += `<div class="omw-done-flag" style="margin-top:14px">🎒 Мактаби омодагӣ — дарсҳои кушода</div>` +
+        (global.OMLessons.ORDER || []).map(id => {
+          const ls = global.OMLessons[id];
+          const st = global.OMAdaptive.statusOf(id);
+          const doneL = learn[id] && learn[id].done;
+          const started = learn[id] && !learn[id].done;
+          const tag = st !== "new" ? (ST_LBL[st] || "🆕 Нав")
+                    : started ? "▶ Нимакорӣ" : "🆕 Нав";
+          return `<div class="omw-step" data-lesson="${id}" style="cursor:pointer">
+            <div class="omw-step-ico">${ls.icon}</div>
+            <div><div class="omw-step-name">${ls.title}</div>
+            <div class="omw-step-info">${doneL ? "Дарс гузаронида шудааст" : "Дарси омӯзишӣ"}</div></div>
+            <span class="omw-step-tag${st === "mastered" ? " done" : st === "weak" || st === "review" ? " weak" : ""}">${tag}</span></div>`;
+        }).join("");
+      $("pathList").querySelectorAll("[data-lesson]").forEach(el => {
+        el.onclick = () => { global.OMAudio.click(); location.href = "learn.html?t=" + el.dataset.lesson; };
+      });
+      if(!res){
+        $("pathSay").textContent = "Салом! Ҳанӯз роҳи шахсии ту сохта нашудааст — аввал санҷиши кӯтоҳро гузар ё «Аз сифр» оғоз кун!";
+        $("pathImg").src = EXPR("thinking");
+      } else {
+        $("pathSay").textContent = "Ман натиҷаҳои туро дидем ва роҳи мувофикро интихоб кардэм — қадам ба қадам!";
+        $("pathImg").src = EXPR("happy");
+      }
+    }
+
+    // ---- wiring ----
+    $("diagClose").onclick = () => { $("ovDiag").hidden = true; store(); };
+    $("pathClose").onclick = () => { $("ovPath").hidden = true; };
+    $("diagSubmit").onclick = () => {
+      const q = S.cur, inp = $("diagInput");
+      const v = parseFloat(String(inp.value).replace(",", "."));
+      if(inp.value.trim() === "" || isNaN(v)) return;
+      answer(v === q.ans, null);
+    };
+    $("diagInput").addEventListener("keydown", e => { if(e.key === "Enter") $("diagSubmit").click(); });
+    $("pathStart").onclick = () => { global.OMAudio.click(); location.href = "learn.html"; };
+    $("pathRetest").onclick = () => { $("ovPath").hidden = true; startDiag("test"); };
+
+    const FLOWS = {
+      fresh: () => openPath(),                                   // from zero → path begins at the root
+      some:  () => startDiag("some"),                            // knows a bit → shorter check
+      test:  () => startDiag("test")                             // full diagnostic
+    };
+    document.querySelectorAll(".omw-start-btn").forEach(b => {
+      b.onclick = () => { global.OMAudio.click(); FLOWS[b.dataset.dest](); };
+    });
+    // Islands: Санҷиши дониш → diagnostic, Роҳи омӯзиши ман → path view.
+    map.children[0].onclick = () => { global.OMAudio.click(); openPath(); };
+    map.children[1].onclick = () => { global.OMAudio.click(); startDiag("test"); };
+
+    // Resume hint: if an assessment is in progress, mark the test island.
+    const prev = global.OMAdaptive.getDiag();
+    if(prev && prev.session && !prev.session.done && prev.session.asked.length){
+      const note = $("note-test"); if(note) note.textContent = "▶ Идомаи санҷиш — нимакорӣ монд!";
+    }
+
+    // Real progress only — no invented numbers.
+    const mastered = Object.values(global.OMAdaptive.masteryMap()).filter(s => s === "mastered").length;
+    const review = global.OMAdaptive.needsReview().length;
+    const P = [
+      { ico:"🏅", val: profile.totalScore || 0,           lbl:"Холҳои умумӣ" },
+      { ico:"⭐", val: profile.totalStars || 0,           lbl:"Ситораҳо" },
+      { ico:"📚", val: profile.totalSessions || 0,        lbl:"Машқҳо" },
+      { ico:"🏆", val: (profile.achievements || []).length, lbl:"Дастовардҳо" },
+      { ico:"✅", val: mastered,                          lbl:"Ёдгирифташуда" },
+      { ico:"🔁", val: review,                            lbl:"Барои такрор" }
+    ];
+    $("progGrid").innerHTML = P.map(p =>
+      `<div class="omw-pill"><div class="omw-pill-ico">${p.ico}</div><div><div class="omw-pill-val">${p.val}</div><div class="omw-pill-lbl">${p.lbl}</div></div></div>`
+    ).join("");
+  })(window);
+  </script>
+</body>
+</html>

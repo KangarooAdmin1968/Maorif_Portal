@@ -1,0 +1,18 @@
+{
+  "id": "grade1-prep",
+  "title": "Синфи 1 — омӯзиши омодагӣ (лаҳзаи тайёрӣ)",
+  "status": "draft",
+  "_meta": {
+    "warning": "These preparatory topics come from the product brief. They are NOT yet verified against the official Tajikistan Grade 1 textbook — needsVerification on every topic until a source is recorded in 'official'."
+  },
+  "topics": [
+    { "id": "g1prep-colors",    "title": "Рангҳо",                          "world": "prep", "grades": [1], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": [], "difficulty": 1 },
+    { "id": "g1prep-up-down",   "title": "Боло ва поён",                    "world": "prep", "grades": [1], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": [], "difficulty": 1 },
+    { "id": "g1prep-left-right","title": "Рост ва чап",                     "world": "prep", "grades": [1], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": [], "difficulty": 1 },
+    { "id": "g1prep-big-small", "title": "Калон, хурд ва баробар",          "world": "prep", "grades": [1], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": [], "difficulty": 1 },
+    { "id": "g1prep-long-short","title": "Дароз ва кӯтоҳ",                  "world": "prep", "grades": [1], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": [], "difficulty": 1 },
+    { "id": "g1prep-position",  "title": "Пеш, баъд, байни ва назди",       "world": "prep", "grades": [1], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": [], "difficulty": 1 },
+    { "id": "g1prep-more-less", "title": "Ҷуфт, зиёд, кам ва баробар",      "world": "prep", "grades": [1], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": [], "difficulty": 1 },
+    { "id": "g1prep-day-season","title": "Рӯз, шаб ва фаслҳои сол",         "world": "prep", "grades": [1], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": [], "difficulty": 1 }
+  ]
+}

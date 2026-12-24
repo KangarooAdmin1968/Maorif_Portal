@@ -11,6 +11,9 @@
   const GOOD = ["Офарин! Бисёр хуб! 🎉","Дуруст! Ту хеле зерекӣ! ⭐","Аҷоиб! Идома деҳ! 💪","Ба ин тавр идома деҳ! 🌟"];
   const BAD  = ["Ҳеҷ гап не! Биё, якҷоя мефаҳмем. 💙","Қариб расидӣ! Бори дигар боз кӯшиш кун. 🤔","Қадам ба қадам — ту гирифта мешавӣ! 🌱"];
   const HINT = "Ман ба ту як ишора медиҳам: ";
+  // Approved MP3_Final recordings matching each context (never a wrong clip).
+  const VGOOD = ["correct","well-done","brilliant"];
+  const VBAD  = ["its-okay","try-again","mistakes-help"];
 
   const topicId = new URLSearchParams(location.search).get("t");
   const LESSONS = global.OMLessons || {};
@@ -78,7 +81,7 @@
       coach("happy", st.say);
       stage().innerHTML = `<div class="oml-prompt">${st.title || topic.title}</div>` +
         `<div style="font-size:clamp(52px,12vw,80px)">${topic.icon}</div>`;
-      stage().appendChild(goBtn("Оғоз мекунем! 🚀", () => { voice("happy"); next(); }));
+      stage().appendChild(goBtn("Оғоз мекунем! 🚀", () => { voice("new-lesson"); next(); }));
     },
     explain(st){
       coach("thinking", st.say || st.prompt || "");
@@ -102,11 +105,11 @@
           if(good){
             el.classList.add("hit");
             row.querySelectorAll(".oml-it").forEach(o => { if(o !== el) o.classList.add("dim"); });
-            coach("happy", rnd(GOOD), "good"); voice("happy");
+            coach("happy", rnd(GOOD), "good"); voice(rnd(VGOOD));
             stage().appendChild(goBtn(null, next));
           } else {
             el.classList.add("miss");
-            coach("encouraging", st.hint ? HINT + st.hint : rnd(BAD), "bad"); voice("encouraging");
+            coach("encouraging", st.hint ? HINT + st.hint : rnd(BAD), "bad"); voice(rnd(VBAD));
             setTimeout(() => el.classList.remove("miss"), 420);
           }
         };
@@ -134,12 +137,12 @@
               setTimeout(() => {
                 open.forEach(o => o.classList.replace("open", "done")); open = [];
                 if(locked === cards.length){
-                  coach("happy", "Ҳама ҷуфтҳо ёфтанд — баланд! 🎉", "good"); voice("happy");
+                  coach("happy", "Ҳама ҷуфтҳо ёфтанд — баланд! 🎉", "good"); voice(rnd(VGOOD));
                   stage().appendChild(goBtn(null, next));
                 } else coach("happy", "Ҷуфти дуруст! 👏", "good");
               }, 350);
             } else {
-              coach("encouraging", rnd(BAD), "bad"); voice("encouraging");
+              coach("encouraging", rnd(BAD), "bad"); voice(rnd(VBAD));
               setTimeout(() => open.forEach(o => { o.classList.remove("open"); o.textContent = "❓"; }) || (open = []), 800);
             }
           }
@@ -169,8 +172,8 @@
             if(el.classList.contains("dim") || el.classList.contains("hit")) return;
             const good = idx === rd.ok;
             rec(good, "game-r" + r);
-            if(good){ score++; el.classList.add("hit"); coach("happy", rnd(GOOD), "good"); voice("happy"); }
-            else { el.classList.add("miss"); coach("encouraging", rnd(BAD), "bad"); voice("encouraging"); }
+            if(good){ score++; el.classList.add("hit"); coach("happy", rnd(GOOD), "good"); voice(rnd(VGOOD)); }
+            else { el.classList.add("miss"); coach("encouraging", rnd(BAD), "bad"); voice(rnd(VBAD)); }
             row.querySelectorAll(".oml-it").forEach(o => o.classList.add("dim"));
             setTimeout(() => { r++; play(); }, 1100);
           };
@@ -199,7 +202,7 @@
             b.classList.add(good ? "ok" : "no");
             box.querySelectorAll("button").forEach(o => o.disabled = true);
             coach(good ? "happy" : "encouraging", good ? rnd(GOOD) : rnd(BAD), good ? "good" : "bad");
-            voice(good ? "happy" : "encouraging");
+            voice(good ? rnd(VGOOD) : rnd(VBAD));
             setTimeout(() => { qi++; ask(); }, 1400);
           };
           box.appendChild(b);
@@ -218,7 +221,7 @@
       else if(score >= 0.7) msg = "Офарин! Як қадам пеш рафтӣ! Мавзӯъ қариб азбар шуд — як маротиба дигар такрор кун. 🌟";
       else msg = "Қадами аввал гузошта шуд! Фикр накун — машқ ин мавзӯъро осон мекунад. 🌱";
       coach(score >= 0.5 ? "victory" : "encouraging", msg, score >= 0.5 ? "good" : "bad");
-      if(score >= 0.5) voice("victory");
+      if(score >= 0.5) voice("lesson-complete");
       stage().innerHTML =
         `<div class="oml-prompt">${topic.icon} Дарс анҷом ёфт!</div>` +
         `<div class="oml-sub">Кӯшишҳо: ${L.att} · Дуруст: ${L.ok} · Ҳолат: ` +

@@ -181,6 +181,18 @@
     .omw-opt:disabled{cursor:default;opacity:.75;}
     .omw-opt.ok{background:#dcfce7;border-color:#16a34a;}
     .omw-opt.no{background:#fee2e2;border-color:#dc2626;}
+    /* Visual question aids — seq tiles, countable objects, pies, shapes */
+    .omw-viz{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-bottom:14px;}
+    .omw-viz:empty{display:none;}
+    .omw-tile{min-width:54px;height:58px;border-radius:15px;background:var(--om-surface-2);border:3px solid var(--om-border);display:grid;place-items:center;font-size:26px;font-weight:900;box-shadow:0 4px 10px rgba(10,40,70,.1);}
+    .omw-tile.q{border-color:#f59e0b;background:#fffbeb;color:#b45309;animation:tilePulse 1.1s ease-in-out infinite;}
+    @keyframes tilePulse{50%{transform:scale(1.12);}}
+    .omw-objrow{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:7px 12px;background:rgba(255,255,255,.65);border-radius:14px;border:2px dashed var(--om-border);}
+    .omw-obj{font-size:clamp(22px,6vw,30px);line-height:1;}
+    .omw-obj.dim{opacity:.22;filter:grayscale(1);}
+    .omw-fig{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:900;font-size:15px;color:var(--om-text);}
+    .omw-fig svg{display:block;filter:drop-shadow(0 3px 4px rgba(10,40,70,.12));}
+    .omw-vizop{font-size:26px;font-weight:900;color:var(--om-primary);padding:0 2px;}
     .omw-ansrow{display:flex;gap:10px;}
     .omw-ansrow[hidden]{display:none;}
     .omw-ansrow input{
@@ -296,6 +308,7 @@
         <div class="omw-coach-say" id="diagSay">Омода шав — саволҳо аввал осонанд, пас каме мушкилтар мешаванд!</div>
       </div>
       <div class="omw-question" id="diagQ"></div>
+      <div class="omw-viz" id="diagViz"></div>
       <div class="omw-opts" id="diagOpts"></div>
       <div class="omw-ansrow" id="diagInputRow" hidden>
         <input type="text" inputmode="decimal" id="diagInput" placeholder="Ҷавоби худро нависед" autocomplete="off">
@@ -355,8 +368,10 @@
     paintSnd();
     sBtn.onclick = () => { global.PlatformBridge.setSound(!global.OMAudio.isEnabled()); paintSnd(); global.OMAudio.click(); };
 
-    // Barscha greeting — voice only on explicit tap (never autoplay).
-    $("barschaImg").onclick = () => { if(global.BarschaVoice) BarschaVoice.play("happy"); };
+    // Barscha greeting — approved greeting recordings, only on explicit tap.
+    $("barschaImg").onclick = () => {
+      if(global.BarschaVoice) BarschaVoice.play(returning ? "welcome-back" : "hello");
+    };
 
     // First-time vs returning welcome — text only, no modal, no autoplay.
     const returning = (profile.totalSessions || 0) > 0 || (profile.totalScore || 0) > 0
@@ -439,6 +454,9 @@
     const ORDER = [...global.OMDiagBank.STRANDS].sort((a,b) => a.lvl - b.lvl);
     const sayGood = ["Офарин! Бисёр хуб! 🎉", "Дуруст! Ту хеле зерекӣ! ⭐", "Аҷоиб! Идома деҳ! 💪", "Ҷавоби дуруст! 🌟"];
     const sayBad  = ["Ҳеҷ гап не! Биё, якҷоя мефаҳмем. 💙", "Қариб расидӣ! Бори дигар фикр кун. 🤔", "Ин як қадами омӯзиш аст — пешравӣ идома дорад! 🌱"];
+    // Approved MP3_Final recordings that match each context (never a wrong clip).
+    const vGood = ["correct", "well-done", "brilliant"];
+    const vBad  = ["its-okay", "try-again", "mistakes-help"];
 
     // ---- session state (persisted in om_adaptive_v1.diagnostic) ----
     let S = null; // {mode, level, wrongAtLevel, streak, asked:[], res:{strand:{att,ok}}, total, done}
@@ -465,6 +483,65 @@
       say.className = "omw-coach-say" + (cls ? " " + cls : "");
     }
 
+    // Visual question aids — decorative only; they never reveal or change answers.
+    function pieSVG(n, k){
+      const cx = 40, cy = 40, r = 36;
+      let s = `<svg width="82" height="82" viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="#fff" stroke="#0e7490" stroke-width="3"/>`;
+      for(let i = 0; i < Math.min(k, n); i++){
+        const a1 = -Math.PI/2 + i * 2*Math.PI/n, a2 = a1 + 2*Math.PI/n;
+        s += `<path d="M40 40 L${(cx+r*Math.cos(a1)).toFixed(1)} ${(cy+r*Math.sin(a1)).toFixed(1)} A${r} ${r} 0 0 1 ${(cx+r*Math.cos(a2)).toFixed(1)} ${(cy+r*Math.sin(a2)).toFixed(1)} Z" fill="#7dd3fc" stroke="#0e7490" stroke-width="2"/>`;
+      }
+      for(let i = 1; i < n; i++){
+        const a = -Math.PI/2 + i * 2*Math.PI/n;
+        s += `<line x1="40" y1="40" x2="${(cx+r*Math.cos(a)).toFixed(1)}" y2="${(cy+r*Math.sin(a)).toFixed(1)}" stroke="#0e7490" stroke-width="2"/>`;
+      }
+      return s + "</svg>";
+    }
+    function shapeSVG(s, l){
+      if(s === "tri") return `<svg width="92" height="82" viewBox="0 0 92 82"><polygon points="46,7 86,75 6,75" fill="#fde68a" stroke="#d97706" stroke-width="4" stroke-linejoin="round"/></svg>`;
+      const t = l ? `<text x="40" y="46" text-anchor="middle" font-size="14" font-weight="900" fill="#15803d">${l}</text>` : "";
+      return `<svg width="80" height="82" viewBox="0 0 80 82"><rect x="8" y="8" width="64" height="64" rx="6" fill="#bbf7d0" stroke="#16a34a" stroke-width="4"/>${t}</svg>`;
+    }
+    function renderViz(v){
+      const el = $("diagViz"); el.innerHTML = "";
+      if(!v) return;
+      if(v.t === "seq"){
+        v.tiles.forEach(t => {
+          const d = document.createElement("div");
+          d.className = "omw-tile" + (t === "?" ? " q" : "");
+          d.textContent = t; el.appendChild(d);
+        });
+      } else if(v.t === "objects"){
+        v.rows.forEach((r, i) => {
+          if(i && v.op){
+            const op = document.createElement("span");
+            op.className = "omw-vizop"; op.textContent = v.op; el.appendChild(op);
+          }
+          const row = document.createElement("div"); row.className = "omw-objrow";
+          for(let i = 0; i < r.n; i++){
+            const s = document.createElement("span");
+            s.className = "omw-obj" + (r.dim && i >= r.n - r.dim ? " dim" : "");
+            s.textContent = r.e; row.appendChild(s);
+          }
+          el.appendChild(row);
+        });
+      } else if(v.t === "pie"){
+        v.parts.forEach((p, i) => {
+          if(i && v.op){
+            const op = document.createElement("span");
+            op.className = "omw-vizop"; op.textContent = v.op; el.appendChild(op);
+          }
+          const f = document.createElement("div"); f.className = "omw-fig";
+          f.innerHTML = pieSVG(p.n, p.k) + `<div>${p.l}</div>`;
+          el.appendChild(f);
+        });
+      } else if(v.t === "shape"){
+        const f = document.createElement("div"); f.className = "omw-fig";
+        f.innerHTML = shapeSVG(v.s, v.l);
+        el.appendChild(f);
+      }
+    }
+
     function renderQuestion(){
       const q = S.cur;
       $("diagNum").textContent = `Савол ${S.asked.length + 1} аз ${S.total}`;
@@ -473,6 +550,7 @@
       coach("thinking", S.asked.length === 0
         ? "Офарин! Биё оғоз мекунем! Ба саволҳо ҷавоб деҳ. Ман ба ту ёрӣ медиҳам!"
         : "Диққат! Саволро хуб хонда, ҷавобро интихоб кун.");
+      renderViz(q.viz);
       const opts = $("diagOpts"), row = $("diagInputRow");
       opts.innerHTML = "";
       if(q.type === "choice"){
@@ -506,12 +584,12 @@
       if(correct){
         r.ok++; S.streak++; S.wrongAtLevel = 0;
         if(S.streak % 2 === 0 && S.level < 5) S.level++;
-        coach("happy", rand(sayGood), "good"); voice("happy");
+        coach("happy", rand(sayGood), "good"); voice(rand(vGood));
       } else {
         S.streak = 0; S.wrongAtLevel++;
         if(S.wrongAtLevel >= 2 && S.level > 1){ S.level--; S.wrongAtLevel = 0; }
         coach("encouraging", rand(sayBad) + (q.hint ? " " + q.hint : ""), "bad");
-        voice("encouraging");
+        voice(rand(vBad));
       }
       global.OMAdaptive.recordResult(q.strand, correct, correct ? null : q.id);
       S.asked.push(q.id); S.lastStrand = q.strand;
@@ -536,7 +614,7 @@
       coach("victory", "Офарин! Санҷиш тамом шуд — ҳоло роҳи шахсии туро месозам! 🏆");
       voice("victory");
       $("diagQ").textContent = "Натиҷаҳо омодаанд!";
-      $("diagOpts").innerHTML = ""; $("diagInputRow").hidden = true;
+      $("diagOpts").innerHTML = ""; $("diagViz").innerHTML = ""; $("diagInputRow").hidden = true;
       setTimeout(() => { $("ovDiag").hidden = true; openPath(); }, 2200);
     }
 

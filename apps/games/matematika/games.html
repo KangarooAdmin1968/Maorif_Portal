@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Олами математика — Синфҳои 1–11</title>
+  <link rel="stylesheet" href="assets/css/platform.css">
+  <link rel="stylesheet" href="assets/css/theme-junior.css">
+  <link rel="stylesheet" href="assets/css/theme-middle.css">
+  <link rel="stylesheet" href="assets/css/theme-senior.css">
+</head>
+<body class="om-body theme-junior">
+  <div class="om-wrap">
+    <header class="om-header">
+      <div class="om-brand">
+        <div class="om-logo">∑</div>
+        <div>
+          <h1 class="om-title">ОЛАМИ МАТЕМАТИКА</h1>
+          <div class="om-slogan">Машқ кун, омӯз ва математикаро аз худ намо!</div>
+        </div>
+      </div>
+      <div class="om-top-actions">
+        <a class="om-btn" href="../" style="text-decoration:none">🌍 Олами дониш</a>
+        <a class="om-btn" href="/" style="text-decoration:none">← Ба сомона</a>
+        <button class="om-btn" id="soundToggleBtn">🔊 Садо: фаъол</button>
+        <button class="om-btn" id="guideShortcutBtn">❓ Дастури истифода</button>
+      </div>
+    </header>
+
+    <section class="om-stats-strip" aria-label="Нишондиҳандаҳои умумӣ">
+      <div class="om-stat-card">
+        <div class="om-stat-ico">🏅</div>
+        <div><div class="om-stat-val" id="statScore">0</div><div class="om-stat-lbl">Холҳои умумӣ</div></div>
+      </div>
+      <div class="om-stat-card">
+        <div class="om-stat-ico">⭐</div>
+        <div><div class="om-stat-val" id="statStars">0</div><div class="om-stat-lbl">Ситораҳо</div></div>
+      </div>
+      <div class="om-stat-card">
+        <div class="om-stat-ico">🎯</div>
+        <div><div class="om-stat-val" id="statPlayed">0</div><div class="om-stat-lbl">Машқҳои анҷомшуда</div></div>
+      </div>
+      <div class="om-stat-card">
+        <div class="om-stat-ico">🎖️</div>
+        <div><div class="om-stat-val" id="statBadges">0 / 10</div><div class="om-stat-lbl">Дастовардҳо</div></div>
+      </div>
+    </section>
+
+    <section class="om-mentor-card" aria-label="Паёми устод Усар Дусарович">
+      <div class="om-mentor-main">
+        <div class="om-mentor-ico" aria-hidden="true">🎓</div>
+        <div>
+          <div class="om-mentor-label">Паёми устод Усар Дусарович</div>
+          <div class="om-mentor-text" id="mentorMsgText">«Ҳар як ҷавоби дуруст — як қадам ба сӯи дониш!»</div>
+        </div>
+      </div>
+      <button class="om-btn om-mentor-btn" id="mentorNextBtn" type="button">Паёми дигар ↻</button>
+    </section>
+
+    <section class="om-section">
+      <div class="om-sec-head">
+        <h2 class="om-sec-title">📚 Интихоби гурӯҳ ва синф</h2>
+      </div>
+      <div class="om-groups" id="groupsGrid"></div>
+      <div class="om-grades-row" id="gradesRow"></div>
+      <div class="om-topics-box">
+        <strong id="topicsTitle">Мавзӯъҳои таълимӣ:</strong>
+        <div class="om-topics-list" id="topicsList"></div>
+        <p class="om-note">Эзоҳ: Тақсимоти дақиқи мавзӯъҳо аз рӯи синфҳо минбаъд бо барномаҳои таълимӣ ва китобҳои дарсии Ҷумҳурии Тоҷикистон муқоиса ва дақиқ карда мешавад.</p>
+      </div>
+    </section>
+
+    <nav class="om-tabs" aria-label="Қисмҳои платформа">
+      <button class="om-tab active" data-tab="games">🎯 Машқҳо ва бозиҳо (12)</button>
+      <button class="om-tab" data-tab="results">📊 Натиҷаҳои ман</button>
+      <button class="om-tab" data-tab="records">🏆 Рекордҳои ман</button>
+      <button class="om-tab" data-tab="achievements">🎖️ Дастовардҳои ман</button>
+      <button class="om-tab" data-tab="guide">📖 Дастур оид ба истифода</button>
+    </nav>
+
+    <section class="om-panel active" id="panel-games">
+      <div class="om-section">
+        <div class="om-filter-bar">
+          <div class="om-diff-pills">
+            <span class="om-grade-lbl">Намоиш:</span>
+            <button class="om-diff-btn active" data-filter="all">Ҳама (12)</button>
+            <button class="om-diff-btn" data-filter="grade">Барои синфи ман</button>
+            <button class="om-diff-btn" data-filter="fav">❤️ Дӯстдоштаҳо</button>
+          </div>
+          <div class="om-diff-pills">
+            <span class="om-grade-lbl">Дараҷаи душворӣ:</span>
+            <button class="om-diff-btn active" data-diff="easy">🌱 Осон</button>
+            <button class="om-diff-btn" data-diff="med">📘 Миёна</button>
+            <button class="om-diff-btn" data-diff="hard">🔥 Душвор</button>
+          </div>
+        </div>
+        <div class="om-games-grid" id="gamesGrid"></div>
+      </div>
+    </section>
+
+    <section class="om-panel" id="panel-results">
+      <div class="om-section">
+        <div class="om-sec-head"><h2 class="om-sec-title">📊 Натиҷаҳои охирини ман</h2></div>
+        <div class="om-table-wrap">
+          <table class="om-table">
+            <thead>
+              <tr>
+                <th>Модул</th><th>Синф</th><th>Дараҷа</th><th>Дурустӣ</th><th>Хол</th><th>Ситора</th><th>Вақт</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="om-panel" id="panel-records">
+      <div class="om-section">
+        <div class="om-sec-head"><h2 class="om-sec-title">🏆 Рекордҳо дар ҳар як модул</h2></div>
+        <div class="om-table-wrap">
+          <table class="om-table">
+            <thead>
+              <tr>
+                <th>Модул</th><th>Маротиба</th><th>Рекорди хол</th><th>Беҳтарин дурустӣ</th><th>Беҳтарин ситора</th>
+              </tr>
+            </thead>
+            <tbody id="recordsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="om-panel" id="panel-achievements">
+      <div class="om-section">
+        <div class="om-sec-head"><h2 class="om-sec-title">🎖️ Дастовардҳо ва медалҳо</h2></div>
+        <div class="om-ach-grid" id="achGrid"></div>
+      </div>
+    </section>
+
+    <section class="om-panel" id="panel-guide">
+      <div class="om-section">
+        <div class="om-sec-head"><h2 class="om-sec-title">📖 Дастур оид ба истифодаи «Олами математика»</h2></div>
+        <div class="om-guide-grid">
+          <div class="om-guide-step">
+            <h4>1. Синфи худро интихоб кунед</h4>
+            <p>Аз боло гурӯҳи синфҳо (1–4, 5–9 ё 10–11) ва рақами синфи худро пахш кунед. Мавзӯъҳо ва тарҳи саҳифа мувофиқи синфи шумо иваз мешаванд.</p>
+          </div>
+          <div class="om-guide-step">
+            <h4>2. Дараҷаи душвориро монед</h4>
+            <p>Барои омӯзиши аввалия «Осон», барои мустаҳкамкунӣ «Миёна» ва барои санҷиши пурра «Душвор»-ро интихоб намоед.</p>
+          </div>
+          <div class="om-guide-step">
+            <h4>3. Машқ кунед ва шарҳро хонед</h4>
+            <p>Агар ҷавоб нодуруст шавад, хавотир нашавед — машқ қоида ва роҳи ҳалли дурустро мефаҳмонад, то дафъаи оянда осонтар шавад.</p>
+          </div>
+          <div class="om-guide-step">
+            <h4>4. Ситораҳо ва дастовардҳо</h4>
+            <p>Ҳар модул аз 1 то 3 ситора, хол, медал ва тавсияи минбаъда медиҳад. Ҳамаи натиҷаҳо бе интернет дар дастгоҳи шумо нигоҳ дошта мешаванд.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="core/config.js"></script>
+  <script src="core/catalog.js"></script>
+  <script src="core/storage.js"></script>
+  <script src="core/rewards.js"></script>
+  <script src="core/audio.js"></script>
+  <script src="core/bridge.js"></script>
+    <script src="../../academy/brand/voice/barscha-voice.js"></script>
+  <script src="core/messages.js"></script>
+  <script src="core/app.js"></script>
+</body>
+</html>

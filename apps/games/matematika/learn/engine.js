@@ -229,7 +229,7 @@
       }
       const again = goBtn("Такрор кардан 🔁", () => { L.i = 0; L.att = 0; L.ok = 0; store(); render(); });
       again.classList.add("ghost"); row.appendChild(again);
-      const back = goBtn("Ба харита 🗺️", () => location.href = "index-new.html");
+      const back = goBtn("Ба харита 🗺️", () => location.href = "index.html");
       back.classList.add("ghost"); row.appendChild(back);
       stage().appendChild(row);
       store({ step: topic.steps.length, done: true });

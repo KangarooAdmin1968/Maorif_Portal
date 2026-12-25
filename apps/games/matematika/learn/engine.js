@@ -151,6 +151,148 @@
       });
       stage().appendChild(grid);
     },
+    drop(st){
+      coach("thinking", st.say || st.prompt || "");
+      stage().innerHTML = `<div class="oml-prompt">${st.prompt || ""}</div>`;
+      const irow = document.createElement("div"); irow.className = "oml-items";
+      const zrow = document.createElement("div"); zrow.className = "oml-zones";
+      let placed = 0, sel = null;
+      const total = st.items.length;
+      const zIns = st.zones.map((z, zi) => {
+        const zd = document.createElement("div"); zd.className = "oml-zone";
+        zd.innerHTML = `<div class="oml-zone-lbl">${z.deco || ""} ${z.label}</div>`;
+        const inn = document.createElement("div"); inn.className = "oml-zone-in";
+        zd.appendChild(inn);
+        zd.onclick = () => { if(sel) put(sel, zi); };
+        zrow.appendChild(zd);
+        return { box: inn, host: zd };
+      });
+      function put(el, zi){
+        const good = st.items[el._i].zone === zi;
+        rec(good, "drop:" + zi);
+        el.classList.remove("sel"); sel = null;
+        if(good){
+          zIns[zi].box.appendChild(el);
+          el.classList.add("hit"); placed++;
+          coach("happy", rnd(GOOD), "good"); voice(rnd(VGOOD));
+          if(placed === total){
+            coach("happy", "Ҳама чизҳо ба ҷойҳои дурусташон расиданд! 🎉", "good");
+            stage().appendChild(goBtn(null, next));
+          }
+        } else {
+          el.classList.add("miss");
+          coach("encouraging", st.hint ? HINT + st.hint : rnd(BAD), "bad"); voice(rnd(VBAD));
+          setTimeout(() => el.classList.remove("miss"), 420);
+        }
+      }
+      st.items.forEach((it, i) => {
+        const el = itemEl(it, true);
+        el._i = i; el.dataset.zone = st.items[i].zone;
+        el.style.touchAction = "none";
+        let sx = null, sy = null, drag = false;
+        el.onpointerdown = e => {
+          if(el.classList.contains("hit")) return;
+          sx = e.clientX; sy = e.clientY; drag = false;
+          try{ el.setPointerCapture(e.pointerId); }catch(_){}
+        };
+        el.onpointermove = e => {
+          if(sx === null || el.classList.contains("hit")) return;
+          if(!drag && Math.hypot(e.clientX - sx, e.clientY - sy) > 8){
+            drag = true; el.classList.add("dragging");
+          }
+          if(drag) el.style.transform = `translate(${e.clientX - sx}px, ${e.clientY - sy}px)`;
+        };
+        el.onpointerup = e => {
+          if(drag){
+            el._dragged = true;
+            el.style.transform = ""; el.classList.remove("dragging");
+            zIns.forEach((z, zi) => {
+              const r = z.host.getBoundingClientRect();
+              if(e.clientX >= r.left && e.clientX <= r.right &&
+                 e.clientY >= r.top && e.clientY <= r.bottom) put(el, zi);
+            });
+          }
+          sx = null; sy = null; drag = false;
+        };
+        // Tap → select, then tap a zone to place (works for click-only paths too).
+        el.onclick = () => {
+          if(el.classList.contains("hit")) return;
+          if(el._dragged){ el._dragged = false; return; }
+          stage().querySelectorAll(".oml-it.sel").forEach(o => o.classList.remove("sel"));
+          sel = el; el.classList.add("sel");
+        };
+        irow.appendChild(el);
+      });
+      stage().appendChild(irow); stage().appendChild(zrow);
+    },
+    order(st){
+      coach("thinking", st.say || st.prompt || "");
+      stage().innerHTML = `<div class="oml-prompt">${st.prompt || ""}</div>`;
+      const src = document.createElement("div"); src.className = "oml-items";
+      const dst = document.createElement("div"); dst.className = "oml-items oml-order-dst";
+      const n = st.items.length;
+      let need = 0;
+      const perm = st.items.map((it, rank) => ({ it, rank }));
+      do { perm.sort(() => Math.random() - .5); }
+      while(n > 1 && perm.every((p, i) => p.rank === i));
+      perm.forEach(p => {
+        const el = itemEl(p.it, true);
+        el.dataset.rank = p.rank;
+        el.onclick = () => {
+          if(el.parentElement === dst) return;
+          const good = p.rank === need;
+          rec(good, "order:" + need);
+          if(good){
+            dst.appendChild(el); el.classList.add("hit"); need++;
+            coach("happy", rnd(GOOD), "good"); voice(rnd(VGOOD));
+            if(need === n){
+              coach("happy", "Ҳама чизҳо ба тартиби дуруст истоданд! 🌟", "good");
+              stage().appendChild(goBtn(null, next));
+            }
+          } else {
+            el.classList.add("miss");
+            coach("encouraging", st.hint ? HINT + st.hint : rnd(BAD), "bad"); voice(rnd(VBAD));
+            setTimeout(() => el.classList.remove("miss"), 420);
+          }
+        };
+        src.appendChild(el);
+      });
+      stage().appendChild(src); stage().appendChild(dst);
+    },
+    count(st){
+      coach("thinking", st.say || st.prompt || "");
+      stage().innerHTML = `<div class="oml-prompt">${st.prompt || ""}</div>`;
+      const box = document.createElement("div"); box.className = "oml-items oml-count";
+      let cnt = 0;
+      const lbl = document.createElement("div");
+      lbl.className = "oml-count-lbl"; lbl.textContent = "Шумориш: 0";
+      (st.items || []).forEach(it => {
+        const el = itemEl(typeof it === "string" ? { e: it } : it, true);
+        el.onclick = () => {
+          if(el.classList.contains("cnt")) return;
+          el.classList.add("cnt"); cnt++;
+          lbl.textContent = "Шумориш: " + cnt;
+        };
+        box.appendChild(el);
+      });
+      const row = document.createElement("div"); row.className = "oml-ansrow";
+      const inp = document.createElement("input");
+      inp.type = "text"; inp.inputMode = "numeric"; inp.placeholder = "Чанд шуд?";
+      const ok = goBtn("Ҷавоб", () => {
+        const good = parseInt(inp.value, 10) === st.ans;
+        rec(good, "count");
+        inp.disabled = true; ok.disabled = true;
+        if(good){
+          coach("happy", rnd(GOOD), "good"); voice(rnd(VGOOD));
+          stage().appendChild(goBtn(null, next));
+        } else {
+          coach("encouraging", st.hint ? HINT + st.hint : rnd(BAD), "bad"); voice(rnd(VBAD));
+          setTimeout(() => { inp.disabled = false; ok.disabled = false; }, 700);
+        }
+      });
+      row.appendChild(inp); row.appendChild(ok);
+      stage().appendChild(box); stage().appendChild(lbl); stage().appendChild(row);
+    },
     game(st){
       coach("thinking", st.say || st.prompt || "");
       let r = 0, score = 0;

@@ -1,23 +1,35 @@
 /* Barscha voice — shared module for Академияи дониш.
-   Plays short Tajik voice lines from the APPROVED recordings.
-   NAMES value: 1 = OGG+MP3 pair exists (expression set);
-                0 = approved MP3-only recording (MP3_Final set).
+   Plays ONLY the approved final recordings (MP3_Final set).
+   NAMES maps a logical name to the approved file stem — the old
+   pitch-shifted expression files are never requested anymore.
    Gates on the existing OMAudio sound flag, never autoplays,
    never overlaps, 30s per-name cooldown, loads lazily. */
 (function(global){
   "use strict";
 
   var BASE = new URL(".", document.currentScript.src).href;
+  // logical name -> approved file stem (barscha-<stem>.mp3)
   var NAMES = {
-    // Expression set (OGG + MP3)
-    happy:1, thinking:1, encouraging:1, victory:1, reward:1, resting:1,
-    // Approved MP3_Final set — phrase-level recordings
-    hello:0, "welcome-back":0, correct:0, "well-done":0, brilliant:0,
-    "its-okay":0, "try-again":0, "mistakes-help":0, "think-carefully":0,
-    "read-task":0, "new-lesson":0, "lesson-complete":0, proud:0
+    // legacy expression names → closest approved recording
+    happy:"well-done", thinking:"think-carefully", encouraging:"its-okay",
+    victory:"victory", reward:"reward", resting:"short-break",
+    // approved MP3_Final set — phrase-level recordings
+    hello:"hello", "welcome-back":"welcome-back", introduction:"introduction",
+    correct:"correct", "well-done":"well-done", brilliant:"brilliant",
+    proud:"proud", understood:"understood", believe:"believe",
+    "its-okay":"its-okay", "try-again":"try-again", "mistakes-help":"mistakes-help",
+    "never-give-up":"never-give-up", continue:"continue", "take-your-time":"take-your-time",
+    "think-carefully":"think-carefully", "read-task":"read-task",
+    "read-explanation":"read-explanation", example:"example",
+    "new-lesson":"new-lesson", "lesson-complete":"lesson-complete",
+    "new-level":"new-level", "new-record":"new-record",
+    "next-step":"next-step", progress:"progress", today:"today",
+    "todays-progress":"todays-progress", "daily-learning":"daily-learning",
+    challenge:"challenge", "find-solution":"find-solution",
+    ready:"ready", "your-turn":"your-turn", knowledge:"knowledge",
+    goodbye:"goodbye", "see-you":"see-you", rest:"rest", "short-break":"short-break"
   };
   var COOLDOWN_MS = 30000;
-  var ext = document.createElement("audio").canPlayType('audio/ogg; codecs="vorbis"') ? "ogg" : "mp3";
   var el = null;
   var lastAt = {};
 
@@ -29,7 +41,7 @@
     lastAt[name] = now;
     el = el || new Audio();
     el.pause();
-    el.src = BASE + "barscha-" + name + "." + (NAMES[name] ? ext : "mp3");
+    el.src = BASE + "barscha-" + NAMES[name] + ".mp3";
     el.play().catch(function(){});
   }
 

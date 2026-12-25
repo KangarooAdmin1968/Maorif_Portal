@@ -102,3 +102,37 @@ body.oml {
   .oml-opts { grid-template-columns: 1fr; }
   .oml-coach { flex-direction: column; text-align: center; }
 }
+
+/* drop zones — drag or tap→tap to place objects */
+.oml-zones { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; width: 100%; max-width: 640px; }
+.oml-zone {
+  flex: 1 1 150px; min-width: 140px; border: 3px dashed var(--om-border); border-radius: 18px;
+  padding: 10px; text-align: center; background: rgba(255,255,255,.5); transition: all .15s;
+}
+.oml-zone:hover { border-color: var(--om-primary); background: rgba(191,219,254,.25); }
+.oml-zone-lbl { font-size: 16px; font-weight: 900; margin-bottom: 8px; }
+.oml-zone-in { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; min-height: 62px; }
+.oml-zone-in .oml-it { min-width: 46px; padding: 8px; pointer-events: none; }
+.oml-it.sel { border-color: var(--om-primary); box-shadow: 0 0 0 4px rgba(59,130,246,.25); animation: omlPop .25s; }
+.oml-it.dragging { z-index: 50; position: relative; box-shadow: 0 14px 24px rgba(10,40,70,.25); }
+
+/* order — arrange items into a sequence */
+.oml-order-dst {
+  min-height: 84px; width: 100%; max-width: 640px; margin-top: 6px;
+  border: 3px dashed var(--om-border); border-radius: 18px; background: rgba(255,255,255,.5);
+  padding: 10px; align-items: center;
+}
+
+/* count — tap items to mark them, then type the total */
+.oml-count .oml-it.cnt { border-color: #f59e0b; background: #fef3c7; }
+.oml-count .oml-it.cnt::after {
+  content: "✓"; position: absolute; top: 2px; right: 6px; font-size: 14px; color: #b45309; font-weight: 900;
+}
+.oml-count .oml-it { position: relative; }
+.oml-count-lbl { font-size: 17px; font-weight: 900; color: var(--om-text); }
+.oml-ansrow { display: flex; gap: 10px; width: 100%; max-width: 420px; }
+.oml-ansrow input {
+  flex: 1; border: 2px solid var(--om-border); border-radius: 15px; padding: 13px 15px;
+  font-size: 18px; font-weight: 900; font-family: inherit; text-align: center; color: var(--om-text);
+}
+.oml-ansrow input:focus { outline: none; border-color: var(--om-primary); }

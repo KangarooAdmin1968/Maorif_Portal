@@ -226,8 +226,9 @@ function vTest(root) {
     const rb = el("button", "repbtn", "🚩");
     rb.type = "button"; rb.title = "Дар ин савол хато ҳаст — гузориш фиристед";
     rb.onclick = () => {
+      const curVar = S.manifest.variants && S.manifest.variants[t.vnum - 1];
       const msg = `Хато дар Репетитор: ${S.subject.title}, ` +
-        `${S.manifest.name || v.name}, савол №${i + 1}` +
+        `${(curVar && curVar.title) || S.manifest.title || ""}, савол №${t.asked + 1}` +
         (q.ntc_num ? ` (саволи ${q.ntc_num})` : "");
       window.open(`https://wa.me/${PAY.phone.replace(/\D/g, "")}?text=` +
         encodeURIComponent(msg), "_blank");

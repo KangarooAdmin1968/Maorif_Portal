@@ -45,7 +45,8 @@ maorif_portal_fliki_scripts.docx
 debug_alloc.txt
 
 # Repetitor: raw NTC PDFs are re-downloadable artifacts, not source
-apps/repetitor/tools/_raw/
+# (moved outside apps/ so they are never inside the served web root)
+dev/repetitor/_raw/
 
 apps/repetitor/tools/_expl_batches/
 apps/repetitor/tools/_expl_out/

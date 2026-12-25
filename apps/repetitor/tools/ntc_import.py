@@ -472,7 +472,10 @@ def update_catalog(out_dir, entries):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "data"))
-    ap.add_argument("--raw", default=os.path.join(os.path.dirname(__file__), "_raw"))
+    # _raw lives outside apps/ so the ~150MB of source PDFs are never
+    # inside the web-served tree (moved 2026-12-25; previously tools/_raw).
+    ap.add_argument("--raw", default=os.path.join(
+        os.path.dirname(__file__), "..", "..", "..", "dev", "repetitor", "_raw"))
     ap.add_argument("--chunk", type=int, default=50)
     ap.add_argument("--free", type=int, default=3)
     ap.add_argument("--year", type=int, default=2026)

@@ -112,6 +112,7 @@
       nextColor: Math.floor(Math.random()*BALL_STYLES.length),
       queue: qList, balls: [], shots: [], particles: [], popups: [],
       options: [], qStart: performance.now(), roundMissed: [],
+      saidThinking: false,
       startedAt: performance.now()
     };
 
@@ -139,7 +140,10 @@
     if(!G || !G.balls.length){ $("zzTargetQ").textContent = "⏳"; return; }
     const lead = G.balls[0];
     $("zzTargetQ").textContent = `${lead.a} × ${lead.b} = ?`;
-    setBarscha("thinking"); barschaSay("thinking");
+    setBarscha("thinking");
+    // Voice only on the first question of a round — a per-question MP3
+    // fetch is pointless chatter and wasted network on slow links.
+    if(!G.saidThinking){ G.saidThinking = true; barschaSay("thinking"); }
     G.options = makeOptions(lead.a, lead.b);
     G.qStart = performance.now();
     G.options.forEach((val, idx) => {
@@ -165,9 +169,15 @@
   }
 
   const BARSCHA_DIR = "../../../../academy/brand/mascot/expressions/";
+  let curBarscha = "";
   function setBarscha(name){
+    // No-op when the same expression is already shown — refreshOptions
+    // runs on every question and re-assigning .src would re-trigger an
+    // image fetch + decode each time even though the file is unchanged.
+    if(name === curBarscha) return;
     const im = $("zzBarscha");
-    if(im) im.src = `${BARSCHA_DIR}barscha-${name}-cutout-480.webp`;
+    if(im){ im.src = `${BARSCHA_DIR}barscha-${name}-cutout-480.webp`; }
+    curBarscha = name;
   }
   function barschaSay(name){
     if(window.BarschaVoice) window.BarschaVoice.play(name);

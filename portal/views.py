@@ -7427,8 +7427,20 @@ def teacher_list(request, school_id=None):
     if not has_school_access(request.user, school):
         return redirect('dashboard')
     teachers = Teacher.objects.filter(school=school).order_by('name')
+    # One bulk fetch instead of a per-teacher query (N+1 fix). The map
+    # preserves the original semantics exactly: full_name match, and on
+    # duplicate names .first() kept whichever row the DB returned first
+    # (lowest pk under the default ordering) — dict.setdefault reproduces
+    # that by keeping the first occurrence in pk order.
+    profiles = (TeacherProfile.objects
+                .filter(school=school)
+                .select_related('user')
+                .order_by('pk'))
+    profile_by_name = {}
+    for tp0 in profiles:
+        profile_by_name.setdefault(tp0.full_name, tp0)
     for teacher in teachers:
-        tp = TeacherProfile.objects.filter(school=school, full_name=teacher.name).select_related('user').first()
+        tp = profile_by_name.get(teacher.name)
         if tp and tp.user:
             teacher.username = tp.user.username
             teacher.is_password_private = (
@@ -8871,29 +8883,41 @@ def request_deactivation(request):
     if subject_name:
         class_names = [normalize_class_name(c)
                        for c in request.POST.getlist('classes') if c.strip()]
+        # Prefetch everything the loop needs — 3 queries total instead of
+        # up to 3 per class. Deduplicated class_names avoid double work;
+        # duplicate names can't create twice anyway (an existing pending
+        # request blocks the second create), but the set is free.
+        class_names = list(dict.fromkeys(class_names))
+        cs_by_class = {}
+        for cs0 in (ClassSubject.objects
+                    .filter(school=school, class_name__in=class_names,
+                            subject=subject_name, is_active=True)
+                    .order_by('pk')):
+            cs_by_class.setdefault(cs0.class_name, cs0)
+        avail_classes = set(
+            SubjectAvailability.objects
+            .filter(subject__name=subject_name, school=school,
+                    class_name__in=class_names, is_active=True)
+            .values_list('class_name', flat=True))
+        blocked_cs_ids = set(
+            SubjectDeactivationRequest.objects
+            .filter(class_subject__in=cs_by_class.values(),
+                    status__in=['pending', 'approved'])
+            .values_list('class_subject_id', flat=True))
         made = 0
         for cn in class_names:
-            cs = ClassSubject.objects.filter(
-                school=school, class_name=cn, subject=subject_name,
-                is_active=True).first()
+            cs = cs_by_class.get(cn)
             if cs is None:
                 # Configured via availability but the ClassSubject row was
                 # never materialized — let ensure create it so the request
                 # has a concrete scope, then approve/deactivate normally.
-                active_avail = SubjectAvailability.objects.filter(
-                    subject__name=subject_name, school=school,
-                    class_name=cn, is_active=True).exists()
-                if not active_avail:
+                if cn not in avail_classes:
                     continue
                 ensure_class_subjects(school, cn)
                 cs = ClassSubject.objects.filter(
                     school=school, class_name=cn, subject=subject_name,
                     is_active=True).first()
-            if cs is None:
-                continue
-            if SubjectDeactivationRequest.objects.filter(
-                    class_subject=cs,
-                    status__in=['pending', 'approved']).exists():
+            if cs is None or cs.id in blocked_cs_ids:
                 continue
             SubjectDeactivationRequest.objects.create(
                 class_subject=cs, requested_by=request.user,
@@ -9093,20 +9117,40 @@ def _get_monitoring_stats():
         [s for s in School.objects.all() if is_academic_school(s)],
         key=_school_sort_key
     )
+    # Grouped queries instead of 4 per school (N+1 fix): one User lookup
+    # for every zavuch_<num> username plus three school-grouped counts.
+    # Semantics preserved — .first() picks the lowest pk on duplicate
+    # usernames, which can't occur in practice but is reproduced anyway.
+    school_nums = {s.id: get_school_number(s) for s in schools}
+    zavuch_users = {}
+    for u in (User.objects
+              .filter(username__in=[f'zavuch_{n}' for n in school_nums.values()])
+              .order_by('pk')):
+        zavuch_users.setdefault(u.username, u)
+    class_counts = {
+        row['school']: row['c'] for row in
+        Student.objects.values('school').annotate(c=Count('class_name', distinct=True))
+    }
+    teacher_counts = {
+        row['school']: row['c'] for row in
+        Teacher.objects.values('school').annotate(c=Count('id'))
+    }
+    student_counts = {
+        row['school']: row['c'] for row in
+        Student.objects.values('school').annotate(c=Count('id'))
+    }
     stats = []
     for school in schools:
-        school_num = get_school_number(school)
-        zavuch_username = f'zavuch_{school_num}'
-        zavuch_user = User.objects.filter(username=zavuch_username).first()
-        logged_in = bool(zavuch_user and zavuch_user.last_login)
+        zavuch_username = f'zavuch_{school_nums[school.id]}'
+        zavuch_user = zavuch_users.get(zavuch_username)
         stats.append({
             'school': school,
             'zavuch_username': zavuch_username,
             'zavuch_user': zavuch_user,
-            'logged_in': logged_in,
-            'class_count': Student.objects.filter(school=school).values('class_name').distinct().count(),
-            'teacher_count': Teacher.objects.filter(school=school).count(),
-            'student_count': Student.objects.filter(school=school).count(),
+            'logged_in': bool(zavuch_user and zavuch_user.last_login),
+            'class_count': class_counts.get(school.id, 0),
+            'teacher_count': teacher_counts.get(school.id, 0),
+            'student_count': student_counts.get(school.id, 0),
         })
     return stats
 

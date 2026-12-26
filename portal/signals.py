@@ -16,7 +16,7 @@ from django.utils import timezone
 
 from .models import (
     Assessment, ClassSubject, DailyActivity, Grade, QuarterGrade, School,
-    Student,
+    Student, StudentMovement,
 )
 
 logger = logging.getLogger(__name__)
@@ -166,8 +166,11 @@ def _restamp_ranking_dirty():
 # recalculate_quarter_grades_bulk, whose bulk_create/bulk_update/delete
 # bypass model signals — without Assessment here, a control-assessment
 # edit would change ranking inputs with no cache invalidation at all.
+# StudentMovement: arrival/departure dates drive enrollment_shares —
+# a corrected movement date must refresh readiness/norm denominators
+# now, not after the 60s TTL.
 for _model in (Grade, QuarterGrade, Assessment, Student, School,
-               ClassSubject):
+               ClassSubject, StudentMovement):
     post_save.connect(invalidate_ranking_caches, sender=_model)
     post_delete.connect(invalidate_ranking_caches, sender=_model)
 del _model

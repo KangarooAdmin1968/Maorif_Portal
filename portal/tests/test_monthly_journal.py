@@ -657,7 +657,10 @@ class MonthlyJournalQueryTests(GoldenBase):
     a regression to the duplicated pattern.
     """
 
-    QUERY_BOUND = 21
+    # 21 legacy + 1 for the enrollment_shares StudentMovement lookup
+    # (proportional norms for mid-quarter enrollees) — a fixed +1, never
+    # per student.
+    QUERY_BOUND = 22
 
     def setUp(self):
         super().setUp()

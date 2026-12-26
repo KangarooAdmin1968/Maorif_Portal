@@ -9,6 +9,7 @@ Subject keys are stored in normalized uppercase form (matching
 ``portal.models.normalize_subject`` output). Grade-level keys match the
 leading numeric part of a normalized class name ("7-А" -> "7").
 """
+import math
 import re
 
 from .models import normalize_subject
@@ -227,6 +228,20 @@ def group_min_norm(group, class_subject):
     if normalize_subject(class_subject.subject) in UNGRADED_SUBJECTS:
         return 0
     return quarter_minimum_grades(group_weekly_hours(group, class_subject))
+
+
+def proportional_min_norm(norm, share):
+    """Per-student quarter minimum scaled by official enrollment share.
+
+    ``share`` comes from movements.enrollment_shares (enrolled school
+    days / quarter school days). share == 1 keeps the full norm
+    bit-identical; share <= 0 means not enrolled this quarter (callers
+    exclude such students, same rule as expected_student_ids); every
+    enrolled student owes at least one grade.
+    """
+    if not norm or share <= 0:
+        return 0
+    return max(1, math.ceil(norm * share - 1e-9))
 
 
 def class_norms(class_name):

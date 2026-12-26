@@ -403,6 +403,13 @@ def collect_norm_tree(school, today=None):
 
     exempt_map = active_exemption_map(s.id for s in students)
 
+    # Official enrollment shares (Омад-рафт) — mid-quarter enrollees pace
+    # against their own presence window, one batch query for the school.
+    from .movements import enrollment_shares
+    shares = enrollment_shares(
+        [school.id], q_start, q_end, today=today,
+        student_ids=[s.id for s in students])
+
     # One quarter-wide query — the same pool _journal_norm_status reads
     # per class-subject — bucketed by subject. Scored rows feed the real
     # grade counts; attendance '+'/'-' rows feed the "Иштирок накардан
@@ -440,7 +447,7 @@ def collect_norm_tree(school, today=None):
         pace = norm_pace_context(
             cs.class_name, cs.subject, cs, cs_students,
             today, exempt_map, per_subject.get(subj, {}),
-            abs_subject.get(subj, {}))
+            abs_subject.get(subj, {}), shares=shares)
         # Detail rows list only the students a завуч acts on — сурх,
         # хокистарӣ (баҳогузорӣ нашудааст), зард and кабуд. Students on
         # pace surface through the «Иҷро: n» chip, which keeps the page

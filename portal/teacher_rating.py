@@ -24,7 +24,8 @@ from types import SimpleNamespace
 
 from django.db.models import Q
 
-from .curriculum_hours import group_min_norm, quarter_min_norm
+from .curriculum_hours import (
+    group_min_norm, proportional_min_norm, quarter_min_norm)
 from .exemptions import exempt_student_ids
 from .models import (Grade, Student, SubjectGroupMembership,
                      TeacherProfile)
@@ -134,8 +135,14 @@ def _subject_grade_pools(students, q_start, q_end):
     return pools
 
 
-def _school_entries(school, q_start, q_end, progress, today):
-    """Teacher entries for one school — see module docstring."""
+def _school_entries(school, q_start, q_end, progress, today, shares=None):
+    """Teacher entries for one school — see module docstring.
+
+    ``shares`` — the enrollment_shares map {sid: (share, progress)} for
+    the school's students. A mid-quarter enrollee's requirement is the
+    proportional norm paced over their own presence window; share <= 0
+    students were not enrolled this quarter and leave the denominator.
+    """
     from .quarter_close import _graded_class_subjects
 
     class_subjects = _graded_class_subjects(school)
@@ -154,30 +161,38 @@ def _school_entries(school, q_start, q_end, progress, today):
     profiles = {p.id: p for p in owners.values() if p}
     profiles.update(group_profiles)
 
+    share_map = shares or {}
     accs = {}      # tp_id -> {'met': n, 'total': n, 'subjects': {...}}
     for cs in class_subjects:
         norm = quarter_min_norm(cs.class_name, cs.subject, cs)
         if norm <= 0:
             continue
-        planned = math.ceil(norm * progress - 1e-9)
         counts, absences = pools.get(normalize_subject(cs.subject), ({}, {}))
         cs_members = members.get(cs.id, {})
-        group_plans = {
-            g.id: math.ceil(group_min_norm(g, cs) * progress - 1e-9)
+        group_norms = {
+            g.id: group_min_norm(g, cs)
             for g in set(cs_members.values())}
         label = f'{normalize_class_name(cs.class_name)} — {cs.subject}'
         for st in roster.get(normalize_class_name(cs.class_name), []):
             if st.id in exempt:
                 continue
+            share_s, progress_s = share_map.get(st.id, (1.0, progress))
+            if share_s <= 0:
+                continue   # not enrolled this quarter
             grp = cs_members.get(st.id)
-            if grp is not None and grp.teacher_id in group_profiles:
+            in_group = grp is not None and grp.teacher_id in group_profiles
+            base = group_norms[grp.id] if in_group else norm
+            # Proportional requirement paced over the student's own
+            # presence window — for share == 1.0 this is exactly the old
+            # ceil(norm * progress).
+            required = math.ceil(
+                proportional_min_norm(base, share_s) * progress_s - 1e-9)
+            if in_group:
                 owner = grp.teacher_id
-                required = group_plans[grp.id]
                 slabel = f'{label} ({grp.label})'
             else:
                 profile = owners.get(cs.id)
                 owner = profile.id if profile else None
-                required = planned
                 slabel = label
             if owner is None or required <= 0:
                 continue
@@ -242,12 +257,16 @@ def collect_teacher_norm_ratings(schools, today=None):
     today = today or datetime.date.today()
     q_start, q_end = _current_quarter_bounds(today)
     progress = _quarter_progress(today)
+    from .movements import enrollment_shares
+    share_map = enrollment_shares(
+        [s.id for s in schools], q_start, q_end, today=today)
 
     teachers = {}
     school_order = {}
     district_entries = []
     for school in schools:
-        entries = _school_entries(school, q_start, q_end, progress, today)
+        entries = _school_entries(school, q_start, q_end, progress, today,
+                                  shares=share_map)
         ordered = _competition_ranks(entries)
         ids = []
         for e in ordered:

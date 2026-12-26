@@ -33,7 +33,8 @@ import datetime
 import math
 
 from .curriculum_hours import (
-    quarter_min_norm, weekly_hours, group_weekly_hours, group_min_norm)
+    quarter_min_norm, weekly_hours, group_weekly_hours, group_min_norm,
+    proportional_min_norm)
 
 PACE_EXEMPT = 'exempt'
 PACE_MET = 'met'
@@ -148,7 +149,8 @@ def _tip_text(status, norm, planned, actual, needed, reason, missed=0):
 
 
 def norm_pace_context(class_name, subject, class_subject, students, today,
-                      exemption_map, per_student, absences=None, group=None):
+                      exemption_map, per_student, absences=None, group=None,
+                      shares=None):
     """Pace payload for one journal: per-student records + the lists.
 
     ``per_student`` is the scored-row count map and ``absences`` the
@@ -156,11 +158,17 @@ def norm_pace_context(class_name, subject, class_subject, students, today,
     _journal_norm_status — this function adds pure arithmetic only,
     no SQL.
 
+    ``shares`` — the enrollment_shares map {sid: (share, progress)}.
+    A mid-quarter enrollee's requirement and to-date plan scale to their
+    official presence window (per-student norm = ceil(norm × share),
+    min 1); a share <= 0 student was not enrolled this quarter and gets
+    no indicator. share == 1.0 reproduces the full-norm math exactly.
+
     Color rules (approved):
         exempt   — sid in exemption_map
         ungraded — actual == 0 (never met, however many missed units)
         met      — actual + missed >= planned
-        behind   — needed (norm - effective) <= opportunities
+        behind   — needed (required - effective) <= opportunities
         critical — everything else
     """
     from .views import _current_quarter_bounds  # local import avoids cycles
@@ -187,15 +195,21 @@ def norm_pace_context(class_name, subject, class_subject, students, today,
     # recoverability check, never rendered as an exact lesson count.
     opportunities = float(hours) * school_days_left(today, q_end) / 6.0
 
+    share_map = shares or {}
     by_id = {}
     lists = {'ungraded': [], 'behind': [], 'met': [], 'exempt': []}
     for s in students:
         ex = exemption_map.get(s.id)
+        share_s, progress_s = share_map.get(s.id, (1.0, progress))
+        required = proportional_min_norm(norm, share_s)
+        planned_s = required * progress_s
+        planned_int_s = math.ceil(planned_s - 1e-9)
         actual = per_student.get(s.id, 0)
         missed = absences.get(s.id, 0) if absences else 0
         effective = actual + missed
-        if norm <= 0 and ex is None:
-            # Un-graded subject — no indicator at all.
+        if required <= 0 and ex is None:
+            # Un-graded subject or not enrolled this quarter — no
+            # indicator at all.
             by_id[s.id] = {
                 'student': s, 'status': PACE_UNRATED, 'dot': False,
                 'actual': actual, 'norm': 0, 'planned': 0, 'needed': 0,
@@ -210,20 +224,20 @@ def norm_pace_context(class_name, subject, class_subject, students, today,
             # Hard rule: no real grade -> never met, however many
             # missed-lesson units exist.
             status = PACE_UNGRADED
-        elif effective >= planned:
+        elif effective >= planned_s:
             status = PACE_MET
-        elif max(0, norm - effective) <= opportunities:
+        elif max(0, required - effective) <= opportunities:
             status = PACE_BEHIND
         else:
             status = PACE_CRITICAL
-        needed = max(0, norm - effective)
+        needed = max(0, required - effective)
         reason = ex.get_reason_display() if ex is not None else ''
         rec = {
             'student': s, 'status': status, 'dot': True,
-            'actual': actual, 'norm': norm, 'planned': planned_int,
+            'actual': actual, 'norm': required, 'planned': planned_int_s,
             'needed': needed, 'weekly_hours': hours,
-            'tip': _tip_text(status, norm, planned_int, actual, needed,
-                             reason, missed),
+            'tip': _tip_text(status, required, planned_int_s, actual,
+                             needed, reason, missed),
             'status_title': STATUS_TITLES[status],
             'note': _STATUS_NOTES.get(status, ''),
             'reason': reason,

@@ -49,6 +49,7 @@ from .curriculum_hours import (
     MIN_GRADES_BANDS, MAX_WEEKLY_HOURS, UNGRADED_SUBJECTS,
     weekly_hours, quarter_min_norm, disp_hours,
     group_weekly_hours, group_min_norm, is_graded_subject,
+    proportional_min_norm,
 )
 from .tabel import (
     BAND_KEYS, MONTH_NAMES_TJ,
@@ -277,7 +278,7 @@ def _absence_credit(slots):
 
 
 def _journal_norm_status(class_name, subject, class_subject, students, today,
-                         exempt_ids=None, group=None):
+                         exempt_ids=None, group=None, shares=None):
     """Journal status payload for one School + Class + Subject context.
 
     Counts only ACADEMIC rows (score__isnull=False — the same pool every
@@ -298,6 +299,11 @@ def _journal_norm_status(class_name, subject, class_subject, students, today,
     ``group`` (the regular teacher's TeachingGroup on this CS) shifts the
     norm to that group's own weekly hours — used by таҳсил дар хона
     journals whose explicit «Соат дар як ҳафта» differs from the class's.
+
+    ``shares`` is the enrollment_shares map {sid: (share, progress)} —
+    each student's requirement is proportional_min_norm(norm, share);
+    a share <= 0 student was not enrolled this quarter and leaves the
+    denominator entirely (same rule expected_student_ids applies).
     """
     q_start, q_end = _current_quarter_bounds(today)
     norm = (
@@ -307,6 +313,17 @@ def _journal_norm_status(class_name, subject, class_subject, students, today,
     )
     student_ids = [s.id for s in students]
     exempt = set(exempt_ids or ()) & set(student_ids)
+    share_map = shares or {}
+    # Per-student requirement: proportional for mid-quarter enrollees,
+    # bit-identical to `norm` for share == 1.0 students.
+    required_map = {}
+    for sid in student_ids:
+        if sid in exempt:
+            continue
+        share = share_map.get(sid, (1.0,))[0]
+        if share <= 0:
+            continue  # not enrolled this quarter — out of the denominator
+        required_map[sid] = proportional_min_norm(norm, share)
     # One quarter-scoped query feeds both pools: scored rows count real
     # grades; attendance rows feed the missed-lesson credit map.
     quarter_rows = list(Grade.objects.filter(
@@ -320,20 +337,22 @@ def _journal_norm_status(class_name, subject, class_subject, students, today,
         per_student[g.student_id] += 1
     absences = absence_counts(quarter_rows)
     done = sum(per_student.values())
-    met = sum(1 for sid in student_ids
-              if sid not in exempt and per_student.get(sid, 0) > 0
-              and per_student[sid] + absences.get(sid, 0) >= norm)
-    graded = len(student_ids) - len(exempt)
-    required = norm * graded
+    met = sum(1 for sid, req in required_map.items()
+              if per_student.get(sid, 0) > 0
+              and per_student[sid] + absences.get(sid, 0) >= req)
+    graded = len(required_map)
+    required = sum(required_map.values())
     # Aggregate credit: each student's missed lessons top their real
-    # count up to the norm — never beyond it and never for grade-less
-    # students, so every student enters the total exactly once and the
-    # fulfillment percentage cannot be inflated. The student total is
-    # additionally capped AT the norm: marks beyond it can never cover
-    # a classmate who has none (Иҷрои меъёр counts ungraded students).
+    # count up to their requirement — never beyond it and never for
+    # grade-less students, so every student enters the total exactly once
+    # and the fulfillment percentage cannot be inflated. The student
+    # total is additionally capped AT their requirement: marks beyond it
+    # can never cover a classmate who has none (Иҷрои меъёр counts
+    # ungraded students).
     done_eff = sum(
-        min(actual + min(absences.get(sid, 0), max(0, norm - actual)),
-            norm)
+        min(actual + min(absences.get(sid, 0),
+                         max(0, required_map.get(sid, norm) - actual)),
+            required_map.get(sid, norm))
         for sid, actual in per_student.items() if actual > 0)
     return {
         'done': done,
@@ -4637,14 +4656,20 @@ def grade_entry(request, school_id, class_name, subject):
     # The teacher's own group (таҳсил дар хона гуруҳи included) shifts the
     # journal norm to that group's weekly hours when they differ —
     # `journal_group` was resolved above with the student roster.
+    from .movements import enrollment_shares
+    q_start, q_end = _current_quarter_bounds(today)
+    shares = enrollment_shares(
+        [school.id], q_start, q_end, today=today,
+        student_ids=[s.id for s in students])
     journal = _journal_norm_status(
         class_name, subject, class_subject, students,
-        today, exempt_ids=set(exemption_map), group=journal_group)
+        today, exempt_ids=set(exemption_map), group=journal_group,
+        shares=shares)
     from .norm_pace import norm_pace_context
     pace = norm_pace_context(
         class_name, subject, class_subject, students,
         today, exemption_map, journal['per_student'],
-        journal['absences'], group=journal_group)
+        journal['absences'], group=journal_group, shares=shares)
     for s in students:
         s.pace = pace['by_id'].get(s.id)
     with rankings_read_only():
@@ -4966,14 +4991,20 @@ def monthly_journal(request, school_id, class_name, subject):
         ]
         table_rows.append({'student': s, 'cells': row_cells})
 
+    from .movements import enrollment_shares
+    q_start, q_end = _current_quarter_bounds(today)
+    shares = enrollment_shares(
+        [school.id], q_start, q_end, today=today,
+        student_ids=[s.id for s in students])
     journal = _journal_norm_status(
         class_name, subject, class_subject, students,
-        today, exempt_ids=set(exemption_map), group=teacher_group)
+        today, exempt_ids=set(exemption_map), group=teacher_group,
+        shares=shares)
     from .norm_pace import norm_pace_context
     pace = norm_pace_context(
         class_name, subject, class_subject, students,
         today, exemption_map, journal['per_student'],
-        journal['absences'], group=teacher_group)
+        journal['absences'], group=teacher_group, shares=shares)
     for s in students:
         s.pace = pace['by_id'].get(s.id)
 
@@ -6090,13 +6121,18 @@ def import_excel(request, class_name=None, school_id=None):
                 was_archived = (Student.all_objects
                                 .filter(id=student_id, is_archived=True)
                                 .exists())
-                student, _ = Student.all_objects.update_or_create(
+                student, created = Student.all_objects.update_or_create(
                     id=student_id,
                     defaults={'full_name': full_name, 'class_name': c_name,
                               'school': school, 'is_archived': False,
                               'archived_at': None}
                 )
-                if was_archived:
+                # Омад record: for a brand-new roster row the import day
+                # IS the official arrival — the same instant add_student
+                # stamps. was_archived keeps the reactivation row. An
+                # existing active student gets nothing, so re-importing
+                # the same file can never duplicate an arrival.
+                if created or was_archived:
                     StudentMovement.objects.create(
                         school=school, student=student,
                         student_name=full_name, class_name=c_name,
@@ -9408,9 +9444,21 @@ def _compute_school_readiness_payload(schools, gpa_map,
         sid for ids in class_student_ids.values() for sid in ids))
     for key in class_student_ids:
         class_student_ids[key] -= exempt_ids
-    class_student_counts = {
-        key: len(ids) for key, ids in class_student_ids.items()
-    }
+    # Official enrollment shares (Омад-рафт): a mid-quarter enrollee's
+    # quarterly requirement scales to their presence window; a student
+    # whose spans sit entirely outside this quarter leaves the
+    # denominators — the same rule expected_student_ids applies to the
+    # ungraded/АЧЧ reports. One batch query for all schools.
+    from .movements import enrollment_shares
+    enroll_shares = enrollment_shares(
+        school_ids, q_start, q_end,
+        student_ids={sid for ids in class_student_ids.values()
+                     for sid in ids})
+    for key in list(class_student_ids):
+        class_student_ids[key] = {
+            sid for sid in class_student_ids[key]
+            if enroll_shares.get(sid, (1.0,))[0] > 0
+        }
     # Group attribution maps. Grade has no teacher FK, so attribution is
     # derived: Grade.lesson.group wins when set (concrete teaching event);
     # legacy lesson-less / group-less rows fall back to the student's
@@ -9435,7 +9483,10 @@ def _compute_school_readiness_payload(schools, gpa_map,
     # home students stay (they ARE the home journal's roster).
     non_home_exempt = exempt_ids - home_ids
     for key in group_members:
-        group_members[key] -= non_home_exempt
+        group_members[key] = {
+            sid for sid in group_members[key] - non_home_exempt
+            if enroll_shares.get(sid, (1.0,))[0] > 0
+        }
 
     # Per-student current-quarter rows keyed by the student's own
     # school+class+subject: one canonical pass feeds the raw pair totals,
@@ -9540,13 +9591,18 @@ def _compute_school_readiness_payload(schools, gpa_map,
         norm_grades_done = 0
         teacher_pairs = defaultdict(list)
         for cs in school_cs.get(school.id, []):
-            n_students = class_student_counts.get((school.id, cs.class_name), 0)
+            members = class_student_ids.get((school.id, cs.class_name), ())
             # Un-graded subjects (e.g. СОАТИ ТАРБИЯВӢ) must not inflate the norm.
             min_norm = quarter_min_norm(cs.class_name, cs.subject, cs)
             if min_norm:
-                expected_min += min_norm * n_students
+                # Per-student requirement: proportional for mid-quarter
+                # enrollees, full min_norm for share == 1.
+                req_caps = {sid: proportional_min_norm(
+                    min_norm, enroll_shares.get(sid, (1.0,))[0])
+                    for sid in members}
+                expected_min += sum(req_caps.values())
                 # Per-student capped total: a student counts at most
-                # min_norm, so marks beyond the norm can never cover a
+                # their requirement, so marks beyond it can never cover a
                 # classmate left without a single mark (the Бебаҳо list).
                 # Same rule the journal's done_eff applies.
                 pkey = (school.id, cs.class_name, cs.subject)
@@ -9555,7 +9611,8 @@ def _compute_school_readiness_payload(schools, gpa_map,
                 norm_grades_done += sum(
                     min(actual + min(
                         _absence_credit(slots_map.get(sid)),
-                        max(0, min_norm - actual)), min_norm)
+                        max(0, req_caps.get(sid, min_norm) - actual)),
+                        req_caps.get(sid, min_norm))
                     for sid, actual in per_student.items()
                     if actual > 0)
             cs_groups = canonical_by_cs.get(cs.id)
@@ -9616,29 +9673,35 @@ def _compute_school_readiness_payload(schools, gpa_map,
                     # Academic rows only: attendance-only marks, conduct-only
                     # and sticker-only rows never satisfy the grading norm.
                     scored = sum(per_student.values())
+                    # Per-student requirement (proportional for mid-quarter
+                    # enrollees); members were already share-filtered above.
+                    req_caps = {sid: proportional_min_norm(
+                        min_norm, enroll_shares.get(sid, (1.0,))[0])
+                        for sid in member_ids}
                     # Same effective count as the journal's done_eff:
                     # real scores plus each student's absence credit,
-                    # the total capped AT the norm — keeps the report's
-                    # fulfillment equal to what the journal page shows,
-                    # and ungraded students can never be covered by
+                    # the total capped AT their requirement — keeps the
+                    # report's fulfillment equal to what the journal page
+                    # shows, and ungraded students can never be covered by
                     # over-entered marks for classmates.
                     norm_done += sum(
                         min(actual + min(
                             _absence_credit(slots_map.get(sid)),
-                            max(0, min_norm - actual)), min_norm)
+                            max(0, req_caps.get(sid, min_norm) - actual)),
+                            req_caps.get(sid, min_norm))
                         for sid, actual in per_student.items()
                         if actual > 0)
-                    min_grades += min_norm * n_students
+                    min_grades += sum(req_caps.values())
                     # Journal status is per ClassSubject (per group on
                     # grouped subjects): Пурра only when EVERY relevant
-                    # student reached the FULL-quarter norm — a raw class
-                    # total cannot hide students below the norm, and the
+                    # student reached their quarter requirement — a raw
+                    # class total cannot hide students below it, and the
                     # elapsed share is never consulted.
                     met = sum(
                         1 for sid in member_ids
                         if per_student.get(sid, 0) > 0
                         and per_student[sid]
-                        + _absence_credit(slots_map.get(sid)) >= min_norm
+                        + _absence_credit(slots_map.get(sid)) >= req_caps[sid]
                     )
                     journal.append({
                         'class_name': cs.class_name,

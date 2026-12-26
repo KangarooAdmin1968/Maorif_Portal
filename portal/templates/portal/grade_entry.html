@@ -164,7 +164,7 @@ tr.drow-active > td:nth-child(1), tr.drow-active > td:nth-child(2) { background:
   <div id="assessment-form" class="assessment-form">
     <input type="hidden" id="af-id">
     <label for="af-worktype">Навъи кор:</label>
-    <select id="af-worktype">
+    <select id="af-worktype" onchange="afWorktypeChanged()">
       <option value="">— оддӣ —</option>
       {% for code, label in work_type_choices %}
       <option value="{{ code }}">{{ label }}</option>
@@ -883,7 +883,16 @@ function toggleAssessmentForm(show, assessment) {
   document.getElementById('af-title').value = assessment ? (assessment.title || '') : '';
   document.getElementById('af-number').value = assessment ? (assessment.number || '') : '';
   document.getElementById('af-ajm').checked = assessment ? !!assessment.is_ajm : false;
+  afWorktypeChanged();
   form.style.display = 'flex';
+}
+// «Арзёбии ҷамъбастӣ» is always an АҶМ assessment — pin the box so the
+// teacher sees what the server will save (is_ajm is forced server-side).
+function afWorktypeChanged() {
+  const ajm = document.getElementById('af-ajm');
+  const summative = document.getElementById('af-worktype').value === 'summative';
+  if (summative) ajm.checked = true;
+  ajm.disabled = summative;
 }
 function editSelectedAssessment() { toggleAssessmentForm(true, findAssessment(currentAssessmentId)); }
 function quickSetWorkType() {

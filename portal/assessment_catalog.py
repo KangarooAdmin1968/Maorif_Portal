@@ -226,6 +226,22 @@ WORK_TYPES = {
         'verified': False,
         'source': 'project-default',
     },
+    'summative': {
+        # «Арзёбии ҷамъбастӣ» — the quarterly summative work. Semantically
+        # it IS the АҶМ pool: assessment_save pins is_ajm=True for this
+        # type so it feeds the (АТ + АҶМ)/2 quarter formula exactly like a
+        # manually flagged АҶМ assessment.
+        'label': 'Арзёбии ҷамъбастӣ',
+        'semantics': SEMANTIC_SINGLE,
+        'journal_values': 1,
+        'slash_allowed': False,
+        'max_components': 1,
+        'points_allowed': False,
+        'default_purpose': PURPOSE_SUMMATIVE,
+        'period_contribution': True,
+        'verified': False,
+        'source': 'project-default — pinned to the АҶМ pool',
+    },
     'other': {
         # Flexible escape hatch: keeps the Phase 2/3 mean behavior for
         # works not yet in the catalog.

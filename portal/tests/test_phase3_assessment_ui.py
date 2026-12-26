@@ -174,6 +174,36 @@ class AssessmentSaveTests(GoldenBase):
         a.refresh_from_db()
         self.assertEqual((a.title, a.number, a.is_ajm), ('Нав', 2, True))
 
+    def test_summative_work_type_pins_ajm(self):
+        # «Арзёбии ҷамъбастӣ» belongs to the АҶМ pool by definition — the
+        # flag is pinned server-side even when the form posts is_ajm=0.
+        resp = post_assessment(self.client, self.cs_a,
+                               extra={'work_type': 'summative'})
+        self.assertTrue(resp.json()['success'])
+        a = Assessment.objects.get(class_subject=self.cs_a)
+        self.assertEqual(a.work_type, 'summative')
+        self.assertTrue(a.is_ajm)
+        label = resp.json()['assessment']['label']
+        self.assertIn('Арзёбии ҷамъбастӣ', label)
+        self.assertIn('АҶМ', label)
+
+    def test_edit_to_summative_pins_ajm(self):
+        a = make_control(self.cs_a, number=1)
+        resp = post_assessment(self.client, self.cs_a, assessment=a,
+                               extra={'work_type': 'summative'})
+        self.assertTrue(resp.json()['success'])
+        a.refresh_from_db()
+        self.assertEqual(a.work_type, 'summative')
+        self.assertTrue(a.is_ajm)
+
+    def test_summative_work_type_in_choices(self):
+        from portal.assessment_catalog import get_work_type, work_type_choices
+        self.assertIn(('summative', 'Арзёбии ҷамъбастӣ'), work_type_choices())
+        cfg = get_work_type('summative')
+        self.assertEqual(cfg['semantics'], 'single')
+        self.assertEqual(cfg['default_purpose'], 'summative')
+        self.assertTrue(cfg['period_contribution'])
+
     def test_edit_preserves_original_date_and_quarter(self):
         # Regression: the UI always posts the viewed journal date; editing
         # must not silently move the assessment to that date/quarter.

@@ -6467,6 +6467,11 @@ def assessment_save(request):
             return JsonResponse({'success': False, 'message': 'Мақсади нодуруст.'}, status=200)
         if work_type_in and get_work_type(work_type_in) is None:
             return JsonResponse({'success': False, 'message': 'Навъи кори нодуруст.'}, status=200)
+        # «Арзёбии ҷамъбастӣ» IS the АҶМ pool by definition — pin the flag
+        # regardless of what the form posted so the work feeds the
+        # (АТ + АҶМ)/2 quarter formula.
+        if work_type_in == 'summative':
+            is_ajm = True
         if scope_in and scope_in not in SUMMATIVE_SCOPES:
             return JsonResponse({'success': False, 'message': 'Доираи нодуруст.'}, status=200)
 

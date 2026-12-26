@@ -3792,6 +3792,9 @@ def add_student(request, school_id, class_name):
     if not is_academic_school(school) or not has_school_access(request.user, school):
         return redirect('dashboard')
     class_name = normalize_class_name(class_name)
+    if not CLASS_NAME_RE.match(class_name):
+        messages.error(request, 'Лутфан, номи синфро дуруст ворид намоед (масалан: 1-В ёки 10-А).')
+        return redirect('class_list', school_id=school.id)
     full_name = request.POST.get('full_name', '').strip()
     if not full_name:
         messages.error(request, 'Номи хонанда ворид карда шавад.')
@@ -6080,6 +6083,8 @@ def import_excel(request, class_name=None, school_id=None):
                         continue
                     c_name = target_class
     
+                if not CLASS_NAME_RE.match(c_name):
+                    continue
                 student_id = f"{school.name}__{c_name}__{full_name}"
                 was_archived = (Student.all_objects
                                 .filter(id=student_id, is_archived=True)

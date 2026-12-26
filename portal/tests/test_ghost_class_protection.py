@@ -186,6 +186,65 @@ class ClassDetailGhostTests(GoldenBase):
                 subject='ФАНИ РЕЕСТРӢ', is_active=True).exists())
 
 
+class LatinLetterClassNameTests(GoldenBase):
+    """Regression for the '6-E' production bug: class names typed with a
+    Latin E (and other lookalikes) bypassed validation through
+    add_student/import_excel, stored Latin rows, and then edit_student /
+    transfer_class rejected the class forever — edits silently failed.
+
+    Fixes under test:
+    - ``normalize_class_name`` maps every Latin lookalike letter onto the
+      identical Cyrillic one, so input converges to canonical names.
+    - ``add_student`` validates the normalized name against CLASS_NAME_RE.
+    """
+
+    def test_latin_e_normalizes_to_cyrillic(self):
+        self.assertEqual(normalize_class_name('6-E'), '6-Е')
+        self.assertEqual(normalize_class_name('6-e'), '6-Е')
+
+    def test_all_latin_lookalikes_normalize(self):
+        for lat, cyr in [('6-A', '6-А'), ('6-B', '6-Б'), ('6-E', '6-Е'),
+                         ('6-H', '6-Н'), ('6-M', '6-М'), ('6-O', '6-О'),
+                         ('6-P', '6-Р'), ('6-T', '6-Т'), ('6-X', '6-Х')]:
+            self.assertEqual(normalize_class_name(lat), cyr, lat)
+
+    def test_add_student_via_latin_url_lands_in_cyrillic_class(self):
+        self.client.force_login(self.principal_a)
+        r = self.client.post(
+            reverse('add_student', args=[self.school_a.id, '6-E']),
+            {'full_name': 'Абдуқодирова Наргиза', 'gender': 'F'})
+        self.assertEqual(r.status_code, 302)
+        st = Student.objects.get(
+            school=self.school_a, full_name='Абдуқодирова Наргиза')
+        self.assertEqual(st.class_name, '6-Е')
+
+    def test_add_student_rejects_invalid_class_name(self):
+        self.client.force_login(self.principal_a)
+        r = self.client.post(
+            reverse('add_student', args=[self.school_a.id, 'JUNK-CLASS']),
+            {'full_name': 'Test Student'})
+        self.assertEqual(r.status_code, 302)
+        self.assertFalse(Student.objects.filter(
+            school=self.school_a, full_name='Test Student').exists())
+
+    def test_edit_student_works_in_canonical_class(self):
+        """End-to-end: the exact zavuch scenario — rename + gender fix —
+        succeeds once the class name is canonical Cyrillic."""
+        st = make_student(self.school_a, '6-Е', 'Абдуқодиров Наргиза',
+                          gender='M')
+        self.client.force_login(self.zavuch_a)
+        r = self.client.post(
+            reverse('edit_student', args=[self.school_a.id, '6-Е']),
+            {'student_id': st.id, 'full_name': 'Абдуқодирова Наргиза',
+             'gender': 'F', 'class_name': '6-Е'})
+        self.assertEqual(r.status_code, 302)
+        new_id = f"{self.school_a.name}__6-Е__Абдуқодирова Наргиза"
+        st = Student.objects.get(pk=new_id)
+        self.assertEqual(st.full_name, 'Абдуқодирова Наргиза')
+        self.assertEqual(st.gender, 'F')
+        self.assertEqual(st.class_name, '6-Е')
+
+
 class GhostMergeInListingsTests(GoldenBase):
     """Stored ghost rows (legacy data) merge onto the canonical class in
     listings — no duplicate chips/rows even before data cleanup."""

@@ -54,7 +54,13 @@ def normalize_class_name(raw):
     if match:
         num = match.group(1)
         let = match.group(2)
-        trans = {'A': 'А', 'B': 'Б', 'C': 'В', 'K': 'К'}
+        # Latin lookalikes -> the visually identical Cyrillic letter. Kept
+        # deliberately complete: any Latin letter that passes the regex above
+        # (A-Z) must land on a Cyrillic class letter, otherwise _validate_class_name
+        # later rejects the stored name and edit/transfer flows fail silently.
+        trans = {'A': 'А', 'B': 'Б', 'C': 'В', 'E': 'Е', 'H': 'Н',
+                 'K': 'К', 'M': 'М', 'O': 'О', 'P': 'Р', 'T': 'Т',
+                 'X': 'Х'}
         let = trans.get(let, let)
         return f"{num}-{let}"
     return raw

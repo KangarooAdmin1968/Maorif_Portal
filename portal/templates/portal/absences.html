@@ -88,6 +88,16 @@
     <a href="{% url 'school_documents' %}" class="btn">Ҳуҷҷатнигорӣ</a>
 </div>
 
+{% if school and class_name %}
+<div class="cr-toolbar no-print" style="margin-top:-.4rem;">
+    <span class="btn" style="cursor:default;">📊 Ҳисоботи синф:</span>
+    {% for p, plabel in class_report_periods %}
+    <a class="btn" style="font-size:.8rem; padding:.3rem .55rem;"
+       href="{% url 'class_report_export' %}?school_id={{ school.id }}&amp;class_name={{ class_name|urlencode }}&amp;quarter={{ p }}">{{ plabel }}</a>
+    {% endfor %}
+</div>
+{% endif %}
+
 {% if rows is not None %}
 <div class="doc-card">
     <h2>Ғоибияти хонандагони синфи {{ class_name }}{% if school %} — {{ school.name }}{% endif %} <span class="quarter-labels" style="font-weight:400;">({{ period_label }})</span></h2>

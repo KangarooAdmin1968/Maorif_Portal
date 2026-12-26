@@ -110,6 +110,18 @@
         {% endif %}
         {% if can_view_absences and not non_graded %}
         <a href="{% url 'absences' %}?class={{ class_name|urlencode }}&amp;school_id={{ school.id }}" class="btn">⏰ Ғоибият</a>
+        <div class="subject-dropdown">
+            <button type="button" class="btn btn-secondary dropdown-toggle" onclick="toggleReports()">
+                📊 Ҳисоботи синф
+            </button>
+            <div class="dropdown-menu" id="report-menu">
+                {% for p, plabel in class_report_periods %}
+                <div class="dropdown-item">
+                    <a href="{% url 'class_report_export' %}?school_id={{ school.id }}&class_name={{ class_name|urlencode }}&quarter={{ p }}">{{ plabel }}</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
         {% endif %}
         {% if not non_graded and user.is_authenticated %}
         <div class="subject-dropdown">
@@ -395,12 +407,16 @@ function validateClassInput(input) {
 function toggleSubjects() {
     document.getElementById('subject-menu').classList.toggle('show');
 }
+function toggleReports() {
+    document.getElementById('report-menu').classList.toggle('show');
+}
 document.addEventListener('click', function(e) {
-    const dropdown = document.querySelector('.subject-dropdown');
-    if (!dropdown) return;
-    if (!dropdown.contains(e.target)) {
-        document.getElementById('subject-menu').classList.remove('show');
-    }
+    document.querySelectorAll('.subject-dropdown').forEach(function(dd) {
+        if (!dd.contains(e.target)) {
+            const menu = dd.querySelector('.dropdown-menu');
+            if (menu) menu.classList.remove('show');
+        }
+    });
 });
 function openAddStudentModal() {
     document.getElementById('add-student-modal').style.display = 'flex';

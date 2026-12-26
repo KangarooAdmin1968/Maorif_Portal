@@ -419,6 +419,60 @@ class ClassReportPageTests(GoldenBase):
         self.assertEqual(len(r.context['period']), 1)
 
 
+class LedTeacherExportTests(GoldenBase):
+    """Роҳбари синф — the teacher allocated to a class's СОАТИ ТАРБИЯВӢ —
+    exports the same workbook the zavuch gets, for their own class only."""
+
+    def setUp(self):
+        super().setUp()
+        self.export_url = reverse('class_report_export')
+        tp = make_teacher_profile(self.teacher_a, self.school_a)
+        make_class_subject(self.school_a, '7-А', TARBIYAVI, allocated=tp)
+
+    def test_led_teacher_exports_own_class(self):
+        make_quarter_grade(self.s1, '7-А', MATH, quarter=1, grade=9)
+        self.client.force_login(self.teacher_a)
+        r = self.client.get(self.export_url,
+                            {'class_name': '7-А', 'quarter': 's1'})
+        self.assertEqual(r.status_code, 200)
+        ws = load_workbook(io.BytesIO(r.content)).worksheets[0]
+        self.assertEqual(ws.title, '7-А')
+        math = get_column_letter(_subject_col(ws, MATH))
+        row = 6 if ws['C6'].value == 'Фирӯз Раҳимов' else 7
+        self.assertEqual(ws[f'{math}{row}'].value, 9)
+
+    def test_led_teacher_cannot_export_other_class(self):
+        # teacher_b's school-B class is out of teacher_a's led set.
+        self.client.force_login(self.teacher_a)
+        r = self.client.get(self.export_url,
+                            {'class_name': '7-Б', 'quarter': 1})
+        self.assertEqual(r.status_code, 302)
+        self.assertIn(reverse('dashboard'), r.url)
+
+    def test_teacher_leading_nothing_denied(self):
+        self.client.force_login(self.teacher_b)
+        r = self.client.get(self.export_url,
+                            {'class_name': '7-Б', 'quarter': 1})
+        self.assertEqual(r.status_code, 302)
+        self.assertIn(reverse('dashboard'), r.url)
+
+    def test_class_detail_offers_report_dropdown(self):
+        self.client.force_login(self.teacher_a)
+        r = self.client.get(reverse('class_detail',
+                                    args=[self.school_a.id, '7-А']))
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'Ҳисоботи синф')
+        self.assertContains(r, 'class-reports/export')
+        self.assertContains(r, 'quarter=year')
+
+    def test_absences_page_offers_report_links(self):
+        self.client.force_login(self.teacher_a)
+        r = self.client.get(reverse('absences'))
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'Ҳисоботи синф')
+        self.assertContains(r, 'quarter=s1')
+
+
 BAND13_PATTERN = re.compile(
     r'IF\(AND\(COUNT\(E(\d+):X\d+\)>0,MIN\(E\d+:X\d+\)<4\),1,0\)')
 

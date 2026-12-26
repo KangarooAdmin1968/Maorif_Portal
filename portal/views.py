@@ -3664,6 +3664,7 @@ def class_detail(request, school_id, class_name):
         'archived_students': archived_students,
         'teacher_hours': teacher_hours,
         'can_view_absences': can_view_absences,
+        'class_report_periods': CLASS_REPORT_PERIODS,
     })
 
 
@@ -10185,14 +10186,23 @@ def class_report_export(request):
     The selected class's students and QuarterGrade.grade values are the
     only data written into the owner's template; band/average cells keep
     the workbook's own formulas and recalc when the file is opened.
+
+    Besides the tabel audience, the роҳбари синф — the teacher whose
+    СОАТИ ТАРБИЯВӢ hour is allocated to the class — may export the same
+    workbook for their own class only.
     """
-    if not _tabel_access(request.user):
-        return redirect('dashboard')
-    school = _class_report_school(request)
-    if not school or not _has_school_doc_access(request.user, school):
-        return redirect('dashboard')
-    period, _ = _class_report_period(request)
     class_name = normalize_class_name(request.GET.get('class_name') or '')
+    if _tabel_access(request.user):
+        school = _class_report_school(request)
+        if not school or not _has_school_doc_access(request.user, school):
+            return redirect('dashboard')
+    else:
+        from .absences import led_class_names
+        school = get_user_school(request.user)
+        if not school or class_name not in led_class_names(
+                request.user, school):
+            return redirect('dashboard')
+    period, _ = _class_report_period(request)
     if not class_name or is_non_graded(class_name):
         messages.error(request, 'Синфи нодуруст интихоб шудааст.')
         return _class_report_redirect(school, period)
@@ -10221,9 +10231,10 @@ def class_report_export(request):
 def zavuch_report_export(request):
     """Ҳуҷҷатнигорӣ → Ҳисоботи завуч: А.Ҷ.Ч. school summary as xlsx.
 
-    Same gate, school isolation and quarter param as the class reports.
-    Band cells hold computed counts; Омад/Рафт stay blank for manual
-    entry until the portal tracks student mobility.
+    Same gate and school isolation as the class reports; ?quarter= takes
+    the full class-report period set — quarters 1-4, s1/s2 (нимсолаҳо)
+    and year (солона). Band cells hold computed counts; Омад/Рафт stay
+    blank for manual entry until the portal tracks student mobility.
     """
     if not _tabel_access(request.user):
         return redirect('dashboard')
@@ -10233,11 +10244,12 @@ def zavuch_report_export(request):
         return redirect('dashboard')
     if not _has_school_doc_access(request.user, school):
         return redirect('dashboard')
-    quarter, _ = _class_report_quarter(request)
-    output = build_zavuch_report_workbook(school, quarter)
+    period, _ = _class_report_period(request)
+    output = build_zavuch_report_workbook(school, period)
 
     filename = (
-        f"Ҳисоботи_завуч_{get_school_number(school)}_чорак{quarter}.xlsx")
+        f"Ҳисоботи_завуч_{get_school_number(school)}"
+        f"_{_CLASS_REPORT_FILE_SUFFIX[period]}.xlsx")
     encoded_filename = urllib.parse.quote(filename)
     response = HttpResponse(
         output.read(),
@@ -10486,7 +10498,8 @@ def absences(request):
     schools = (sorted(academic_schools(), key=lambda s: s.name)
                if scope['can_pick_school'] else [])
     return render(request, 'portal/absences.html',
-                  {**scope, 'rows': rows, 'schools': schools})
+                  {**scope, 'rows': rows, 'schools': schools,
+                   'class_report_periods': CLASS_REPORT_PERIODS})
 
 
 @login_required
@@ -11965,6 +11978,7 @@ def reports_view(request):
         'selected_school': school,
         'can_district': can_district,
         'school_options': school_options,
+        'class_report_periods': CLASS_REPORT_PERIODS,
     })
 
 

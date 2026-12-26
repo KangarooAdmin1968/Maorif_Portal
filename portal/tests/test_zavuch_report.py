@@ -95,6 +95,36 @@ class ZavuchReportExportTests(GoldenBase):
         ws = self._ws(self._get(self.zavuch_a))
         self.assertEqual(ws[f'C{self.ROW7}'].value, 2)
 
+    def test_semiannual_period_combines_quarters(self):
+        # Нимсолаи 1 merges q1+q2 through the journal's calc_quarterly:
+        # s1 math 9 + 5 -> 7 -> the 7-8 band, like the class report.
+        make_quarter_grade(self.s1, '7-А', MATH, 1, grade=9)
+        make_quarter_grade(self.s1, '7-А', MATH, 2, grade=5)
+        resp = self._get(self.zavuch_a, quarter='s1')
+        self.assertEqual(resp.status_code, 200)
+        ws = self._ws(resp)
+        self.assertIn('нимсолаи якум', ws['A1'].value)
+        r = self.ROW7
+        self.assertEqual(ws[f'K{r}'].value, 1)
+        self.assertEqual(ws[f'P{r}'].value, 1)
+
+    def test_second_semiannual_and_annual_periods(self):
+        # Нимсолаи 2 has no q3/q4 data -> Бе хол; солона falls back to
+        # the filled нимсола — exactly the journal's projection rule.
+        make_quarter_grade(self.s1, '7-А', MATH, 1, grade=9)
+        ws = self._ws(self._get(self.zavuch_a, quarter='s2'))
+        self.assertIn('нимсолаи дуюм', ws['A1'].value)
+        self.assertEqual(ws[f'K{self.ROW7}'].value, 0)
+
+        ws = self._ws(self._get(self.zavuch_a, quarter='year'))
+        self.assertIn('солона', ws['A1'].value)
+        self.assertEqual(ws[f'K{self.ROW7}'].value, 1)
+        self.assertEqual(ws[f'N{self.ROW7}'].value, 1)
+
+    def test_invalid_period_falls_back_to_quarter(self):
+        resp = self._get(self.zavuch_a, quarter='bogus')
+        self.assertEqual(resp.status_code, 200)
+
     def test_regular_teacher_denied(self):
         resp = self._get(self.teacher_a)
         self.assertEqual(resp.status_code, 302)
@@ -105,6 +135,13 @@ class ZavuchReportExportTests(GoldenBase):
         ws = self._ws(resp)
         self.assertIn(self.school_b.name, ws['A1'].value)
         self.assertEqual(ws[f'C{self.ROW7}'].value, 1)
+
+    def test_reports_page_lists_period_links(self):
+        self.client.force_login(self.zavuch_a)
+        r = self.client.get(reverse('reports'), {'period': 'q1'})
+        self.assertEqual(r.status_code, 200)
+        for p in ('1', '2', '3', '4', 's1', 's2', 'year'):
+            self.assertContains(r, f'quarter={p}')
 
     def test_admin_without_school_redirects(self):
         resp = self._get(self.admin)

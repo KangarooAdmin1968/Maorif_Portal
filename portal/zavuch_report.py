@@ -20,8 +20,8 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Border, Font, Side
 from openpyxl.utils import get_column_letter
 
-from .class_report import (QUARTER_ORDINALS, _director_name,
-                           merged_quarter_marks)
+from .class_report import (PERIOD_QUARTERS, PERIOD_TITLE, QUARTER_ORDINALS,
+                           _director_name, merged_quarter_marks)
 from .curriculum_hours import UNGRADED_SUBJECTS
 from .models import (ClassSubject, Student, StudentMovement,
                      normalize_subject)
@@ -70,6 +70,33 @@ def _pct(part, whole):
     return round(part / whole * 100, 2) if whole else 0
 
 
+def _merged_period_marks(students, subjects, period, ay):
+    """{sid: {subj: mark}} for any report period — quarters resolve to
+    their merged map; нимсолаҳо/солона combine the per-quarter maps through
+    calc_quarterly, the same rule the journal and class report use."""
+    quarters = PERIOD_QUARTERS[period]
+    per_q = {q: merged_quarter_marks(students, subjects, q, ay)
+             for q in quarters}
+    if period in ('1', '2', '3', '4'):
+        return per_q[int(period)]
+    from .views import calc_quarterly  # local import: views imports this chain
+    field = {'s1': 'semi_annual_1', 's2': 'semi_annual_2',
+             'year': 'annual'}[period]
+    keys = set()
+    for marks in per_q.values():
+        for sid, subj_marks in marks.items():
+            for subj in subj_marks:
+                keys.add((sid, subj))
+    out = {}
+    for sid, subj in keys:
+        qmap = {q: per_q.get(q, {}).get(sid, {}).get(subj)
+                for q in (1, 2, 3, 4)}
+        value = calc_quarterly(qmap)[field]
+        if value is not None:
+            out.setdefault(sid, {})[subj] = value
+    return out
+
+
 def _collect_level_stats(school, quarter, ay, windows):
     """Per-level roster / movement / quarter-grade aggregates.
 
@@ -94,7 +121,9 @@ def _collect_level_stats(school, quarter, ay, windows):
             if s.gender == 'F':
                 levels[lvl][1] += 1
 
-    qstart, qend = windows[quarter]
+    period = str(quarter).strip().lower()
+    pquarters = PERIOD_QUARTERS[period]
+    qstart, qend = windows[pquarters[0]][0], windows[pquarters[-1]][1]
     moved = {lvl: [0, 0, 0, 0] for lvl in range(1, 12)}
     for m in StudentMovement.objects.filter(
             school=school, date__gte=qstart, date__lte=qend).values(
@@ -113,7 +142,7 @@ def _collect_level_stats(school, quarter, ay, windows):
     subjects = {normalize_subject(s) for s in ClassSubject.objects.filter(
         school=school, is_active=True).values_list(
         'subject', flat=True)} - UNGRADED_SUBJECTS
-    marks = merged_quarter_marks(students, subjects, quarter, ay)
+    marks = _merged_period_marks(students, subjects, period, ay)
     sums = {}
     for sid, subj_marks in marks.items():
         if sid not in sinfo or not subj_marks:
@@ -140,24 +169,29 @@ def _collect_level_stats(school, quarter, ay, windows):
 
 
 def build_zavuch_report_workbook(school, quarter):
-    """Fill the owner's А.Ҷ.Ч. template for one school + quarter.
+    """Fill the owner's А.Ҷ.Ч. template for one school + period.
+
+    `quarter` accepts 1-4 (a single quarter, str or int) or a derived
+    period: 's1'/'s2' (нимсолаҳо) and 'year' (солона) — marks combine
+    through calc_quarterly exactly like the journal and class report.
 
     Returns a BytesIO xlsx. Per-student band = average of the student's
-    merged quarter marks in the chosen quarter/current academic year
+    merged period marks in the chosen period/current academic year
     (stored QuarterGrade wins, gaps take the journal's live Ҷ value);
     students without any mark land in Бе хол (V = I-K).
     """
     from .views import (  # local imports avoid cycles
         academic_year_start, academic_year_quarter_windows)
 
-    if quarter not in (1, 2, 3, 4):
-        raise ZavuchReportError('Чораки нодуруст.')
+    period = str(quarter).strip().lower()
+    if period not in PERIOD_QUARTERS:
+        raise ZavuchReportError('Давраи ҳисобот нодуруст.')
 
     wb = load_workbook(TEMPLATE_PATH)
     ws = wb.active
     ay = academic_year_start()
     levels, _cc, moved, graded, _marks = _collect_level_stats(
-        school, quarter, ay, academic_year_quarter_windows(ay))
+        school, period, ay, academic_year_quarter_windows(ay))
 
     # Header wording: the template's «Шумораи» clips to «мор» in narrow
     # columns — write the official «Шумора» on every count column.
@@ -201,9 +235,12 @@ def build_zavuch_report_workbook(school, quarter):
         ws[f'X{r}'] = _pct(n + p, k)
         ws[f'Y{r}'] = 100
 
-    ordinal = QUARTER_ORDINALS.get(quarter, f'{quarter}-ум')
-    ws['A1'] = (f'Натиҷаи ҷамъбастии чоряк (А.Ҷ.Ч.) {ordinal} '
-                f'дар {school.name}\nдар соли таҳсили {ay}-{ay + 1}')
+    if period in ('1', '2', '3', '4'):
+        span_label = f'чоряк (А.Ҷ.Ҳ.) {QUARTER_ORDINALS[int(period)]}'
+    else:
+        span_label = PERIOD_TITLE[period]
+    ws['A1'] = (f'Натиҷаи ҷамъбастии {span_label} дар {school.name}\n'
+                f'дар соли таҳсили {ay}-{ay + 1}')
     n1, f1 = levels[1]
     ws[f'A{NOTE_ROW}'] = (
         'Эзоҳ: Шумораи хонандагони синфҳои 1-ум '

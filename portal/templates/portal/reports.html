@@ -67,7 +67,10 @@
         <a href="{% url 'workload_tabel' %}?school_id={{ data.school.id }}" class="btn">📋 Табели сарборӣ</a>
         <a href="{% url 'class_reports' %}?school_id={{ data.school.id }}" class="btn">📊 Ҳисоботи синфҳо</a>
         <a href="{% url 'student_movements' %}?school_id={{ data.school.id }}" class="btn">🔁 Омад-рафт</a>
-        <a href="{% url 'zavuch_report_export' %}?school_id={{ data.school.id }}" class="btn">📈 Ҳисоботи завуч</a>
+        <span class="btn" style="cursor:default;">📈 Ҳисоботи завуч:</span>
+        {% for p, plabel in class_report_periods %}
+        <a href="{% url 'zavuch_report_export' %}?school_id={{ data.school.id }}&quarter={{ p }}" class="btn" style="font-size:.8rem; padding:.3rem .55rem;">{{ plabel }}</a>
+        {% endfor %}
         <a href="{% url 'zavuch_grades_export' %}?school_id={{ data.school.id }}" class="btn">📑 АЧЧ — ҷамъбастии чоряк</a>
         <a href="{% url 'excellent_students' %}?school_id={{ data.school.id }}" class="btn">⭐ Аълохон</a>
         <a href="{% url 'ungraded_students' %}?school_id={{ data.school.id }}" class="btn">⚠️ Хонандагони бебаҳо</a>

@@ -10277,11 +10277,13 @@ def zavuch_grades_export(request):
         return redirect('dashboard')
     if not _has_school_doc_access(request.user, school):
         return redirect('dashboard')
-    quarter, _ = _class_report_quarter(request)
-    output = build_zavuch_grades_workbook(school, quarter)
+    period, _ = _class_report_period(request)
+    output = build_zavuch_grades_workbook(school, period)
 
+    form_label = f'АЧЧ{period}' if period in ('1', '2', '3', '4') else 'АЧЧ'
     filename = (
-        f"АЧЧ{quarter}_{get_school_number(school)}_чорак{quarter}.xlsx")
+        f"{form_label}_{get_school_number(school)}"
+        f"_{_CLASS_REPORT_FILE_SUFFIX[period]}.xlsx")
     encoded_filename = urllib.parse.quote(filename)
     response = HttpResponse(
         output.read(),

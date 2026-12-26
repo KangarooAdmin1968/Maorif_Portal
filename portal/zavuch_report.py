@@ -277,7 +277,7 @@ _VERTICAL = Alignment(horizontal='center', vertical='center',
 _LEFT = Alignment(horizontal='left', vertical='center', wrap_text=True)
 
 
-def _grades_header(ws, quarter):
+def _grades_header(ws, period):
     """Rows 2-4 of the АЧЧ form: group captions + sub-headers.
 
     Long labels run vertically (rotated 90°) in narrow columns exactly
@@ -300,11 +300,12 @@ def _grades_header(ws, quarter):
     merge('Миқдори синфҳо', 3)
     # Paired roster columns: caption spans rows 2-3 (vertical like the
     # paper), Ҳамагӣ / аз ҷумла, духтарон sit vertically on row 4.
+    span = _PERIOD_SPAN_NAMES[period]
     pairs = (
-        (4, f'Шумораи хонандагон дар аввали чоряки {quarter}', True),
+        (4, f'Шумораи хонандагон дар аввали {span}', True),
         (6, 'Омад', False),
         (8, 'Рафт', False),
-        (10, f'Шумораи хонандагон дар охири чоряки {quarter}', True),
+        (10, f'Шумораи хонандагон дар охири {span}', True),
         (12, 'Баҳо гирифтан', True),
     )
     for col, text, vertical in pairs:
@@ -423,36 +424,55 @@ def _ungraded_by_class(school, marks, quarter_start, quarter_end):
     return counts
 
 
-_QUARTER_WORD_ORDINALS = {1: 'якум', 2: 'дуюм', 3: 'сеюм', 4: 'чорум'}
+# Period names for the АЧЧ captions: quarters keep the paper form's
+# wording, spans use the journal's labels (нимсолаҳо, соли таҳсил).
+_PERIOD_SPAN_NAMES = {
+    '1': 'чоряки 1', '2': 'чоряки 2', '3': 'чоряки 3', '4': 'чоряки 4',
+    's1': 'нимсолаи якум', 's2': 'нимсолаи дуюм', 'year': 'соли таҳсил',
+}
+_PERIOD_FOOTER_NAMES = {
+    '1': 'чоряки якум', '2': 'чоряки дуюм',
+    '3': 'чоряки сеюм', '4': 'чоряки чорум',
+    's1': 'нимсолаи якум', 's2': 'нимсолаи дуюм', 'year': 'соли таҳсил',
+}
 
 
 def build_zavuch_grades_workbook(school, quarter):
     """АЧЧ school form — one row per grade level present, group
-    subtotals (1-4 / 5-9 / 10-11) and a grand total -> BytesIO xlsx."""
+    subtotals (1-4 / 5-9 / 10-11) and a grand total -> BytesIO xlsx.
+
+    `quarter` accepts the full report-period set: quarters 1-4 plus
+    's1'/'s2' (нимсолаҳо) and 'year' (солона) — marks merge through
+    calc_quarterly exactly like the А.Ҷ.Ҳ. report and the journal."""
     from .views import (  # local imports avoid cycles
         academic_year_start, academic_year_quarter_windows)
 
-    if quarter not in (1, 2, 3, 4):
-        raise ZavuchReportError('Чораки нодуруст.')
+    period = str(quarter).strip().lower()
+    if period not in PERIOD_QUARTERS:
+        raise ZavuchReportError('Давраи ҳисобот нодуруст.')
 
     ay = academic_year_start()
     windows = academic_year_quarter_windows(ay)
     levels, class_counts, moved, graded, marks = _collect_level_stats(
-        school, quarter, ay, windows)
+        school, period, ay, windows)
 
     wb = Workbook()
     ws = wb.active
-    ws.title = f'АЧЧ-{quarter}'
+    ws.title = f'АЧЧ-{period}'
 
+    if period in ('1', '2', '3', '4'):
+        title_span = f'чоряки {int(period)} (АЧЧ{int(period)})'
+    else:
+        title_span = f'{PERIOD_TITLE[period]} (АЧЧ)'
     ws.merge_cells(start_row=1, start_column=1,
                    end_row=1, end_column=GRADES_LAST_COL)
-    ws['A1'] = (f'Натиҷаи ҷамъбастии чоряки {quarter} (АЧЧ{quarter}) '
+    ws['A1'] = (f'Натиҷаи ҷамъбастии {title_span} '
                 f'дар {school.name} дар соли таҳсили {ay}-{ay + 1}')
     ws['A1'].font = Font(bold=True, size=12)
     ws['A1'].alignment = _CENTER
     ws.row_dimensions[1].height = 24
 
-    _grades_header(ws, quarter)
+    _grades_header(ws, period)
 
     r = GRADES_FIRST_DATA_ROW
     index = 0
@@ -500,11 +520,12 @@ def build_zavuch_grades_workbook(school, quarter):
             'Эзоҳ: Шумораи хонандагони синфи 1-ум '
             f'{n1} нафар, аз он ҷумла духтар {f1} нафарро ташкил медиҳад.'))
         note_r += 1
-    ordinal_w = _QUARTER_WORD_ORDINALS.get(quarter, f'{quarter}-ум')
     ws.cell(row=note_r, column=1,
-            value=f'Баҳо нагирифтаанд дар чоряки {ordinal_w}:'
+            value=f'Баҳо нагирифтаанд дар {_PERIOD_FOOTER_NAMES[period]}:'
             ).font = Font(bold=True)
-    ungraded = _ungraded_by_class(school, marks, *windows[quarter])
+    pquarters = PERIOD_QUARTERS[period]
+    ungraded = _ungraded_by_class(
+        school, marks, windows[pquarters[0]][0], windows[pquarters[-1]][1])
     total_u = sum(ungraded.values())
     detail = ('Ҳамаи хонандагон баҳо гирифтаанд.' if not total_u else
               ', '.join(f'{cn} ({n})' for cn, n in sorted(

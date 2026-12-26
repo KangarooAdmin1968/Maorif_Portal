@@ -81,7 +81,14 @@
             {% endfor %}
         </span>
     </span>
-    <a href="{% url 'zavuch_grades_export' %}{% if can_pick_school and school %}?school_id={{ school.id }}{% endif %}" class="btn">📑 АЧЧ — ҷамъбастии чоряк</a>
+    <span class="doc-dd">
+        <button type="button" class="btn" onclick="toggleGradesMenu(event)">📑 АЧЧ ▾</button>
+        <span class="doc-dd-menu" id="grades-menu">
+            {% for p, plabel in class_report_periods %}
+            <a href="{% url 'zavuch_grades_export' %}?quarter={{ p }}{% if can_pick_school and school %}&amp;school_id={{ school.id }}{% endif %}">{{ plabel }}</a>
+            {% endfor %}
+        </span>
+    </span>
     <a href="{% url 'excellent_students' %}{% if can_pick_school and school %}?school_id={{ school.id }}{% endif %}" class="btn">⭐ Аълохон</a>
     <a href="{% url 'ungraded_students' %}{% if can_pick_school and school %}?school_id={{ school.id }}{% endif %}" class="btn">⚠️ Бебаҳогон</a>
     <a href="{% url 'absences' %}{% if can_pick_school and school %}?school_id={{ school.id }}{% endif %}" class="btn">⏰ Ғоибият</a>
@@ -152,9 +159,14 @@ function toggleZavuchMenu(e) {
     e.stopPropagation();
     document.getElementById('zavuch-menu').classList.toggle('show');
 }
+function toggleGradesMenu(e) {
+    e.stopPropagation();
+    document.getElementById('grades-menu').classList.toggle('show');
+}
 document.addEventListener('click', function (e) {
-    var menu = document.getElementById('zavuch-menu');
-    if (menu && !e.target.closest('.doc-dd')) menu.classList.remove('show');
+    document.querySelectorAll('.doc-dd-menu').forEach(function (menu) {
+        if (!e.target.closest('.doc-dd')) menu.classList.remove('show');
+    });
 });
 </script>
 {% endblock %}

@@ -273,6 +273,32 @@ class ZavuchGradesExportTests(GoldenBase):
         self.assertEqual(ws.cell(row=r, column=19).value, 1)  # 8
         self.assertEqual(ws.cell(row=r, column=12).value, 1)
 
+    def test_semiannual_and_annual_periods(self):
+        # Same period set as the А.Ҷ.Ҳ. report: нимсолаҳо and солона
+        # combine quarter marks through calc_quarterly.
+        make_quarter_grade(self.s1, '7-А', MATH, 1, grade=9)
+        resp = self._get(self.zavuch_a, quarter='s1')
+        self.assertEqual(resp.status_code, 200)
+        ws = self._ws(resp)
+        self.assertIn('нимсолаи якум', ws['A1'].value)
+        self.assertEqual(ws.title, 'АЧЧ-s1')
+        r = self.ROW5
+        self.assertEqual(ws.cell(row=r, column=12).value, 1)   # баҳогир.
+        self.assertEqual(ws.cell(row=r, column=17).value, 1)   # «9»
+        # Header + footer carry the span label, not a quarter ordinal.
+        texts = [ws.cell(row=i, column=c).value
+                 for i in range(2, 20) for c in (1, 4, 10)]
+        self.assertTrue(any(
+            isinstance(t, str) and 'нимсолаи якум' in t for t in texts))
+
+        ws = self._ws(self._get(self.zavuch_a, quarter='year'))
+        self.assertIn('солона', ws['A1'].value)
+        self.assertEqual(ws.cell(row=self.ROW5, column=12).value, 1)
+
+    def test_invalid_grades_period_falls_back(self):
+        resp = self._get(self.zavuch_a, quarter='bogus')
+        self.assertEqual(resp.status_code, 200)
+
     def test_movements_fill_omad_raft_and_start(self):
         StudentMovement.objects.create(
             school=self.school_a, student_name='Мадина Каримова',

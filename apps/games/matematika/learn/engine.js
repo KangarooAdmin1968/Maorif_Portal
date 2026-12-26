@@ -259,6 +259,130 @@
       });
       stage().appendChild(src); stage().appendChild(dst);
     },
+    /* manip — true object manipulation: a live basket + a source row.
+       Learner drags (or tap→tap) real objects in BOTH directions; the
+       basket counter and the math expression update on every move.
+       op:"add" → `st.start` locked items sit in the basket, `st.pool`
+         movable items wait in the source row; expression `a + n = s`.
+       op:"sub" → all `st.pool` movable items start inside the basket;
+         expression `t − n = s` where n = items taken out.
+       Done when the basket holds exactly `st.target`. Wrong counts get
+       directional feedback (too many / too few) — no penalty beyond rec(). */
+    manip(st){
+      coach("thinking", st.say || st.prompt || "");
+      stage().innerHTML = `<div class="oml-prompt">${st.prompt || ""}</div>`;
+      const expr = document.createElement("div");
+      expr.className = "oml-manip-expr";
+      const cnt = document.createElement("div");
+      cnt.className = "oml-manip-cnt";
+      const src = document.createElement("div");
+      src.className = "oml-items oml-manip-src";
+      const srcLbl = document.createElement("div");
+      srcLbl.className = "oml-manip-srclbl";
+      srcLbl.textContent = st.srcLbl || "Майдон";
+      const basket = document.createElement("div");
+      basket.className = "oml-zone oml-basket";
+      const bLbl = st.basket || {};
+      basket.innerHTML = `<div class="oml-zone-lbl">${bLbl.deco || "🧺"} ${bLbl.label || "Сабад"}</div>`;
+      const bin = document.createElement("div");
+      bin.className = "oml-zone-in oml-basket-in";
+      basket.appendChild(bin);
+
+      const startN = st.start || 0, pool = st.pool || 0;
+      for(let k = 0; k < startN; k++){
+        const el = itemEl({ e: st.e || "🍎" }, false);
+        bin.appendChild(el);
+      }
+      const inBasket = () => bin.querySelectorAll(".oml-it:not(.static)").length;
+      const basketTotal = () => startN + inBasket();
+      function update(){
+        const inB = inBasket(), tot = basketTotal();
+        cnt.textContent = "Дар сабад: " + tot;
+        if(st.expr !== false){
+          expr.textContent = st.op === "sub"
+            ? `${startN + pool} − ${pool - inB} = ${tot}`
+            : startN ? `${startN} + ${inB} = ${tot}` : `${tot}`;
+        }
+        cnt.classList.remove("bump"); void cnt.offsetWidth; cnt.classList.add("bump");
+      }
+      function moveTo(el, dst){
+        if(el.parentElement === dst) return;
+        dst.appendChild(el);
+        el.classList.remove("sel");
+        el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+        update();
+      }
+      let sel = null;
+      bin._cont = bin; src._cont = src;
+      basket.onclick = () => { if(sel){ const s = sel; sel = null; moveTo(s, bin); } };
+      const srcHost = document.createElement("div");
+      srcHost.className = "oml-manip-srchost";
+      srcHost.appendChild(srcLbl); srcHost.appendChild(src);
+      srcHost.onclick = e => {
+        if(e.target === srcHost || e.target === srcLbl || e.target === src){
+          if(sel){ const s = sel; sel = null; moveTo(s, src); }
+        }
+      };
+      function makeMovable(){
+        const el = itemEl({ e: st.e || "🍎" }, true);
+        el.style.touchAction = "none";
+        let sx = null, sy = null, drag = false;
+        el.onpointerdown = e => {
+          sx = e.clientX; sy = e.clientY; drag = false;
+          try{ el.setPointerCapture(e.pointerId); }catch(_){}
+        };
+        el.onpointermove = e => {
+          if(sx === null) return;
+          if(!drag && Math.hypot(e.clientX - sx, e.clientY - sy) > 8){
+            drag = true; el.classList.add("dragging");
+          }
+          if(drag) el.style.transform = `translate(${e.clientX - sx}px, ${e.clientY - sy}px)`;
+        };
+        el.onpointerup = e => {
+          if(drag){
+            el._dragged = true;
+            el.style.transform = ""; el.classList.remove("dragging");
+            const br = basket.getBoundingClientRect();
+            const sr = srcHost.getBoundingClientRect();
+            if(e.clientX >= br.left && e.clientX <= br.right &&
+               e.clientY >= br.top && e.clientY <= br.bottom) moveTo(el, bin);
+            else if(e.clientX >= sr.left && e.clientX <= sr.right &&
+                    e.clientY >= sr.top && e.clientY <= sr.bottom) moveTo(el, src);
+          }
+          sx = null; sy = null; drag = false;
+        };
+        el.onclick = e => {
+          e.stopPropagation();
+          if(el._dragged){ el._dragged = false; return; }
+          if(sel === el){ sel = null; el.classList.remove("sel"); return; }
+          stage().querySelectorAll(".oml-it.sel").forEach(o => o.classList.remove("sel"));
+          sel = el; el.classList.add("sel");
+        };
+        return el;
+      }
+      const home = st.op === "sub" ? bin : src;
+      for(let k = 0; k < pool; k++) home.appendChild(makeMovable());
+
+      const done = goBtn("Тайёр! ✅", () => {
+        const tot = basketTotal();
+        const good = tot === st.target;
+        rec(good, "manip:" + (st.op || "add") + ":" + tot + "!=" + st.target);
+        if(good){
+          done.remove();
+          coach("happy", st.sayOk || rnd(GOOD), "good"); voice(rnd(VGOOD));
+          stage().appendChild(goBtn(null, next));
+        } else {
+          const tip = tot > st.target
+            ? `Зиёд шуд — дар сабад ${tot} аст, ${st.target} лозим. Чандто баргардон! 👆`
+            : `Кам аст — дар сабад ${tot} аст, ${st.target} лозим. Боз гузор! 👇`;
+          coach("encouraging", st.hint ? HINT + st.hint : tip, "bad"); voice(rnd(VBAD));
+        }
+      });
+      stage().appendChild(expr); stage().appendChild(cnt);
+      stage().appendChild(basket); stage().appendChild(srcHost);
+      stage().appendChild(done);
+      update();
+    },
     count(st){
       coach("thinking", st.say || st.prompt || "");
       stage().innerHTML = `<div class="oml-prompt">${st.prompt || ""}</div>`;

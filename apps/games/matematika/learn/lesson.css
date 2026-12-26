@@ -123,6 +123,23 @@ body.oml {
   padding: 10px; align-items: center;
 }
 
+/* manip — live basket + movable objects (add/sub) */
+.oml-basket { flex: 1 1 260px; max-width: 420px; min-height: 150px; border-color: #a78bfa; }
+.oml-basket-in { min-height: 96px; }
+.oml-basket-in .oml-it { pointer-events: auto; padding: 8px 12px; font-size: clamp(34px,8vw,54px); }
+.oml-manip-srchost {
+  width: 100%; max-width: 640px; border: 3px dashed var(--om-border); border-radius: 18px;
+  background: rgba(255,255,255,.5); padding: 10px; text-align: center;
+}
+.oml-manip-srclbl { font-size: 14px; font-weight: 900; color: var(--om-muted); margin-bottom: 4px; }
+.oml-manip-expr {
+  font-size: clamp(26px,6vw,40px); font-weight: 900; color: var(--om-primary);
+  letter-spacing: 1px; min-height: 1.2em;
+}
+.oml-manip-cnt { font-size: 17px; font-weight: 900; color: var(--om-text); }
+.oml-manip-cnt.bump { animation: omlPop .3s; }
+.oml-it.pop { animation: omlPop .3s; }
+
 /* count — tap items to mark them, then type the total */
 .oml-count .oml-it.cnt { border-color: #f59e0b; background: #fef3c7; }
 .oml-count .oml-it.cnt::after {

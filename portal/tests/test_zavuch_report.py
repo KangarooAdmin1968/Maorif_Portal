@@ -136,6 +136,18 @@ class ZavuchReportExportTests(GoldenBase):
         self.assertIn(self.school_b.name, ws['A1'].value)
         self.assertEqual(ws[f'C{self.ROW7}'].value, 1)
 
+    def test_documents_page_offers_period_dropdown(self):
+        # Ҳуҷҷатнигорӣ — the «Ҳисоботи завуч» button opens the same
+        # 7-period picker the reports page offers.
+        self.client.force_login(self.zavuch_a)
+        r = self.client.get(reverse('school_documents'))
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'zavuch-menu')
+        for p in ('1', '2', '3', '4', 's1', 's2', 'year'):
+            self.assertContains(r, f'quarter={p}')
+        self.assertContains(r, 'Нимсолаи 1')
+        self.assertContains(r, 'Солона')
+
     def test_reports_page_lists_period_links(self):
         self.client.force_login(self.zavuch_a)
         r = self.client.get(reverse('reports'), {'period': 'q1'})

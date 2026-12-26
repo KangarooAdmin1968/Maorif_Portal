@@ -34,6 +34,21 @@
     .sign-line .blank { border-bottom: 1px solid #000; min-width: 200px; height: 1rem; }
     @page { size: A4 landscape; margin: 12mm; }
   }
+
+  /* Ҳисоботи завуч — period picker */
+  .doc-dd { position: relative; display: inline-block; }
+  .doc-dd-menu {
+    display: none; position: absolute; top: calc(100% + 4px); left: 0;
+    background: #fff; border: 1px solid #d1d5db; border-radius: .45rem;
+    box-shadow: 0 6px 18px rgba(0,0,0,.14); z-index: 50; min-width: 10.5rem;
+    padding: .3rem 0;
+  }
+  .doc-dd-menu.show { display: block; }
+  .doc-dd-menu a {
+    display: block; padding: .42rem .9rem; font-size: .86rem;
+    color: #111827; text-decoration: none; white-space: nowrap;
+  }
+  .doc-dd-menu a:hover { background: #eef2fb; }
 </style>
 {% endblock %}
 {% block content %}
@@ -58,7 +73,14 @@
     <a href="{% url 'workload_tabel' %}{% if can_pick_school and school %}?school_id={{ school.id }}{% endif %}" class="btn">📋 Табели сарборӣ</a>
     <a href="{% url 'class_reports' %}{% if can_pick_school and school %}?school_id={{ school.id }}{% endif %}" class="btn">📊 Ҳисоботи синфҳо</a>
     <a href="{% url 'student_movements' %}{% if can_pick_school and school %}?school_id={{ school.id }}{% endif %}" class="btn">🔁 Омад-рафт</a>
-    <a href="{% url 'zavuch_report_export' %}{% if can_pick_school and school %}?school_id={{ school.id }}{% endif %}" class="btn">📈 Ҳисоботи завуч</a>
+    <span class="doc-dd">
+        <button type="button" class="btn" onclick="toggleZavuchMenu(event)">📈 Ҳисоботи завуч ▾</button>
+        <span class="doc-dd-menu" id="zavuch-menu">
+            {% for p, plabel in class_report_periods %}
+            <a href="{% url 'zavuch_report_export' %}?quarter={{ p }}{% if can_pick_school and school %}&amp;school_id={{ school.id }}{% endif %}">{{ plabel }}</a>
+            {% endfor %}
+        </span>
+    </span>
     <a href="{% url 'zavuch_grades_export' %}{% if can_pick_school and school %}?school_id={{ school.id }}{% endif %}" class="btn">📑 АЧЧ — ҷамъбастии чоряк</a>
     <a href="{% url 'excellent_students' %}{% if can_pick_school and school %}?school_id={{ school.id }}{% endif %}" class="btn">⭐ Аълохон</a>
     <a href="{% url 'ungraded_students' %}{% if can_pick_school and school %}?school_id={{ school.id }}{% endif %}" class="btn">⚠️ Бебаҳогон</a>
@@ -125,4 +147,14 @@
     <p>{% if can_pick_school %}Барои дидани ҳуҷҷатҳо аввал муассисаро интихоб кунед.{% else %}Барои дидани ҳуҷҷатҳо бояд ба муассиса вобаста бошед.{% endif %}</p>
 </div>
 {% endif %}
+<script>
+function toggleZavuchMenu(e) {
+    e.stopPropagation();
+    document.getElementById('zavuch-menu').classList.toggle('show');
+}
+document.addEventListener('click', function (e) {
+    var menu = document.getElementById('zavuch-menu');
+    if (menu && !e.target.closest('.doc-dd')) menu.classList.remove('show');
+});
+</script>
 {% endblock %}

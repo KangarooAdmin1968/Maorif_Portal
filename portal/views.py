@@ -9803,6 +9803,7 @@ def school_documents(request):
         'can_school_docs': _tabel_access(request.user),
         'can_pick_school': can_pick_school,
         'schools': schools,
+        'class_report_periods': CLASS_REPORT_PERIODS,
     })
 
 

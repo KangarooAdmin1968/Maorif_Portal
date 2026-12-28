@@ -47,7 +47,62 @@
   /* ---------- attempt + mode state ---------- */
   const L = { i: 0, att: 0, ok: 0, tip: null };
   const R = { mode: "menu", attempt: null, plan: topic.steps, src: null,
-              pAtt: 0, pOk: 0, pDiff: 1, pRecent: [], pSeed: 0, pUsed: [], cur: null };
+              pAtt: 0, pOk: 0, pDiff: 1, pRecent: [], pSeed: 0, pUsed: [], cur: null,
+              pHearts: 3, pZeroed: false, lastXp: 0 };
+
+  /* ---------- game HUD: XP / hearts / streak / level ----------
+     XP: +10 per unique exercise (deduped via attempt.xpKeys), +50 once per
+     finished attempt, +2 per correct replay answer capped at 20/day.
+     Hearts: 3 per new attempt, −1 per wrong answer, NEVER blocks learning.
+     Streak: +1 per local calendar day, only on recorded answers. */
+  const XP_STEP = 10, XP_DONE = 50, XP_PR = 2, XP_PR_CAP = 20;
+  const hearts = () => {
+    if(R.mode === "practice") return R.pHearts;
+    const a = R.attempt || liveAtt();
+    return a && a.hearts != null ? a.hearts : 3;
+  };
+  function paintHUD(){
+    const h = $("hudHearts"), x = $("hudXp"), s = $("hudStreak"), l = $("hudLvl");
+    if(!x) return;
+    const n = hearts(), g = global.OMAdaptive.getGam();
+    h.textContent = n > 0 ? "❤️".repeat(n) : "💔";
+    h.title = "Дилҳо: " + n;
+    x.textContent = g.xp; s.textContent = g.streak; l.textContent = g.level || 1;
+  }
+  function awardMain(tag){
+    const a = R.attempt; if(!a) return;
+    const keys = a.xpKeys || (a.xpKeys = []);
+    const key = "i" + L.i + ":" + (tag || "");
+    if(keys.indexOf(key) >= 0) return;   // already earned — no farming
+    keys.push(key);
+    a.xp = (a.xp | 0) + XP_STEP;
+    const g = global.OMAdaptive.addXP(XP_STEP);
+    if(g.leveledUp){ L.tip = `🎉 Сатҳи нав — сатҳи ${g.level}! ` + (L.tip || ""); voice("new-level"); }
+  }
+  function awardPractice(){
+    const d = global.OMAdaptive.localDay();
+    let give = 0;
+    global.OMAdaptive.updateGam(gm => {
+      if(gm.prXpDay !== d){ gm.prXpDay = d; gm.prXp = 0; }
+      give = Math.min(XP_PR, XP_PR_CAP - gm.prXp);
+      gm.prXp += give;
+      return gm;
+    });
+    if(give > 0) global.OMAdaptive.addXP(give);
+  }
+  function loseHeart(){
+    if(R.mode === "practice"){ R.pHearts = Math.max(0, R.pHearts - 1); if(!R.pHearts) zeroHearts(); return; }
+    const a = R.attempt; if(!a) return;
+    a.hearts = Math.max(0, (a.hearts == null ? 3 : a.hearts) - 1);
+    if(!a.hearts) zeroHearts();
+  }
+  function zeroHearts(){
+    // Zero hearts must NEVER block — supportive Barscha mode, once per run.
+    if(R.mode === "practice"){ if(R.pZeroed) return; R.pZeroed = true; }
+    else { const a = R.attempt; if(!a || a.zeroed) return; a.zeroed = true; }
+    L.tip = "Дилҳо тамом шуданд — вале ин танҳо бозӣ аст, хато кардан ҳам омӯзиш аст! Ман ҳамеша паҳлӯи ту ҳастам. 💙";
+    voice("never-give-up");
+  }
 
   const cur    = () => global.OMAdaptive.getLearn()[ID] || null;
   const liveAtt = () => { const r = cur(); return (r && r.attempt && !r.attempt.finishedAt) ? r.attempt : null; };
@@ -95,6 +150,14 @@
     }
     R.attempt.finishedAt = Date.now();
     R.attempt.att = L.att; R.attempt.ok = L.ok; R.attempt.step = R.plan.length;
+    if(!R.attempt.xpDone){
+      R.attempt.xpDone = true;
+      R.attempt.xp = (R.attempt.xp | 0) + XP_DONE;
+      const g = global.OMAdaptive.addXP(XP_DONE);
+      if(g.leveledUp){ L.tip = `🎉 Сатҳи нав — сатҳи ${g.level}! ` + (L.tip || ""); voice("new-level"); }
+    }
+    R.lastXp = R.attempt.xp | 0;
+    paintHUD();
     const arc = R.attempt;
     global.OMAdaptive.updateLearn(ID, r => {
       r.done = true; r.at = Date.now(); r.step = R.plan.length;
@@ -123,6 +186,10 @@
   }
   const rec = (ok, tag) => {
     L.att++; if(ok) L.ok++;
+    global.OMAdaptive.markActivity();   // real learning activity → daily streak
+    if(ok){ R.mode === "practice" ? awardPractice() : awardMain(tag); }
+    else loseHeart();
+    paintHUD();
     if(R.mode === "practice"){ R.pAtt++; if(ok) R.pOk++; adapt(ok); return; }
     if(R.attempt){
       const rs = R.attempt.results || (R.attempt.results = []);
@@ -651,10 +718,12 @@
       coach(score >= 0.5 ? "victory" : "encouraging", msg, score >= 0.5 ? "good" : "bad");
       if(score >= 0.5) voice("lesson-complete");
       finishAttempt();
+      const gm = global.OMAdaptive.getGam();
       stage().innerHTML =
         `<div class="oml-prompt">${topic.icon} Дарс анҷом ёфт!</div>` +
         `<div class="oml-sub">Кӯшишҳо: ${L.att} · Дуруст: ${L.ok} · Ҳолат: ` +
-        ({mastered:"✅ Азбаршуда", review:"🔁 Такрор", weak:"📖 Омӯзиш лозим", learning:"📚 Омӯхта шуда истодааст", new:"🆕 Нав"}[st8] || st8) + `</div>`;
+        ({mastered:"✅ Азбаршуда", review:"🔁 Такрор", weak:"📖 Омӯзиш лозим", learning:"📚 Омӯхта шуда истодааст", new:"🆕 Нав"}[st8] || st8) + `</div>` +
+        `<div class="oml-endline">⭐ +${R.lastXp} XP · 🔥 ${gm.streak} рӯз пай дар пай · 📶 Сатҳи ${gm.level || 1} · ${hearts() > 0 ? "❤️".repeat(hearts()) : "💙 Дилҳо барқарор мешаванд"}</div>`;
       const row = document.createElement("div"); row.style.display = "flex"; row.style.gap = "10px"; row.style.flexWrap = "wrap"; row.style.justifyContent = "center";
       if(nxt && LESSONS[nxt]){
         const b = goBtn(`Мавзӯъи навбатӣ: ${LESSONS[nxt].title} ➜`, () => location.href = "learn.html?t=" + nxt);
@@ -671,7 +740,7 @@
   };
 
   function render(){
-    progress();
+    progress(); paintHUD();
     const st = R.plan[L.i];
     const saved = (R.mode === "main" && R.attempt && R.attempt.stepState && R.attempt.stepState[L.i]) || null;
     const ctx = { saved, save: persistStep, mode: R.mode };
@@ -711,6 +780,7 @@
     }
     R.mode = "main"; L.tip = null;
     coach("happy", "Идома медиҳем — ҳамон машқҳои кӯшиши ту! 💪");
+    voice("continue");
     render();
   }
 
@@ -729,7 +799,8 @@
       seed, steps: built ? built.steps : null,
       used: built ? built.used.slice() : [],
       sig: built ? built.sig : "static:" + topic.steps.length,
-      step: 0, stepState: {}, results: [], recent: [],
+      step: 0, stepState: {}, results: [], recent: [], xpKeys: [], xp: 0, xpDone: false,
+      hearts: 3, zeroed: false,
       diff, att: 0, ok: 0, startedAt: Date.now(), finishedAt: null
     };
     R.mode = "main";
@@ -776,6 +847,7 @@
   }
   function startReplay(){
     R.mode = "picker";
+    paintHUD();
     const src = replaySource(); R.src = src; R.pDiff = src.diff; R.pRecent = [];
     coach("happy", "Машқҳое, ки ту гузарондаӣ — бозӣ боз кун! Ҳар бор ададҳои НАВ. 🎲");
     stage().innerHTML = `<div class="oml-prompt">🧩 Такрор кардани машқҳо</div>`;
@@ -807,6 +879,8 @@
   function practice(idx){
     R.mode = "practice";
     R.pAtt = 0; R.pOk = 0; R.pSeed = newSeed(); R.pUsed = [];
+    R.pHearts = 3; R.pZeroed = false;
+    voice("ready");
     R.plan = idx.map(i => {
       const st = R.src.steps[i];
       // Generated activities → fresh numbers via gen placeholders;
@@ -825,8 +899,11 @@
       if(R.pOk >= R.pAtt * .6) voice("victory");
     }
     coach("victory", `Офарин! Машқҳо анҷом ёфтанд — ${R.pOk} аз ${R.pAtt} дуруст! 🏆`, "good");
+    paintHUD();
+    const gp = global.OMAdaptive.getGam();
     stage().innerHTML = `<div class="oml-prompt">${topic.icon} Машқҳо анҷом ёфт!</div>` +
-      `<div class="oml-sub">Кӯшишҳо: ${R.pAtt} · Дуруст: ${R.pOk}</div>`;
+      `<div class="oml-sub">Кӯшишҳо: ${R.pAtt} · Дуруст: ${R.pOk}</div>` +
+      `<div class="oml-endline">⭐ ${gp.prXp} / ${XP_PR_CAP} XP имрӯз аз такрор · 📶 Сатҳи ${gp.level || 1}</div>`;
     const row = document.createElement("div"); row.style.display = "flex"; row.style.gap = "10px"; row.style.flexWrap = "wrap"; row.style.justifyContent = "center";
     row.appendChild(goBtn("🧩 Ба рӯйхати машқҳо", startReplay));
     const back = goBtn("🗺️ Ба харита", () => location.href = "index.html");
@@ -845,6 +922,7 @@
   }
   function showModes(){
     R.mode = "menu";
+    paintHUD();
     $("bar").style.width = "0%";
     $("stepLbl").textContent = "Реҷаи корро интихоб кун";
     coach("happy", "Салом! Дарси «" + topic.title + "» — чӣ мехоҳӣ кунӣ?");

@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Олами Математика — Академияи дониш</title>
-  <link rel="stylesheet" href="assets/css/platform.css">
-  <link rel="stylesheet" href="assets/css/theme-junior.css">
-  <link rel="stylesheet" href="assets/css/theme-middle.css">
-  <link rel="stylesheet" href="assets/css/theme-senior.css">
+  <link rel="stylesheet" href="assets/css/platform.css?v=om11">
+  <link rel="stylesheet" href="assets/css/theme-junior.css?v=om11">
+  <link rel="stylesheet" href="assets/css/theme-middle.css?v=om11">
+  <link rel="stylesheet" href="assets/css/theme-senior.css?v=om11">
   <style>
     :root{
       --island-r:26px;
@@ -340,17 +340,17 @@
 
   <div class="omw-toast" id="omwToast" role="status"></div>
 
-  <script src="core/config.js"></script>
-  <script src="core/catalog.js"></script>
-  <script src="core/storage.js"></script>
-  <script src="core/rewards.js"></script>
-  <script src="core/audio.js"></script>
-  <script src="core/bridge.js"></script>
-  <script src="core/curriculum.js"></script>
-  <script src="core/adaptive.js"></script>
-  <script src="assessment/diagnostic.js"></script>
-  <script src="learn/g1prep.js"></script>
-  <script src="../../academy/brand/voice/barscha-voice.js"></script>
+  <script src="core/config.js?v=om11"></script>
+  <script src="core/catalog.js?v=om11"></script>
+  <script src="core/storage.js?v=om11"></script>
+  <script src="core/rewards.js?v=om11"></script>
+  <script src="core/audio.js?v=om11"></script>
+  <script src="core/bridge.js?v=om11"></script>
+  <script src="core/curriculum.js?v=om11"></script>
+  <script src="core/adaptive.js?v=om12"></script>
+  <script src="assessment/diagnostic.js?v=om11"></script>
+  <script src="learn/g1prep.js?v=om11"></script>
+  <script src="../../academy/brand/voice/barscha-voice.js?v=om11"></script>
   <script>
   (function(global){
     "use strict";
@@ -397,7 +397,7 @@
     // World map — exact section names; destinations only where they exist.
     const SECTIONS = [
       { id:"path",     name:"Роҳи омӯзиши ман",          cls:"isl-path",    ico:"🧭", dest:null, flag:"Асосӣ" },
-      { id:"test",     name:"Санҷиши дониш",             cls:"isl-test",    ico:"🧩", dest:null, flag:"Ба зудӣ" },
+      { id:"test",     name:"Санҷиши дониш",             cls:"isl-test",    ico:"🧩", dest:null, flag:"Омода" },
       { id:"adadho",   name:"Олами ададҳо",              cls:"isl-numbers", ico:"🔢", dest:null },
       { id:"kasrho",   name:"Олами касрҳо",              cls:"isl-frac",    ico:"🥧", dest:null },
       { id:"algebra",  name:"Олами алгебра",             cls:"isl-algebra", ico:"📐", dest:null },
@@ -416,7 +416,7 @@
       b.innerHTML =
         (s.flag ? `<span class="omw-isl-flag">${s.flag}</span>` : "") +
         `<div class="omw-isl-head"><div class="omw-isl-ico">${s.ico}</div><div class="omw-isl-name">${s.name}</div></div>` +
-        `<div class="omw-isl-note" id="note-${s.id}">${s.dest === "games.html" ? "Ба 13 бозии омӯзишӣ гузаред" : s.id === "results" ? "Пешрафти шахсии шумо" : "Мавзӯъҳо омода мешаванд"}</div>`;
+        `<div class="omw-isl-note" id="note-${s.id}">${s.dest === "games.html" ? "Ба 13 бозии омӯзишӣ гузаред" : s.id === "results" ? "Пешрафти шахсии шумо" : s.id === "test" ? "10 савол — сатҳи донишатро муайян мекунад" : "Мавзӯъҳо омода мешаванд"}</div>`;
       b.onclick = () => {
         global.OMAudio.click();
         if(s.dest === "games.html") location.href = "games.html";
@@ -630,7 +630,10 @@
 
     function startDiag(mode){
       const prev = global.OMAdaptive.getDiag();
-      if(prev && prev.session && !prev.session.done && prev.session.asked.length < prev.session.total){
+      // Resume only the same mode — «Каме медонам» (8) ва «Донишамро санҷидан мехоҳам» (10)
+      // must each keep their exact question count, never continue each other's session.
+      if(prev && prev.session && prev.session.mode === mode
+         && !prev.session.done && prev.session.asked.length < prev.session.total){
         S = prev.session; // resume
       } else {
         S = { mode, level: mode === "some" ? 2 : 1, wrongAtLevel: 0, streak: 0,
@@ -727,7 +730,7 @@
     $("pathRetest").onclick = () => { $("ovPath").hidden = true; startDiag("test"); };
 
     const FLOWS = {
-      fresh: () => openPath(),                                   // from zero → path begins at the root
+      fresh: () => { location.href = "learn.html"; },            // from zero → straight into the first unfinished lesson
       some:  () => startDiag("some"),                            // knows a bit → shorter check
       test:  () => startDiag("test")                             // full diagnostic
     };
@@ -747,7 +750,15 @@
     // Real progress only — no invented numbers.
     const mastered = Object.values(global.OMAdaptive.masteryMap()).filter(s => s === "mastered").length;
     const review = global.OMAdaptive.needsReview().length;
+    const gm = global.OMAdaptive.getGam();
+    const learnMap = global.OMAdaptive.getLearn();
+    const lessonOrder = (global.OMLessons && global.OMLessons.ORDER) || [];
+    const doneLessons = lessonOrder.filter(id => learnMap[id] && learnMap[id].done).length;
     const P = [
+      { ico:"⭐", val: gm.xp || 0,                        lbl:"XP-и умумӣ" },
+      { ico:"📶", val: gm.level || 1,                     lbl:"Сатҳ" },
+      { ico:"🔥", val: (gm.streak | 0) + " рӯз",          lbl:"Силсилаи омӯзиш" },
+      { ico:"📘", val: doneLessons + "/" + (lessonOrder.length || "—"), lbl:"Дарсҳо" },
       { ico:"🏅", val: profile.totalScore || 0,           lbl:"Холҳои умумӣ" },
       { ico:"⭐", val: profile.totalStars || 0,           lbl:"Ситораҳо" },
       { ico:"📚", val: profile.totalSessions || 0,        lbl:"Машқҳо" },

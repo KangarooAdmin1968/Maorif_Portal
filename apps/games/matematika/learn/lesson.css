@@ -17,6 +17,26 @@ body.oml {
 }
 .oml-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(10,40,70,.14); }
 
+/* game HUD — hearts / XP / streak / level */
+.oml-hud {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  flex-wrap: wrap; margin-top: 12px;
+}
+.oml-hud-item {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--om-surface); border: 2px solid var(--om-border);
+  border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 900;
+  box-shadow: 0 4px 10px rgba(10,40,70,.08);
+}
+.oml-hud-item b { font-size: 15px; }
+.oml-hud-hearts { letter-spacing: 1px; font-size: 15px; }
+.oml-endline {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+  font-size: 15px; font-weight: 900; color: var(--om-text);
+  background: var(--om-surface-2); border: 2px solid var(--om-border);
+  border-radius: 15px; padding: 10px 16px;
+}
+
 .oml-bar { height: 10px; background: var(--om-surface-2); border-radius: 999px; overflow: hidden; margin: 12px 0 4px; }
 .oml-bar i { display: block; height: 100%; background: linear-gradient(90deg,#38bdf8,#0284c7); border-radius: 999px; transition: width .35s; }
 .oml-step-lbl { font-size: 12px; color: var(--om-muted); font-weight: 800; margin-bottom: 10px; }

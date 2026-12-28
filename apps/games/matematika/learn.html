@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Дарс — Олами Математика</title>
-  <link rel="stylesheet" href="assets/css/platform.css">
-  <link rel="stylesheet" href="assets/css/theme-junior.css">
-  <link rel="stylesheet" href="assets/css/theme-middle.css">
-  <link rel="stylesheet" href="assets/css/theme-senior.css">
-  <link rel="stylesheet" href="learn/lesson.css">
+  <link rel="stylesheet" href="assets/css/platform.css?v=om11">
+  <link rel="stylesheet" href="assets/css/theme-junior.css?v=om11">
+  <link rel="stylesheet" href="assets/css/theme-middle.css?v=om11">
+  <link rel="stylesheet" href="assets/css/theme-senior.css?v=om11">
+  <link rel="stylesheet" href="learn/lesson.css?v=om12">
 </head>
 <body class="oml theme-junior">
   <div class="oml-wrap">
@@ -19,6 +19,12 @@
         <a class="oml-btn" href="index.html">🗺️ Харита</a>
       </nav>
     </header>
+    <div class="oml-hud" id="hud" aria-label="Пешрафти бозӣ">
+      <span class="oml-hud-item oml-hud-hearts" id="hudHearts">❤️❤️❤️</span>
+      <span class="oml-hud-item" title="Холҳои таҷриба">⭐ <b id="hudXp">0</b> XP</span>
+      <span class="oml-hud-item" title="Силсилаи рӯзона">🔥 <b id="hudStreak">0</b></span>
+      <span class="oml-hud-item" title="Сатҳи омӯзиш">📶 Сатҳи <b id="hudLvl">1</b></span>
+    </div>
     <div class="oml-bar"><i id="bar" style="width:0%"></i></div>
     <div class="oml-step-lbl" id="stepLbl">Қадами 1</div>
     <div class="oml-coach">
@@ -28,15 +34,15 @@
     <main class="oml-stage" id="stage"></main>
   </div>
 
-  <script src="core/config.js"></script>
-  <script src="core/catalog.js"></script>
-  <script src="core/storage.js"></script>
-  <script src="core/audio.js"></script>
-  <script src="core/bridge.js"></script>
-  <script src="core/adaptive.js"></script>
-  <script src="learn/g1prep.js"></script>
-  <script src="learn/generator.js"></script>
-  <script src="../../academy/brand/voice/barscha-voice.js"></script>
+  <script src="core/config.js?v=om11"></script>
+  <script src="core/catalog.js?v=om11"></script>
+  <script src="core/storage.js?v=om11"></script>
+  <script src="core/audio.js?v=om11"></script>
+  <script src="core/bridge.js?v=om11"></script>
+  <script src="core/adaptive.js?v=om12"></script>
+  <script src="learn/g1prep.js?v=om11"></script>
+  <script src="learn/generator.js?v=om11"></script>
+  <script src="../../academy/brand/voice/barscha-voice.js?v=om11"></script>
   <script>
   (function(global){
     const p = global.OMStorage.load();
@@ -49,6 +55,6 @@
     b.onclick = () => { global.PlatformBridge.setSound(!global.OMAudio.isEnabled()); paint(); global.OMAudio.click(); };
   })(window);
   </script>
-  <script src="learn/engine.js"></script>
+  <script src="learn/engine.js?v=om12"></script>
 </body>
 </html>

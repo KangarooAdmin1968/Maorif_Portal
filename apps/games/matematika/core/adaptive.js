@@ -90,7 +90,8 @@
   // Per-topic lesson progress:
   // { topicId: {step, done, at,
   //             attempt:  {id,seed,steps,used,sig,step,stepState,results,
-  //                        recent,diff,att,ok,startedAt,finishedAt} | null,
+  //                        recent,diff,att,ok,hearts,zeroed,xpKeys,xp,xpDone,
+  //                        startedAt,finishedAt} | null,
   //             attempts: [archived attempts — capped],
   //             replays:  [{at,att,ok}] — practice runs that never touch mastery} }
   const getLearn = () => state.learn || {};
@@ -106,5 +107,49 @@
     return nxt;
   }
 
-  global.OMAdaptive = { recordResult, statusOf, scoreOf, masteryMap, needsReview, recentMistakes, stats, syncPending, syncAck, getDiag, setDiag, getLearn, setLearn, updateLearn, KEY };
+  /* ---- Gamification: XP, hearts companion data, daily streak, level ----
+     Additive {gam:{xp,streak,lastDay,prXpDay,prXp}} inside om_adaptive_v1 —
+     records without .gam still load; om_platform_v1 is never touched.
+     Streak uses the LOCAL calendar date and only moves on real learning
+     activity (markActivity is called from answer recording, never on load). */
+  const localDay = d => {
+    d = d || new Date();
+    const p = n => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  };
+  const gamBlank = () => ({ xp: 0, streak: 0, lastDay: null, prXpDay: null, prXp: 0 });
+  const getGam = () => Object.assign(gamBlank(), state.gam || {});
+  function updateGam(fn){
+    const g = state.gam || (state.gam = gamBlank());
+    const nxt = fn(g) || g;
+    nxt.level = Math.floor(nxt.xp / 100) + 1;
+    state.gam = nxt;
+    save();
+    return nxt;
+  }
+  // +n XP; level = floor(xp/100)+1. Returns the new record + leveledUp flag.
+  function addXP(n){
+    let leveledUp = false;
+    const g = updateGam(gm => {
+      const before = Math.floor(gm.xp / 100) + 1;
+      gm.xp += n;
+      leveledUp = Math.floor(gm.xp / 100) + 1 > before;
+      return gm;
+    });
+    return { xp: g.xp, level: g.level, streak: g.streak, leveledUp };
+  }
+  // Daily streak: +1 once per local calendar day, and only when the learner
+  // actually answered something — page opens and button taps never count.
+  function markActivity(){
+    updateGam(gm => {
+      const d = localDay();
+      if(gm.lastDay === d) return gm;
+      const yesterday = localDay(new Date(Date.now() - 864e5));
+      gm.streak = gm.lastDay === yesterday ? (gm.streak | 0) + 1 : 1;
+      gm.lastDay = d;
+      return gm;
+    });
+  }
+
+  global.OMAdaptive = { recordResult, statusOf, scoreOf, masteryMap, needsReview, recentMistakes, stats, syncPending, syncAck, getDiag, setDiag, getLearn, setLearn, updateLearn, getGam, updateGam, addXP, markActivity, localDay, KEY };
 })(window);

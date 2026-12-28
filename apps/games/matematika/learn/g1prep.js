@@ -326,9 +326,12 @@
       ]
     },
 
-    /* 9 — Ҷамъ ва тафриқ (model interactive lesson) */
+    /* 9 — Ҷамъ ва тафриқ (model interactive lesson).
+       gen:true → OMLessonGen builds a fresh randomized exercise plan per
+       attempt (adaptive difficulty, no repeated examples); the static
+       steps below stay as the authored fallback. */
     "g1prep-add-sub": {
-      title: "Ҷамъ ва тафриқ", icon: "➕",
+      title: "Ҷамъ ва тафриқ", icon: "➕", gen: true,
       steps: [
         { t:"intro",
           say:"Салом, дӯстам! Имрӯз мо ҶАМЪ (+) ва ТАФРИҚ (−)-ро бо себҳои воқеӣ меомӯзем. Ту худат мебардорӣ ва мегузорӣ — омодаӣ?" },

@@ -87,11 +87,24 @@
   const getDiag = () => state.diagnostic || null;
   function setDiag(d){ state.diagnostic = d; save(); }
 
-  // Per-topic lesson progress: { topicId: {step, done, at} }.
+  // Per-topic lesson progress:
+  // { topicId: {step, done, at,
+  //             attempt:  {id,seed,steps,used,sig,step,stepState,results,
+  //                        recent,diff,att,ok,startedAt,finishedAt} | null,
+  //             attempts: [archived attempts — capped],
+  //             replays:  [{at,att,ok}] — practice runs that never touch mastery} }
   const getLearn = () => state.learn || {};
   function setLearn(topicId, l){
     (state.learn || (state.learn = {}))[topicId] = l; save();
   }
+  function updateLearn(topicId, fn){
+    const all = state.learn || (state.learn = {});
+    const cur = all[topicId] || {};
+    const nxt = fn(cur) || cur;
+    all[topicId] = nxt;
+    save();
+    return nxt;
+  }
 
-  global.OMAdaptive = { recordResult, statusOf, scoreOf, masteryMap, needsReview, recentMistakes, stats, syncPending, syncAck, getDiag, setDiag, getLearn, setLearn, KEY };
+  global.OMAdaptive = { recordResult, statusOf, scoreOf, masteryMap, needsReview, recentMistakes, stats, syncPending, syncAck, getDiag, setDiag, getLearn, setLearn, updateLearn, KEY };
 })(window);

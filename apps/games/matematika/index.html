@@ -682,12 +682,12 @@
           const st = global.OMAdaptive.statusOf(id);
           const doneL = learn[id] && learn[id].done;
           const started = learn[id] && !learn[id].done;
-          const tag = st !== "new" ? (ST_LBL[st] || "🆕 Нав")
-                    : started ? "▶ Нимакорӣ" : "🆕 Нав";
+          const tag = started ? "▶ Нимакорӣ"
+                    : st !== "new" ? (ST_LBL[st] || "🆕 Нав") : "🆕 Нав";
           return `<div class="omw-step" data-lesson="${id}" style="cursor:pointer">
             <div class="omw-step-ico">${ls.icon}</div>
             <div><div class="omw-step-name">${ls.title}</div>
-            <div class="omw-step-info">${doneL ? "Дарс гузаронида шудааст" : "Дарси омӯзишӣ"}</div></div>
+            <div class="omw-step-info">${doneL ? "Дарс гузаронда шудааст — такрор дастрас" : started ? "Нимакорӣ — идома додан мумкин аст" : "Дарси омӯзишӣ"}</div></div>
             <span class="omw-step-tag${st === "mastered" ? " done" : st === "weak" || st === "review" ? " weak" : ""}">${tag}</span></div>`;
         }).join("");
       // Bind AFTER all innerHTML writes — `innerHTML +=` reparses the list and

@@ -107,6 +107,13 @@ CACHES = {
         'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
         'LOCATION': os.environ.get(
             'DJANGO_CACHE_DIR', str(BASE_DIR / 'data' / 'cache')),
+        'OPTIONS': {
+            # Default MAX_ENTRIES=300 randomly culls ~100 files per set
+            # past the cap — school-scoped keys (cls-gpa, dirty stamps,
+            # cs-ensure markers, parent-portal) pushed the dir over the
+            # edge and ranking shadows were eaten. 20k files is plenty.
+            'MAX_ENTRIES': 20000,
+        },
     }
 }
 

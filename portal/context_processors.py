@@ -1,10 +1,19 @@
 import re
 
 from django.conf import settings
+from django.core.cache import cache
 
 from .models import School, Student, ClassSubject, normalize_class_name
 from .monitoring import can_access_monitoring
 from .utils import class_numeric_part, is_academic_school
+
+# The «Барои волидон» navbar payload is identical for every render and
+# only changes with school/class/student structure — the ranking-input
+# signal already drops this key on any such save, so the per-render
+# rebuild (two table-wide DISTINCT scans + a regex pass over every row +
+# a large pickled rank read) runs at most once per TTL, not once per page.
+PARENT_PORTAL_CACHE_KEY = 'parent-portal:v1'
+PARENT_PORTAL_TTL = 900
 
 
 def user_role(request):
@@ -38,6 +47,20 @@ def parent_portal(request):
     Classes are derived the same way as the class_list view: the union of
     Student.class_name and ClassSubject.class_name per school.
     """
+    try:
+        data = cache.get(PARENT_PORTAL_CACHE_KEY)
+    except Exception:
+        data = None
+    if data is None:
+        data = _build_parent_portal_data()
+        try:
+            cache.set(PARENT_PORTAL_CACHE_KEY, data, PARENT_PORTAL_TTL)
+        except Exception:
+            pass
+    return {'parent_portal_data': data}
+
+
+def _build_parent_portal_data():
     # Only real general-education schools are offered to parents/students —
     # preschools, kindergartens and education departments stay hidden.
     schools = [s for s in School.objects.all() if is_academic_school(s)]
@@ -78,7 +101,7 @@ def parent_portal(request):
         norm = {}
     ranks = norm.get('ranks', {})
 
-    data = {
+    return {
         'schools': [{'id': s.id, 'name': s.name,
                      'rank': ranks.get(s.id)} for s in schools],
         'rank_total': norm.get('total', 0),
@@ -87,4 +110,3 @@ def parent_portal(request):
             for sid, names in classes_map.items()
         },
     }
-    return {'parent_portal_data': data}

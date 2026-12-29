@@ -1,5 +1,6 @@
 import re
 import datetime
+from functools import lru_cache
 from urllib.parse import unquote
 from django.db import models
 from django.contrib.auth.models import User
@@ -35,7 +36,13 @@ def normalize_class_name(raw):
     """10a, 10-a, 10_a -> 10-А (Cyrillic uppercase)"""
     if not raw:
         return ''
-    raw = str(raw)
+    return _normalize_class_name_cached(str(raw))
+
+
+# Called inside hot row loops (journal renders, canonical dedup, class
+# maps); inputs repeat heavily, so memoize the pure transform.
+@lru_cache(maxsize=8192)
+def _normalize_class_name_cached(raw):
     # URL path params arrive decoded once; links copied/shared through
     # other tools or hit by crawlers may carry extra percent-encoding
     # layers ("/class/5-%25D0%2590/" decodes to the literal "5-%D0%90").

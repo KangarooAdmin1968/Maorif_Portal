@@ -16,7 +16,7 @@ from django.utils import timezone
 
 from .models import (
     Assessment, ClassSubject, DailyActivity, Grade, QuarterGrade, School,
-    Student, StudentMovement,
+    Student, StudentMovement, SubjectDeactivationRequest,
 )
 
 logger = logging.getLogger(__name__)
@@ -120,27 +120,114 @@ def on_user_logged_in(sender, request, user, **kwargs):
         logger.exception('Failed to seed password-change flag on login')
 
 
+# Batch-write contexts (journal POST, daily_save, monthly_save, imports)
+# save dozens of rows per request — each post_save used to run the full
+# invalidation (a delete_many plus a dirty stamp plus an on_commit hook,
+# all FileBasedCache disk ops). Inside defer_ranking_invalidation() the
+# signal only collects the touched school ids; the caller's exit runs one
+# real invalidation for the whole batch.
+_ranking_invalidation_deferred = contextvars.ContextVar(
+    'ranking_invalidation_deferred', default=None)
+
+# Structural senders — their writes can change a class's ClassSubject set,
+# so they also bump the CS_STRUCTURE_GEN marker that gates
+# ensure_class_subjects fast-paths. Grade/QuarterGrade churn does not.
+_STRUCTURE_SENDERS = (
+    School, ClassSubject, Student, SubjectDeactivationRequest)
+
+
+def _ranking_school_id(sender, instance):
+    """School whose ranking data a write touched — best-effort, never
+    raises. Used to stamp the per-school dirty key so school-scoped
+    caches (class_list GPA) only recompute for the school that changed."""
+    if instance is None:
+        return None
+    try:
+        if sender is School:
+            return instance.pk
+        if sender is ClassSubject:
+            return instance.school_id
+        if sender is Student:
+            return instance.school_id
+        if sender in (Grade, QuarterGrade) and instance.student_id:
+            return (Student.objects.filter(pk=instance.student_id)
+                    .values_list('school_id', flat=True).first())
+        if sender is Assessment and instance.class_subject_id:
+            return (ClassSubject.objects
+                    .filter(pk=instance.class_subject_id)
+                    .values_list('school_id', flat=True).first())
+        if sender is StudentMovement and instance.student_id:
+            return (Student.objects.filter(pk=instance.student_id)
+                    .values_list('school_id', flat=True).first())
+    except Exception:
+        return None
+    return None
+
+
+@contextlib.contextmanager
+def defer_ranking_invalidation():
+    """Collect school ids touched by a batch write; invalidate once on
+    exit. defer_quarter_recalc wraps this, so every batch endpoint gets
+    the single invalidation for free."""
+    bucket = {'schools': set(), 'struct': False}
+    token = _ranking_invalidation_deferred.set(bucket)
+    try:
+        yield bucket
+    finally:
+        _ranking_invalidation_deferred.reset(token)
+        _do_ranking_invalidation(bucket['schools'], bucket['struct'])
+
+
 def invalidate_ranking_caches(sender, **kwargs):
     """Drop the global ranking-result cache keys when ranking inputs change.
 
-    Deliberately cheap: cache deletes plus one dirty-timestamp write — no
-    ranking computation, no model writes, no queries. Shadow copies stay
-    so rate-limited readers still have data; the dirty stamp catches a
-    save that lands while a refresh is mid-flight. A failure to
-    invalidate must never break the save/delete that triggered it; the
-    60s TTL is the backstop.
+    Deliberately cheap: cache deletes plus dirty-timestamp writes — no
+    ranking computation, no model writes. Shadow copies stay so
+    rate-limited readers still have data; the dirty stamp catches a save
+    that lands while a refresh is mid-flight. A failure to invalidate
+    must never break the save/delete that triggered it; the entry TTL is
+    the backstop. Inside a deferred batch only the touched school is
+    collected — one real invalidation runs at the batch's end.
     """
+    defer = _ranking_invalidation_deferred.get()
+    if defer is not None:
+        sid = _ranking_school_id(sender, kwargs.get('instance'))
+        if sid:
+            defer['schools'].add(sid)
+        if sender in _STRUCTURE_SENDERS:
+            defer['struct'] = True
+        return
+    _do_ranking_invalidation(
+        {_ranking_school_id(sender, kwargs.get('instance'))},
+        sender in _STRUCTURE_SENDERS)
+
+
+def _do_ranking_invalidation(school_ids, bump_structure=False):
+    """One real invalidation pass: global keys + dirty stamps for every
+    collected school (plus the global stamp school-scoped caches fall
+    back to), plus the structure-generation bump when a structural model
+    changed."""
     from .views import (  # local import avoids cycles
-        RANKING_CACHE_KEYS, RANKING_DIRTY_KEY, RANKING_DIRTY_TTL,
-        READINESS_CACHE_KEY,
+        CS_STRUCTURE_GEN_KEY, RANKING_CACHE_KEYS, RANKING_DIRTY_KEY,
+        RANKING_DIRTY_TTL, READINESS_CACHE_KEY, ranking_dirty_school_key,
     )
     from .teacher_rating import TEACHER_NORM_CACHE_KEY
+    from .context_processors import PARENT_PORTAL_CACHE_KEY
 
+    now = time.time()
     try:
         cache.delete_many(
             RANKING_CACHE_KEYS
-            + (READINESS_CACHE_KEY, TEACHER_NORM_CACHE_KEY))
-        cache.set(RANKING_DIRTY_KEY, time.time(), timeout=RANKING_DIRTY_TTL)
+            + (READINESS_CACHE_KEY, TEACHER_NORM_CACHE_KEY,
+               PARENT_PORTAL_CACHE_KEY))
+        if bump_structure:
+            cache.set(CS_STRUCTURE_GEN_KEY, now)
+        cache.set(RANKING_DIRTY_KEY, now, timeout=RANKING_DIRTY_TTL)
+        for sid in school_ids:
+            if sid:
+                cache.set(
+                    ranking_dirty_school_key(sid), now,
+                    timeout=RANKING_DIRTY_TTL)
     except Exception:
         logger.exception('Failed to invalidate ranking caches')
 
@@ -149,15 +236,22 @@ def invalidate_ranking_caches(sender, **kwargs):
     # data and mark its result fresh. Re-stamping on commit marks that
     # entry stale so the change lands within the refresh window. Runs
     # immediately when no transaction is open; rollback queues nothing.
-    transaction.on_commit(_restamp_ranking_dirty)
+    sids = frozenset(s for s in school_ids if s)
+    transaction.on_commit(lambda: _restamp_ranking_dirty(sids))
 
 
-def _restamp_ranking_dirty():
-    """Refresh the ranking dirty marker at transaction commit time."""
-    from .views import RANKING_DIRTY_KEY, RANKING_DIRTY_TTL
+def _restamp_ranking_dirty(school_ids=frozenset()):
+    """Refresh the ranking dirty markers at transaction commit time."""
+    from .views import (  # local import avoids cycles
+        RANKING_DIRTY_KEY, RANKING_DIRTY_TTL, ranking_dirty_school_key)
 
     try:
-        cache.set(RANKING_DIRTY_KEY, time.time(), timeout=RANKING_DIRTY_TTL)
+        now = time.time()
+        cache.set(RANKING_DIRTY_KEY, now, timeout=RANKING_DIRTY_TTL)
+        for sid in school_ids:
+            cache.set(
+                ranking_dirty_school_key(sid), now,
+                timeout=RANKING_DIRTY_TTL)
     except Exception:
         logger.exception('Failed to re-stamp ranking dirty marker')
 
@@ -196,11 +290,17 @@ _quarter_recalc_deferred = contextvars.ContextVar(
 
 @contextlib.contextmanager
 def defer_quarter_recalc():
-    """Collect affected quarter keys instead of recalculating per save."""
+    """Collect affected quarter keys instead of recalculating per save.
+
+    Ranking-cache invalidation is deferred alongside: the batch writes
+    N rows and the signal layer emits exactly one invalidation pass at
+    the end instead of one per row.
+    """
     bucket = set()
     token = _quarter_recalc_deferred.set(bucket)
     try:
-        yield bucket
+        with defer_ranking_invalidation():
+            yield bucket
     finally:
         _quarter_recalc_deferred.reset(token)
 

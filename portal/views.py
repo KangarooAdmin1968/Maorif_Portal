@@ -2020,6 +2020,23 @@ RANKING_LOCK_POLL = 0.05
 # invalidates its result — only entries post-dating this stamp are fresh.
 RANKING_DIRTY_KEY = 'rank:v1:dirty'
 RANKING_DIRTY_TTL = RANKING_STALE_TTL
+# Per-school dirty stamps, written alongside the global one by
+# invalidate_ranking_caches. School-scoped caches (the class_list GPA
+# scan) key freshness on these so a grade save in school A never forces
+# a recompute for school B — during the morning save burst each school
+# pays at most one scan per RANKING_REFRESH_INTERVAL, and only while its
+# own data actually changes.
+RANKING_DIRTY_SCHOOL_FMT = 'rank:v1:dirty:s{}'
+# Generation stamp bumped only by STRUCTURAL saves (School, ClassSubject,
+# Student, SubjectDeactivationRequest) — never by grade churn. Read paths
+# that maintain derived ClassSubject sets (class_detail's
+# ensure_class_subjects call) validate their marker against it, so a
+# batch of grade saves cannot re-trigger provisioning work.
+CS_STRUCTURE_GEN_KEY = 'cs-structure-gen:v1'
+
+
+def ranking_dirty_school_key(school_id):
+    return RANKING_DIRTY_SCHOOL_FMT.format(school_id)
 # District-wide school_readiness_rating payload. Kept out of
 # RANKING_CACHE_KEYS so the four leaderboards' warmup/invalidation
 # bookkeeping is untouched; the dirty stamp still bounds its freshness
@@ -2157,11 +2174,11 @@ def _ranking_lock_acquire(key):
     return (handle, gate)
 
 
-def _ranking_lookup(key):
+def _ranking_lookup(key, dirty_key=RANKING_DIRTY_KEY):
     """(hit, data, stale): fresh main entry or rate-limited shadow."""
     now = time.time()
     entry = _ranking_cache_get(key)
-    dirty = _ranking_cache_get(RANKING_DIRTY_KEY) or 0.0
+    dirty = _ranking_cache_get(dirty_key) or 0.0
     if (isinstance(entry, tuple) and entry[0] > dirty
             and now - entry[0] < RANKING_CACHE_TTL):
         return True, entry[1], None
@@ -2172,14 +2189,15 @@ def _ranking_lookup(key):
     return False, None, stale
 
 
-def _ranking_refresh(key, compute, locks, stale):
+def _ranking_refresh(key, compute, locks, stale,
+                     dirty_key=RANKING_DIRTY_KEY):
     """Recompute `key` while holding `locks` — the (per-key lock,
     refresh gate) pair from _ranking_lock_acquire; both are released on
     every exit path, including a failed compute."""
     try:
         # A sibling may have finished the same refresh between our lookup
         # and the lock acquisition — reuse its result.
-        hit, data, latest_stale = _ranking_lookup(key)
+        hit, data, latest_stale = _ranking_lookup(key, dirty_key)
         if hit:
             return data
         if isinstance(latest_stale, tuple):
@@ -2212,22 +2230,23 @@ def _ranking_refresh(key, compute, locks, stale):
             _ranking_flock_release(handle)
 
 
-def _ranking_cached(key, compute):
+def _ranking_cached(key, compute, dirty_key=RANKING_DIRTY_KEY):
     """Return ``compute()`` output through the bounded-refresh cache.
 
     Entries are ``(computed_at, data)`` tuples stamped at refresh start,
     so a save landing mid-refresh still invalidates the result via
-    RANKING_DIRTY_KEY. Resolution order: fresh main entry; shadow entry
-    inside the refresh interval (the rate limit); recompute under the
-    cross-process single-flight lock pair (site-wide gate + per-key
-    lock — at most one refresh runs anywhere); shadow entry while another
-    worker refreshes; on a cold start, wait for that worker's result,
-    taking over the locks once released (holder finished, failed or
-    died). compute() only ever runs while holding both OS locks: a
-    cold-start waiter that cannot get them within RANKING_LOCK_WAIT
-    raises RankingRefreshBusy.
+    ``dirty_key`` (RANKING_DIRTY_KEY by default; school-scoped caches may
+    pass ranking_dirty_school_key(id) so saves elsewhere never dirty
+    them). Resolution order: fresh main entry; shadow entry inside the
+    refresh interval (the rate limit); recompute under the cross-process
+    single-flight lock pair (site-wide gate + per-key lock — at most one
+    refresh runs anywhere); shadow entry while another worker refreshes;
+    on a cold start, wait for that worker's result, taking over the locks
+    once released (holder finished, failed or died). compute() only ever
+    runs while holding both OS locks: a cold-start waiter that cannot get
+    them within RANKING_LOCK_WAIT raises RankingRefreshBusy.
     """
-    hit, data, stale = _ranking_lookup(key)
+    hit, data, stale = _ranking_lookup(key, dirty_key)
     if hit:
         return data
     if _ranking_read_only.get():
@@ -2240,7 +2259,7 @@ def _ranking_cached(key, compute):
             f'Ranking refresh of {key} deferred to background job')
     locks = _ranking_lock_acquire(key)
     if locks is not None:
-        return _ranking_refresh(key, compute, locks, stale)
+        return _ranking_refresh(key, compute, locks, stale, dirty_key)
     if isinstance(stale, tuple):
         return stale[1]
     for _ in range(int(RANKING_LOCK_WAIT / RANKING_LOCK_POLL)):
@@ -2250,7 +2269,7 @@ def _ranking_cached(key, compute):
             return entry[1]
         locks = _ranking_lock_acquire(key)
         if locks is not None:
-            return _ranking_refresh(key, compute, locks, stale)
+            return _ranking_refresh(key, compute, locks, stale, dirty_key)
     logger.error('Ranking refresh of %s: lock not obtained within %ss; '
                  'not computing without the lock', key, RANKING_LOCK_WAIT)
     raise RankingRefreshBusy(
@@ -3297,10 +3316,11 @@ def school_add(request):
     return render(request, 'portal/school_form.html', {'form': form})
 
 
-# Class-list GPA scan: shared cache lifetime. Long enough to collapse the
-# evening burst of identical page loads into one scan, short enough that a
-# grade saved a moment ago still shows up promptly.
-CLASS_LIST_GPA_TTL = 90
+# Class-list GPA scan lifetime: the bounded-refresh machinery's
+# RANKING_CACHE_TTL backstop; freshness comes from the school-scoped
+# dirty stamp — a grade save here invalidates instantly, saves elsewhere
+# never touch it, and the refresh-interval/shadow pair caps recomputes
+# at one per interval per school during save bursts.
 
 
 def class_list(request, school_id=None):
@@ -3365,19 +3385,12 @@ def class_list(request, school_id=None):
     ay_start, ay_end = academic_year_bounds()
     ay = academic_year_start()
     gpa_cache_key = f'cls-gpa:v1:{getattr(school, "id", None)}:{ay}'
-    totals = None
-    try:
-        entry = cache.get(gpa_cache_key)
-        dirty = cache.get(RANKING_DIRTY_KEY) or 0.0
-        if (isinstance(entry, tuple) and entry[0] > dirty):
-            totals = entry[1]
-    except Exception:
-        totals = None
-    if totals is None:
-        # Stamp at scan start — a save committing mid-scan bumps the
-        # dirty marker past it and the result is never served fresh.
-        started = time.time()
-        totals = defaultdict(lambda: [0.0, 0])
+
+    def _compute_class_gpa_totals():
+        # Stamp discipline comes from _ranking_cached: the entry is
+        # stamped at refresh start, so a save committing mid-scan bumps
+        # the dirty marker past it and the result is never served fresh.
+        acc_map = defaultdict(lambda: [0.0, 0])
         grade_rows = (Grade.objects
                       .filter(student__school=school,
                               student__is_archived=False,
@@ -3388,7 +3401,7 @@ def class_list(request, school_id=None):
                               'assessment_id', 'lesson_id', 'score',
                               'student__class_name'))
         for g in canonical_grade_values(grade_rows.iterator()):
-            t = totals[g['student__class_name']]
+            t = acc_map[g['student__class_name']]
             t[0] += float(g['score'])
             t[1] += 1
         for cls, s, n in (QuarterGrade.objects
@@ -3398,7 +3411,7 @@ def class_list(request, school_id=None):
                 .order_by().values('class_name')
                 .annotate(t=Sum('grade'), n=Count('id'))
                 .values_list('class_name', 't', 'n')):
-            acc = totals[cls]
+            acc = acc_map[cls]
             acc[0] += float(s)
             acc[1] += n
         for cls, s, n in (QuarterGrade.objects
@@ -3407,14 +3420,24 @@ def class_list(request, school_id=None):
                 .order_by().values('class_name')
                 .annotate(t=Sum('att_grade'), n=Count('id'))
                 .values_list('class_name', 't', 'n')):
-            acc = totals[cls]
+            acc = acc_map[cls]
             acc[0] += float(s)
             acc[1] += n
-        totals = dict(totals)
-        try:
-            cache.set(gpa_cache_key, (started, totals), CLASS_LIST_GPA_TTL)
-        except Exception:
-            pass
+        return dict(acc_map)
+
+    # School-scoped dirty key: a grade saved in school A leaves school
+    # B's entry fresh, and during this school's own save burst the
+    # bounded refresh recomputes at most once per interval while every
+    # other reader is served the shadow copy.
+    try:
+        totals = _ranking_cached(
+            gpa_cache_key, _compute_class_gpa_totals,
+            dirty_key=(ranking_dirty_school_key(school.id)
+                       if school is not None else RANKING_DIRTY_KEY))
+    except RankingRefreshBusy:
+        # Cold cache while the refresh gate is held — render the list
+        # without GPA cells rather than queue behind a district refresh.
+        totals = {}
 
     for cname in class_names:
         if is_non_graded(cname):
@@ -3566,7 +3589,14 @@ def class_detail(request, school_id, class_name):
         or Student.all_objects.filter(school=school, class_name=class_name).exists()
         or school_declares_class(school, class_name)
     ):
-        ensure_class_subjects(school, class_name)
+        # The reconcile pass costs ~1 query per curriculum subject — run it
+        # at most once per CS_STRUCTURE_GEN generation: structural saves
+        # (School/ClassSubject/Student/deactivation) bump the generation and
+        # re-arm every marker; grade churn never does.
+        ensure_key = f'ensure-cs:v1:{school.id}:{class_name}'
+        if cache.get(ensure_key) != (cache.get(CS_STRUCTURE_GEN_KEY) or 0):
+            ensure_class_subjects(school, class_name)
+            cache.set(ensure_key, cache.get(CS_STRUCTURE_GEN_KEY) or 0, 3600)
     students = sort_students(Student.objects.filter(
         school=school, class_name=class_name))
     total_count = len(students)
@@ -4232,6 +4262,14 @@ def grade_entry(request, school_id, class_name, subject):
         # Un-graded curriculum subjects (СОАТИ ТАРБИЯВӢ, ҚОИДАИ ҲАРАКАТ
         # ДАР РОҲ) never take scores — attendance/conduct stays editable.
         subject_scored = is_graded_subject(subject)
+        # Loop invariants — the attestation year and its quarter-0 lock
+        # are identical for every student; resolving them inside the loop
+        # cost one QuarterLock query per roster row.
+        att_year = academic_year_start()
+        att_unlocked = (
+            subject_scored
+            and not is_quarter_locked(
+                school, class_name, subject, 0, att_year))
         deferred = set()
         try:
             with defer_quarter_recalc() as deferred:
@@ -4300,9 +4338,7 @@ def grade_entry(request, school_id, class_name, subject):
                     # The mark is keyed to the CURRENT academic year — a
                     # prior-year attestation under the same class label is a
                     # different record.
-                    att_year = academic_year_start()
-                    if subject_scored and not is_quarter_locked(
-                            school, class_name, subject, 0, att_year):
+                    if att_unlocked:
                         qval = request.POST.get(f"att_{student.id}", '').strip()
                         if qval:
                             try:
@@ -4417,16 +4453,19 @@ def grade_entry(request, school_id, class_name, subject):
     # against the assessment's OWN date — the same row used for the daily
     # carry-over, so no extra query.
     prior_behavior_hist = defaultdict(list)
-    for g in Grade.objects.filter(
+    # values_list: the history only feeds (sid, date, score) lookups —
+    # instantiating full Grade objects for every past row was the cost.
+    for sid, bdate, bscore in (Grade.objects.filter(
         student__in=students,
         subject=subject,
         behavior_score__isnull=False,
         date__lt=selected_date,
         assessment__isnull=True,
-    ).order_by('student_id', '-date', '-pk'):
-        if g.student_id not in prior_behavior:
-            prior_behavior[g.student_id] = g.behavior_score
-        prior_behavior_hist[g.student_id].append((g.date, g.behavior_score))
+    ).order_by('student_id', '-date', '-pk').values_list(
+            'student_id', 'date', 'behavior_score')):
+        if sid not in prior_behavior:
+            prior_behavior[sid] = bscore
+        prior_behavior_hist[sid].append((bdate, bscore))
 
     # Display chain per student: today's slot value -> latest stored value
     # FOR THIS SUBJECT -> neutral default 5. The 5 is display-only: untouched
@@ -4460,20 +4499,27 @@ def grade_entry(request, school_id, class_name, subject):
     # Collect scored daily rows per student for live quarter bridging.
     # Rows are split into current (legacy + non-АҶМ) and АҶМ pools inside
     # _split_quarter_grades; each АҶМ assessment contributes exactly once.
+    # _year_contributing_filter is the exact SQL form of the split's own
+    # year attribution — prior-year rows were always discarded in Python,
+    # so narrowing the fetch changes nothing except skipping them.
+    ay_year = academic_year_start()
     grades_by_student = defaultdict(list)
-    for g in Grade.objects.filter(
+    pool = Grade.objects.filter(
         student__in=students,
         subject=subject,
         period='Холҳои ҷорӣ (Онлайн)',
         score__isnull=False
-    ).select_related('assessment'):
+    ).select_related('assessment')
+    contributing = _year_contributing_filter(ay_year)
+    if contributing is not None:
+        pool = pool.filter(contributing)
+    for g in pool:
         grades_by_student[g.student_id].append(g)
 
     quarter_grades = {}
     display_quarter_grades = {}
     live_quarter_flags = {}
     calculated = {}
-    ay_year = academic_year_start()
     for student in students:
         sid = student.id
         official = qmap_by_student.get(sid, {})
@@ -4550,9 +4596,14 @@ def grade_entry(request, school_id, class_name, subject):
                 'work_type_label': work_type_label(a.work_type),
                 'summative_scope': a.summative_scope,
                 'semantics': result_semantics_for(a).get('semantics'),
-                'locked': is_quarter_locked(
-                    school, class_name, subject, a.quarter,
-                    academic_year_start(a.date)),
+                # locked_quarters (fetched once above) answers current-year
+                # assessments; other-year rows fall back to the lock query.
+                'locked': (
+                    a.quarter in locked_quarters
+                    if academic_year_start(a.date) == ay_year
+                    else is_quarter_locked(
+                        school, class_name, subject, a.quarter,
+                        academic_year_start(a.date))),
             })
             # Mode lock is slot-scoped: with a lesson selected only that
             # lesson's assessments lock it; otherwise only the legacy
@@ -4585,6 +4636,14 @@ def grade_entry(request, school_id, class_name, subject):
     # Lesson picker payload: each lesson carries its mode so the UI can mark
     # Ҷорӣ/Назорат per lesson without a second query.
     lessons_payload = []
+    grade_lesson_ids = assessment_lesson_ids = set()
+    if day_lessons:
+        # Two grouped lookups for the whole day's lessons — the previous
+        # per-lesson EXISTS pair cost 2 queries per lesson slot.
+        grade_lesson_ids = set(Grade.objects.filter(
+            lesson__in=day_lessons).values_list('lesson_id', flat=True))
+        assessment_lesson_ids = set(Assessment.objects.filter(
+            lesson__in=day_lessons).values_list('lesson_id', flat=True))
     for l in day_lessons:
         has_control = any(
             a['lesson_id'] == l.id and a['date'] == selected_date.isoformat()
@@ -4592,8 +4651,8 @@ def grade_entry(request, school_id, class_name, subject):
         )
         has_data = (
             has_control
-            or Grade.objects.filter(lesson=l).exists()
-            or Assessment.objects.filter(lesson=l).exists()
+            or l.id in grade_lesson_ids
+            or l.id in assessment_lesson_ids
         )
         lessons_payload.append({
             'id': l.id,

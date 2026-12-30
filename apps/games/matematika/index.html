@@ -365,6 +365,7 @@
         <img class="omw-coach-img" id="worldImg" src="../../academy/brand/mascot/expressions/barscha-happy-cutout-480.webp" alt="Барсча">
         <div class="omw-coach-say" id="worldSay"></div>
       </div>
+      <div class="omw-grade-sel"><span>📚 Синф:</span><select id="worldGrade" aria-label="Интихоби синф"></select></div>
       <div id="worldList"></div>
     </div>
   </div>
@@ -763,8 +764,14 @@
       return fused;
     }
     const hasLesson = id => !!(global.OMLessons && global.OMLessons[id]);
-    const unmetPrereqs = (t, fused) =>
-      (t.prereq || []).filter(p => fused[p] !== "mastered" && fused[p] !== "review");
+    // Prereq is satisfied by mastery/review OR by a completed lesson
+    // (learn.done) — otherwise lesson chains would stay locked until the
+    // stricter multi-session mastery threshold is reached.
+    const unmetPrereqs = (t, fused) => {
+      const lm = global.OMAdaptive.getLearn() || {};
+      return (t.prereq || []).filter(p =>
+        fused[p] !== "mastered" && fused[p] !== "review" && !(lm[p] && lm[p].done));
+    };
 
     function topicRow(t, fused, nextId){
       const L = hasLesson(t.id) ? global.OMLessons[t.id] : null;
@@ -806,26 +813,32 @@
       });
     }
 
+    // ---- world overlay: one grade at a time, never mixed ----
+    let curWorld = null;
+    function renderWorldList(){
+      const g = Number($("worldGrade").value) || currentGrade();
+      const fused = fusedMasteryMap();
+      const tops = global.OMCurriculum.byWorld(curWorld.id)
+        .filter(t => t.grades.includes(g));
+      $("worldList").innerHTML = tops.length
+        ? tops.map(t => topicRow(t, fused)).join("")
+        : `<div class="omw-done-flag">Дар синфи ${g} мавзӯъ нест 🛠️</div>`;
+      bindLessonClicks($("worldList"));
+    }
     function openWorld(s){
+      curWorld = s;
       curReady.then(() => {
-        const fused = fusedMasteryMap();
-        const gmin = t => t.grades.length ? Math.min(...t.grades) : 99;
-        const tops = global.OMCurriculum.byWorld(s.id).slice().sort((a,b) => gmin(a) - gmin(b));
         $("worldTitle").textContent = s.ico + " " + s.name;
         $("worldSay").textContent = s.id === "olimpiada"
           ? "Ин ҷо маводи иловагӣ ва олимпиадавӣ — берун аз барномаи расмӣ. Барои ақли тез! 🏆"
           : "Мавзӯъҳои ин олам: дарсҳои омода кушодаанд, боқимонда омода мешаванд. 🛠️";
-        const band = s.id === "olimpiada"
-          ? t => gmin(t) <= 4 ? "Сатҳи ибтидоӣ" : gmin(t) <= 8 ? "Сатҳи миёна" : "Сатҳи болоӣ"
-          : t => `Синфи ${gmin(t)}`;
-        let html = "", last = "";
-        tops.forEach(t => {
-          const b = band(t);
-          if(b !== last){ html += `<div class="omw-ghead">${b}</div>`; last = b; }
-          html += topicRow(t, fused);
-        });
-        $("worldList").innerHTML = html || `<div class="omw-done-flag">Мавзӯъҳо омода мешаванд 🛠️</div>`;
-        bindLessonClicks($("worldList"));
+        const gs = [...new Set(global.OMCurriculum.byWorld(s.id).flatMap(t => t.grades))]
+          .sort((a, b) => a - b);
+        const sel = $("worldGrade");
+        sel.innerHTML = gs.map(g => `<option value="${g}">Синфи ${g}</option>`).join("");
+        const want = currentGrade();
+        sel.value = String(gs.includes(want) ? want : gs[0]);
+        renderWorldList();
         $("ovWorld").hidden = false;
       });
     }
@@ -864,6 +877,7 @@
     $("pathStart").onclick = () => { global.OMAudio.click(); location.href = "learn.html"; };
     $("pathRetest").onclick = () => { $("ovPath").hidden = true; startDiag("test"); };
     $("worldClose").onclick = () => { $("ovWorld").hidden = true; };
+    $("worldGrade").onchange = () => { global.OMAudio.click(); renderWorldList(); };
 
     // Grade selector — writes to the existing profile.selectedGrade (om_platform_v1).
     const pgSel = $("pathGrade");

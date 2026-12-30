@@ -8,7 +8,7 @@
   },
   "topics": [
     { "id": "g1prep-add-sub", "title": "Ҷамъ ва тафриқ",                        "world": "prep",       "grades": [1], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g1prep-more-less"],            "difficulty": 1, "lesson": { "engine": "OMLessons" } },
-    { "id": "g1-count-10",    "title": "Шумурдан ва ададҳои 1–10",              "world": "adadho",     "grades": [1], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g1prep-more-less"],            "difficulty": 1 },
+    { "id": "g1-count-10",    "title": "Шумурдан ва ададҳои 1–10",              "world": "adadho",     "grades": [1], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": [],                            "difficulty": 1 },
     { "id": "g1-compare",     "title": "Муқоисаи ададҳо: зиёд, кам, баробар",   "world": "adadho",     "grades": [1], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g1-count-10"],               "difficulty": 1 },
     { "id": "g1-digits",      "title": "Якка ва даҳӣ: таркиби адад",            "world": "adadho",     "grades": [1], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g1-count-10"],               "difficulty": 1 },
     { "id": "g1-shapes",      "title": "Нуқта, хат ва шаклҳои геометрӣ",        "world": "geometriya", "grades": [1], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": [],                            "difficulty": 1 },

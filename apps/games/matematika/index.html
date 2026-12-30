@@ -381,6 +381,7 @@
   <script src="core/adaptive.js?v=om12"></script>
   <script src="assessment/diagnostic.js?v=om11"></script>
   <script src="learn/g1prep.js?v=om11"></script>
+  <script src="learn/g1.js?v=om13"></script>
   <script src="../../academy/brand/voice/barscha-voice.js?v=om11"></script>
   <script>
   (function(global){
@@ -718,7 +719,7 @@
       const learn = global.OMAdaptive.getLearn();
       const ST_LBL = { mastered:"✅ Азбаршуда", review:"🔁 Такрор", weak:"📖 Омӯзиш", learning:"📚 Омӯхта шуда истодааст" };
       $("pathList").innerHTML += `<div class="omw-done-flag" style="margin-top:14px">🎒 Мактаби омодагӣ — дарсҳои кушода</div>` +
-        (global.OMLessons.ORDER || []).map(id => {
+        (global.OMLessons.ORDER || []).filter(id => id.indexOf("g1prep-") === 0).map(id => {
           const ls = global.OMLessons[id];
           const st = global.OMAdaptive.statusOf(id);
           const doneL = learn[id] && learn[id].done;

@@ -14,6 +14,18 @@
 }
 
 *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+
+/* Майдонҳои воридкунии ҷавоб — матни кабуди тира дар заминаи равшан,
+   то дар ҳамаи мавзӯъҳо (аз ҷумла theme-senior) хондашаванда бошад */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=color]),
+textarea{
+  color:#172554;
+  background:#ffffff;
+  caret-color:#172554;
+}
+input::placeholder,textarea::placeholder{color:#93a7c6;opacity:1}
+input::-webkit-input-placeholder,textarea::-webkit-input-placeholder{color:#93a7c6}
+input::selection,textarea::selection{background:#c3d7ff;color:#172554}
 html,body.om-body{
   max-width:100%;
   overflow-x:hidden;

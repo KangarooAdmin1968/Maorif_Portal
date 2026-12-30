@@ -1,0 +1,23 @@
+{
+  "id": "grade11",
+  "title": "Синфи 11 — алгебра ва оғози таҳлил; стереометрия",
+  "status": "draft",
+  "_meta": {
+    "warning": "Topics reflect the standard Tajikistan Grade 11 program outline but are NOT yet verified against the official textbook — needsVerification stays true until 'official' is recorded.",
+    "order": "topics[] array order is the intended learning order (analysis block, then stereometry block, then review)."
+  },
+  "topics": [
+    { "id": "g11-derivative",      "title": "Ҳосила ва қоидаҳои ҳосилгирӣ",                 "world": "oli",        "grades": [11], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g10-exp-func"],                 "difficulty": 4 },
+    { "id": "g11-der-apply",       "title": "Татбиқи ҳосила: монотонӣ ва экстремум",        "world": "oli",        "grades": [11], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g11-derivative"],               "difficulty": 5 },
+    { "id": "g11-integral",        "title": "Ҳосили аввал ва интеграли муайян",             "world": "oli",        "grades": [11], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g11-derivative"],               "difficulty": 5 },
+    { "id": "g11-power-func",      "title": "Функсияи тавонӣ ва таҳлили умумии функсияҳо",  "world": "oli",        "grades": [11], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g10-log-func","g11-derivative"],  "difficulty": 5 },
+    { "id": "g11-eq-mixed",        "title": "Муодилаҳо ва нобаробариҳои мураккаб",          "world": "oli",        "grades": [11], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g10-log-eq","g10-trig-eq"],     "difficulty": 5 },
+    { "id": "g11-trig-adv",        "title": "Муодила ва системаҳои тригонометрӣ",           "world": "oli",        "grades": [11], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g10-trig-eq"],                  "difficulty": 5 },
+    { "id": "g11-prob",            "title": "Эҳтимолият ва омор: сатҳи боло",               "world": "oli",        "grades": [11], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g9-prob"],                      "difficulty": 4 },
+    { "id": "g11-stereo-bodies",   "title": "Ҷисмҳои даврзанӣ: силиндр, конус ва кура",     "world": "geometriya", "grades": [11], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g10-stereo-polyhedra"],         "difficulty": 4 },
+    { "id": "g11-stereo-surface",  "title": "Масоҳати рӯи ҷисмҳо",                          "world": "geometriya", "grades": [11], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g11-stereo-bodies"],            "difficulty": 4 },
+    { "id": "g11-stereo-volume",   "title": "Ҳаҷми ҷисмҳо",                                 "world": "geometriya", "grades": [11], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g11-stereo-bodies"],            "difficulty": 5 },
+    { "id": "g11-stereo-combo",    "title": "Таркиби ҷисмҳо дар фазо",                      "world": "geometriya", "grades": [11], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g11-stereo-volume"],            "difficulty": 5 },
+    { "id": "g11-review",          "title": "Такрори умумӣ ва омодагӣ ба имтиҳони ниҳоӣ",   "world": "oli",        "grades": [11], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g11-eq-mixed","g11-der-apply"],   "difficulty": 5 }
+  ]
+}

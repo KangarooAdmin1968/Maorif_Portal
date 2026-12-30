@@ -1,0 +1,23 @@
+{
+  "id": "grade2",
+  "title": "Синфи 2 — математика",
+  "status": "draft",
+  "_meta": {
+    "warning": "Topics reflect the standard Tajikistan Grade 2 program outline but are NOT yet verified against the official textbook — needsVerification stays true until 'official' is recorded.",
+    "order": "topics[] array order is the intended learning order."
+  },
+  "topics": [
+    { "id": "g2-nums-100",    "title": "Ададҳо то 100: таркиб ва тартиб",        "world": "adadho",     "grades": [2], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g1-nums-100"],              "difficulty": 1 },
+    { "id": "g2-addsub-100",  "title": "Ҷамъ ва тарҳ дар дохили 100 (устунӣ)",   "world": "adadho",     "grades": [2], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g2-nums-100"],              "difficulty": 2 },
+    { "id": "g2-mult",        "title": "Зарб: мафҳум ва амал",                   "world": "adadho",     "grades": [2], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g2-addsub-100"],            "difficulty": 2 },
+    { "id": "g2-div",         "title": "Тақсим: мафҳум ва амал",                 "world": "adadho",     "grades": [2], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g2-mult"],                  "difficulty": 2 },
+    { "id": "g2-mult-table",  "title": "Ҷадвали зарб",                           "world": "adadho",     "grades": [2], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g2-mult"],                  "difficulty": 2 },
+    { "id": "g2-div-table",   "title": "Тақсим бо ёрии ҷадвали зарб",            "world": "adadho",     "grades": [2], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g2-mult-table","g2-div"],   "difficulty": 2 },
+    { "id": "g2-order-ops",   "title": "Тартиби амалҳо ва қавс",                 "world": "adadho",     "grades": [2], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g2-div-table"],             "difficulty": 2 },
+    { "id": "g2-eq",          "title": "Муодилаи оддӣ: ҷузъи номаълум",          "world": "algebra",    "grades": [2], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g2-addsub-100"],            "difficulty": 2 },
+    { "id": "g2-measures",    "title": "Воҳидҳои ченак: метр, килограмм, литр",  "world": "geometriya", "grades": [2], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g2-nums-100"],              "difficulty": 1 },
+    { "id": "g2-time-money",  "title": "Вақт ва пул",                            "world": "adadho",     "grades": [2], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g1-time","g2-nums-100"],    "difficulty": 2 },
+    { "id": "g2-perimeter",   "title": "Периметри фигураҳо",                     "world": "geometriya", "grades": [2], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g1-measure"],               "difficulty": 2 },
+    { "id": "g2-problems",    "title": "Масъалаҳои матнии дуамалӣ",              "world": "adadho",     "grades": [2], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g2-order-ops"],             "difficulty": 3 }
+  ]
+}

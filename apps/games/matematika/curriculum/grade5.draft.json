@@ -1,0 +1,30 @@
+{
+  "id": "grade5",
+  "title": "Синфи 5 — математика",
+  "status": "draft",
+  "_meta": {
+    "warning": "Topics reflect the standard Tajikistan Grade 5 program outline but are NOT yet verified against the official textbook — needsVerification stays true until 'official' is recorded.",
+    "order": "topics[] array order is the intended learning order."
+  },
+  "topics": [
+    { "id": "g5-natural",      "title": "Ададҳои натуралӣ ва нурхати ададӣ",                    "world": "adadho",     "grades": [5], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g4-nums-million"],   "difficulty": 2 },
+    { "id": "g5-coord",        "title": "Нурхати координатӣ",                                   "world": "geometriya", "grades": [5], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-natural"],        "difficulty": 2 },
+    { "id": "g5-divisibility", "title": "Аломатҳои тақсимшавӣ (2, 3, 5, 9, 10)",                "world": "adadho",     "grades": [5], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-natural"],        "difficulty": 3 },
+    { "id": "g5-prime",        "title": "Ададҳои содда ва таркибӣ",                             "world": "adadho",     "grades": [5], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-divisibility"],   "difficulty": 3 },
+    { "id": "g5-gcd-lcm",      "title": "Ҳамоҳангсози бузурги умумӣ ва ҳамоҳангшудаи хурди умумӣ","world": "adadho",    "grades": [5], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-prime"],          "difficulty": 4 },
+    { "id": "g5-frac-basic",   "title": "Касрҳои оддӣ: мафҳум, муқоиса, касри дуруст ва нодуруст","world": "kasrho",    "grades": [5], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-natural"],        "difficulty": 2 },
+    { "id": "g5-frac-addsub",  "title": "Ҷамъ ва тарҳи касрҳои оддӣ",                           "world": "kasrho",     "grades": [5], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-frac-basic"],     "difficulty": 3 },
+    { "id": "g5-frac-multdiv", "title": "Зарб ва тақсими касрҳои оддӣ",                         "world": "kasrho",     "grades": [5], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-frac-addsub"],   "difficulty": 4 },
+    { "id": "g5-decimals",     "title": "Касрҳои даҳӣ: навишт ва муқоиса",                      "world": "kasrho",     "grades": [5], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-frac-basic"],     "difficulty": 2 },
+    { "id": "g5-dec-addsub",   "title": "Ҷамъ ва тарҳи касрҳои даҳӣ",                           "world": "kasrho",     "grades": [5], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-decimals"],       "difficulty": 3 },
+    { "id": "g5-dec-multdiv",  "title": "Зарб ва тақсими касрҳои даҳӣ",                         "world": "kasrho",     "grades": [5], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-dec-addsub"],    "difficulty": 4 },
+    { "id": "g5-rounding",     "title": "Мудавваркунии ададҳо",                                 "world": "kasrho",     "grades": [5], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-decimals"],       "difficulty": 2 },
+    { "id": "g5-percent",      "title": "Фоизҳо",                                               "world": "kasrho",     "grades": [5], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-dec-multdiv"],  "difficulty": 3 },
+    { "id": "g5-expr",         "title": "Ифодаҳои ададӣ ва ҳарфӣ",                              "world": "algebra",    "grades": [5], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g4-expr"],           "difficulty": 2 },
+    { "id": "g5-eq",           "title": "Муодилаи хаттии оддӣ",                                 "world": "algebra",    "grades": [5], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-expr"],           "difficulty": 3 },
+    { "id": "g5-angles",       "title": "Кунҷҳо ва ченкунии онҳо",                              "world": "geometriya", "grades": [5], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g4-lines"],          "difficulty": 2 },
+    { "id": "g5-tri-quad",     "title": "Секунҷаҳо ва чоркунҷаҳо",                              "world": "geometriya", "grades": [5], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-angles"],         "difficulty": 3 },
+    { "id": "g5-circle",       "title": "Давра ва доира",                                       "world": "geometriya", "grades": [5], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-angles"],         "difficulty": 2 },
+    { "id": "g5-volume",       "title": "Ҳаҷми параллелепипеди росткунҷа",                      "world": "geometriya", "grades": [5], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g4-area"],           "difficulty": 3 }
+  ]
+}

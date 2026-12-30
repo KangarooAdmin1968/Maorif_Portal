@@ -1,0 +1,26 @@
+{
+  "id": "grade7",
+  "title": "Синфи 7 — алгебра ва геометрия",
+  "status": "draft",
+  "_meta": {
+    "warning": "Topics reflect the standard Tajikistan Grade 7 program outline (алгебра + геометрия) but are NOT yet verified against the official textbook — needsVerification stays true until 'official' is recorded.",
+    "order": "topics[] array order is the intended learning order (algebra block, then geometry block)."
+  },
+  "topics": [
+    { "id": "g7-expr",          "title": "Ифодаҳои алгебравӣ ва табдили онҳо",          "world": "algebra",    "grades": [7], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-expr"],                            "difficulty": 3 },
+    { "id": "g7-power",         "title": "Дараҷа бо нишондиҳандаи натуралӣ",            "world": "algebra",    "grades": [7], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g6-power"],                           "difficulty": 3 },
+    { "id": "g7-monomial",      "title": "Якъалаҳо ва амалҳо бо онҳо",                  "world": "algebra",    "grades": [7], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g7-power"],                           "difficulty": 3 },
+    { "id": "g7-polynomial",    "title": "Бисёръалаҳо ва амалҳо бо онҳо",               "world": "algebra",    "grades": [7], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g7-monomial"],                        "difficulty": 3 },
+    { "id": "g7-formulas",      "title": "Формулаҳои мухтасари зарб",                   "world": "algebra",    "grades": [7], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g7-polynomial"],                      "difficulty": 4 },
+    { "id": "g7-factor",        "title": "Таҷзе ба ҳамоҳангсозҳо",                      "world": "algebra",    "grades": [7], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g7-formulas"],                        "difficulty": 4 },
+    { "id": "g7-lin-eq",        "title": "Муодилаи хаттӣ бо як тағйирёбанда",           "world": "algebra",    "grades": [7], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g6-eq"],                              "difficulty": 3 },
+    { "id": "g7-lin-func",      "title": "Функсияи хаттӣ ва графики он",                "world": "algebra",    "grades": [7], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g7-lin-eq","g6-coord"],               "difficulty": 4 },
+    { "id": "g7-lin-sys",       "title": "Системаи ду муодилаи хаттӣ",                  "world": "algebra",    "grades": [7], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g7-lin-eq"],                          "difficulty": 4 },
+    { "id": "g7-geo-basics",    "title": "Мафҳумҳои аввалияи геометрия ва аксиомаҳо",   "world": "geometriya", "grades": [7], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-angles"],                          "difficulty": 3 },
+    { "id": "g7-geo-angles",    "title": "Кунҷҳои ҳамсоя ва вертикалӣ",                 "world": "geometriya", "grades": [7], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g7-geo-basics"],                      "difficulty": 3 },
+    { "id": "g7-geo-parallel",  "title": "Хатҳои параллел ва аломатҳои онҳо",           "world": "geometriya", "grades": [7], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g7-geo-angles"],                      "difficulty": 3 },
+    { "id": "g7-geo-tri",       "title": "Секунҷа: унсурҳо ва навъҳо",                  "world": "geometriya", "grades": [7], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g7-geo-basics"],                      "difficulty": 3 },
+    { "id": "g7-geo-congruent", "title": "Аломатҳои баробарии секунҷаҳо",               "world": "geometriya", "grades": [7], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g7-geo-tri"],                         "difficulty": 4 },
+    { "id": "g7-geo-tri-sum",   "title": "Маҷмӯи кунҷҳои секунҷа ва муносибатҳои он",   "world": "geometriya", "grades": [7], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g7-geo-congruent","g7-geo-parallel"], "difficulty": 4 }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "grade3",
+  "title": "Синфи 3 — математика",
+  "status": "draft",
+  "_meta": {
+    "warning": "Topics reflect the standard Tajikistan Grade 3 program outline but are NOT yet verified against the official textbook — needsVerification stays true until 'official' is recorded.",
+    "order": "topics[] array order is the intended learning order."
+  },
+  "topics": [
+    { "id": "g3-nums-1000",   "title": "Ададҳо то 1000",                                   "world": "adadho",     "grades": [3], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g2-nums-100"],   "difficulty": 2 },
+    { "id": "g3-addsub-1000", "title": "Ҷамъ ва тарҳи ададҳои сеъала",                     "world": "adadho",     "grades": [3], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g3-nums-1000"],  "difficulty": 2 },
+    { "id": "g3-mult",        "title": "Зарби ададҳои дуъала ва сеъала ба якъала",         "world": "adadho",     "grades": [3], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g2-div-table"],  "difficulty": 3 },
+    { "id": "g3-div",         "title": "Тақсими ададҳои дуъала ва сеъала ба якъала",       "world": "adadho",     "grades": [3], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g3-mult"],       "difficulty": 3 },
+    { "id": "g3-div-rem",     "title": "Тақсим бо бақия",                                  "world": "adadho",     "grades": [3], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g3-div"],        "difficulty": 3 },
+    { "id": "g3-expr",        "title": "Ифодаҳо бо ҳамаи амалҳо ва қавс",                  "world": "adadho",     "grades": [3], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g3-div"],        "difficulty": 2 },
+    { "id": "g3-fractions",   "title": "Ҳиссаҳо ва касрҳои оддӣ",                          "world": "kasrho",     "grades": [3], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g3-div"],        "difficulty": 2 },
+    { "id": "g3-units",       "title": "Воҳидҳои масофа, масса ва вақт",                   "world": "geometriya", "grades": [3], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g2-measures"],   "difficulty": 2 },
+    { "id": "g3-angles",      "title": "Кунҷҳо: рост, тунд ва кушода",                     "world": "geometriya", "grades": [3], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g2-perimeter"],  "difficulty": 2 },
+    { "id": "g3-area",        "title": "Масоҳати росткунҷа ва чоркунҷа",                   "world": "geometriya", "grades": [3], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g3-mult"],       "difficulty": 3 },
+    { "id": "g3-eq",          "title": "Муодилаҳо бо ҷузъи номаълуми мураккабтар",         "world": "algebra",    "grades": [3], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g2-eq"],         "difficulty": 3 },
+    { "id": "g3-problems",    "title": "Масъалаҳо: нарх, миқдор, арзиш; ҳаракат",          "world": "adadho",     "grades": [3], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g3-expr"],       "difficulty": 3 },
+    { "id": "g3-roman",       "title": "Ададҳои римӣ",                                     "world": "adadho",     "grades": [3], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g3-nums-1000"],  "difficulty": 1 }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "grade8",
+  "title": "Синфи 8 — алгебра ва геометрия",
+  "status": "draft",
+  "_meta": {
+    "warning": "Topics reflect the standard Tajikistan Grade 8 program outline (алгебра + геометрия) but are NOT yet verified against the official textbook — needsVerification stays true until 'official' is recorded.",
+    "order": "topics[] array order is the intended learning order (algebra block, then geometry block)."
+  },
+  "topics": [
+    { "id": "g8-rat-frac",      "title": "Касрҳои рационалӣ ва амалҳо бо онҳо",                       "world": "algebra",    "grades": [8], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g7-factor"],                    "difficulty": 4 },
+    { "id": "g8-sqrt",          "title": "Решаи квадратӣ ва хоссиятҳои он",                           "world": "algebra",    "grades": [8], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g7-power"],                     "difficulty": 3 },
+    { "id": "g8-sqrt-ops",      "title": "Табдили ифодаҳои дорои решакунҷа",                          "world": "algebra",    "grades": [8], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g8-sqrt"],                      "difficulty": 4 },
+    { "id": "g8-quad-eq",       "title": "Муодилаи квадратӣ",                                         "world": "algebra",    "grades": [8], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g8-sqrt"],                      "difficulty": 4 },
+    { "id": "g8-vieta",         "title": "Теоремаи Виет ва таҷзеи сеъалаи квадратӣ",                  "world": "algebra",    "grades": [8], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g8-quad-eq"],                   "difficulty": 4 },
+    { "id": "g8-frac-eq",       "title": "Муодилаҳои касрии рационалӣ",                               "world": "algebra",    "grades": [8], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g8-rat-frac","g8-quad-eq"],       "difficulty": 4 },
+    { "id": "g8-ineq",          "title": "Нобаробариҳои хаттӣ ва системаи онҳо",                      "world": "algebra",    "grades": [8], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g7-lin-eq"],                    "difficulty": 3 },
+    { "id": "g8-power-int",     "title": "Дараҷа бо нишондиҳандаи бутун",                             "world": "algebra",    "grades": [8], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g8-sqrt"],                      "difficulty": 4 },
+    { "id": "g8-quad-func",     "title": "Функсияи квадратӣ ва парабола",                             "world": "algebra",    "grades": [8], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g7-lin-func","g8-quad-eq"],       "difficulty": 4 },
+    { "id": "g8-geo-quad",      "title": "Чоркунҷаҳо: параллелограмм, трапетсия, ромб, росткунҷа",    "world": "geometriya", "grades": [8], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g7-geo-parallel","g7-geo-congruent"], "difficulty": 3 },
+    { "id": "g8-geo-area",      "title": "Масоҳати секунҷа ва чоркунҷаҳо",                            "world": "geometriya", "grades": [8], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g8-geo-quad"],                "difficulty": 4 },
+    { "id": "g8-geo-pifagor",   "title": "Теоремаи Пифагор",                                          "world": "geometriya", "grades": [8], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g8-geo-quad"],                "difficulty": 3 },
+    { "id": "g8-geo-similar",   "title": "Монандии секунҷаҳо",                                        "world": "geometriya", "grades": [8], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g8-geo-pifagor","g6-ratio"],  "difficulty": 4 },
+    { "id": "g8-geo-circle",    "title": "Давра: хорда ва касмокӣ",                                   "world": "geometriya", "grades": [8], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g7-geo-congruent"],           "difficulty": 4 },
+    { "id": "g8-geo-inscribed", "title": "Кунҷҳои марказӣ ва дохилӣ",                                 "world": "geometriya", "grades": [8], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g8-geo-circle"],              "difficulty": 4 }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "grade9",
+  "title": "Синфи 9 — алгебра ва геометрия",
+  "status": "draft",
+  "_meta": {
+    "warning": "Topics reflect the standard Tajikistan Grade 9 program outline (алгебра + геометрия) but are NOT yet verified against the official textbook — needsVerification stays true until 'official' is recorded.",
+    "order": "topics[] array order is the intended learning order (algebra block, then geometry block)."
+  },
+  "topics": [
+    { "id": "g9-quad-ineq",    "title": "Нобаробарии квадратӣ",                                     "world": "algebra",    "grades": [9], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g8-ineq","g8-quad-func"],       "difficulty": 4 },
+    { "id": "g9-sys-eq",       "title": "Системаи муодилаҳо бо ду тағйирёбанда",                    "world": "algebra",    "grades": [9], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g7-lin-sys","g8-quad-eq"],      "difficulty": 4 },
+    { "id": "g9-sys-ineq",     "title": "Система ва маҷмӯи нобаробариҳо",                           "world": "algebra",    "grades": [9], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g9-quad-ineq"],               "difficulty": 4 },
+    { "id": "g9-nth-root",     "title": "Решаи дараҷаи n",                                          "world": "algebra",    "grades": [9], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g8-power-int"],               "difficulty": 4 },
+    { "id": "g9-arith-prog",   "title": "Прогрессияи арифметикӣ",                                   "world": "algebra",    "grades": [9], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g7-lin-eq"],                  "difficulty": 4 },
+    { "id": "g9-geom-prog",    "title": "Прогрессияи геометрӣ",                                     "world": "algebra",    "grades": [9], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g9-arith-prog"],              "difficulty": 4 },
+    { "id": "g9-func-props",   "title": "Хоссиятҳои функсияҳо",                                     "world": "algebra",    "grades": [9], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g8-quad-func"],               "difficulty": 4 },
+    { "id": "g9-comb",         "title": "Унсурҳои комбинаторика",                                   "world": "algebra",    "grades": [9], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g6-stat"],                    "difficulty": 4 },
+    { "id": "g9-prob",         "title": "Эҳтимолияти ҳодисаҳо",                                     "world": "algebra",    "grades": [9], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g9-comb"],                    "difficulty": 4 },
+    { "id": "g9-stat",         "title": "Омори тавсифӣ",                                            "world": "algebra",    "grades": [9], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g6-stat"],                    "difficulty": 3 },
+    { "id": "g9-geo-vector",   "title": "Векторҳо ва амалҳо бо онҳо",                               "world": "geometriya", "grades": [9], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g8-geo-similar"],             "difficulty": 4 },
+    { "id": "g9-geo-coord",    "title": "Усули координатӣ: муодилаи хати рост ва давра",            "world": "geometriya", "grades": [9], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g9-geo-vector","g8-quad-eq"],   "difficulty": 4 },
+    { "id": "g9-geo-trig",     "title": "Синус, косинус, тангенс; теоремаҳои синусҳо ва косинусҳо", "world": "geometriya", "grades": [9], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g8-geo-pifagor"],             "difficulty": 4 },
+    { "id": "g9-geo-polygon",  "title": "Бисёркунҷаҳои дуруст",                                     "world": "geometriya", "grades": [9], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g9-geo-trig"],                "difficulty": 4 },
+    { "id": "g9-geo-circle2",  "title": "Дарозии давра ва масоҳати доира ва сектор",                "world": "geometriya", "grades": [9], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g9-geo-trig","g6-circle"],    "difficulty": 4 },
+    { "id": "g9-geo-motion",   "title": "Ҳаракатҳо дар ҳамвор",                                     "world": "geometriya", "grades": [9], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g9-geo-vector"],              "difficulty": 4 }
+  ]
+}

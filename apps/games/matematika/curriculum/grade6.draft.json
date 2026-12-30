@@ -1,0 +1,24 @@
+{
+  "id": "grade6",
+  "title": "Синфи 6 — математика",
+  "status": "draft",
+  "_meta": {
+    "warning": "Topics reflect the standard Tajikistan Grade 6 program outline but are NOT yet verified against the official textbook — needsVerification stays true until 'official' is recorded.",
+    "order": "topics[] array order is the intended learning order."
+  },
+  "topics": [
+    { "id": "g6-pos-neg",    "title": "Ададҳои мусбат ва манфӣ",                    "world": "adadho",     "grades": [6], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-coord"],                 "difficulty": 2 },
+    { "id": "g6-module",     "title": "Модули адад",                                "world": "adadho",     "grades": [6], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g6-pos-neg"],               "difficulty": 3 },
+    { "id": "g6-signed-ops", "title": "Амалҳо бо ададҳои мусбат ва манфӣ",          "world": "adadho",     "grades": [6], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g6-module"],                "difficulty": 3 },
+    { "id": "g6-rational",   "title": "Ададҳои рационалӣ ва амалҳо бо онҳо",        "world": "adadho",     "grades": [6], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g6-signed-ops"],            "difficulty": 3 },
+    { "id": "g6-ratio",      "title": "Нисбатҳо",                                   "world": "kasrho",     "grades": [6], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-frac-multdiv"],          "difficulty": 2 },
+    { "id": "g6-proportion", "title": "Таносуб ва мутаносибӣ",                      "world": "kasrho",     "grades": [6], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g6-ratio"],                 "difficulty": 3 },
+    { "id": "g6-percent",    "title": "Масъалаҳо оид ба фоизҳо",                    "world": "kasrho",     "grades": [6], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-percent","g6-proportion"], "difficulty": 3 },
+    { "id": "g6-scale",      "title": "Миқёс",                                      "world": "geometriya", "grades": [6], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g6-proportion"],            "difficulty": 2 },
+    { "id": "g6-coord",      "title": "Ҳамвории координатӣ",                        "world": "geometriya", "grades": [6], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g6-pos-neg","g5-coord"],    "difficulty": 2 },
+    { "id": "g6-power",      "title": "Дараҷаи адад",                               "world": "algebra",    "grades": [6], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g6-rational"],              "difficulty": 3 },
+    { "id": "g6-eq",         "title": "Муодилаҳои хаттӣ: интиқоли ҳодҳо",           "world": "algebra",    "grades": [6], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-eq","g6-signed-ops"],    "difficulty": 3 },
+    { "id": "g6-circle",     "title": "Дарозии давра ва масоҳати доира",            "world": "geometriya", "grades": [6], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g5-circle"],                "difficulty": 3 },
+    { "id": "g6-stat",       "title": "Миёнаи арифметикӣ ва диаграммаҳо",           "world": "adadho",     "grades": [6], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g4-stat"],                  "difficulty": 2 }
+  ]
+}

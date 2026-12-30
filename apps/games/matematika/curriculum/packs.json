@@ -16,6 +16,18 @@
     }
   },
   "packs": [
-    { "file": "grade1-prep.draft.json" }
+    { "file": "grade1-prep.draft.json" },
+    { "file": "grade1.draft.json" },
+    { "file": "grade2.draft.json" },
+    { "file": "grade3.draft.json" },
+    { "file": "grade4.draft.json" },
+    { "file": "grade5.draft.json" },
+    { "file": "grade6.draft.json" },
+    { "file": "grade7.draft.json" },
+    { "file": "grade8.draft.json" },
+    { "file": "grade9.draft.json" },
+    { "file": "grade10.draft.json" },
+    { "file": "grade11.draft.json" },
+    { "file": "olimpiada.draft.json" }
   ]
 }

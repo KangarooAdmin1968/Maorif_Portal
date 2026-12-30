@@ -1,0 +1,23 @@
+{
+  "id": "grade4",
+  "title": "Синфи 4 — математика",
+  "status": "draft",
+  "_meta": {
+    "warning": "Topics reflect the standard Tajikistan Grade 4 program outline but are NOT yet verified against the official textbook — needsVerification stays true until 'official' is recorded.",
+    "order": "topics[] array order is the intended learning order."
+  },
+  "topics": [
+    { "id": "g4-nums-million","title": "Ададҳои бисёррақама то миллион",                   "world": "adadho",     "grades": [4], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g3-nums-1000"],       "difficulty": 2 },
+    { "id": "g4-addsub",      "title": "Ҷамъ ва тарҳи ададҳои бисёррақама",                "world": "adadho",     "grades": [4], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g4-nums-million"],    "difficulty": 2 },
+    { "id": "g4-mult",        "title": "Зарб ба ададҳои дуъала ва сеъала",                 "world": "adadho",     "grades": [4], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g4-addsub","g3-mult"],  "difficulty": 3 },
+    { "id": "g4-div",         "title": "Тақсим ба ададҳои дуъала ва сеъала",               "world": "adadho",     "grades": [4], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g4-mult"],            "difficulty": 3 },
+    { "id": "g4-expr",        "title": "Ифодаҳои мураккаб ва тартиби амалҳо",              "world": "adadho",     "grades": [4], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g4-div"],             "difficulty": 3 },
+    { "id": "g4-speed",       "title": "Суръат, вақт ва масофа",                           "world": "adadho",     "grades": [4], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g3-problems"],        "difficulty": 3 },
+    { "id": "g4-frac-part",   "title": "Касрҳо: ёфтани ҳиссаи адад ва адад аз рӯи ҳисса",  "world": "kasrho",     "grades": [4], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g3-fractions"],        "difficulty": 3 },
+    { "id": "g4-lines",       "title": "Хатҳои параллел ва перпендикуляр",                 "world": "geometriya", "grades": [4], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g3-angles"],          "difficulty": 2 },
+    { "id": "g4-area",        "title": "Масоҳат ва периметр: воҳидҳои калонтар",           "world": "geometriya", "grades": [4], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g3-area"],            "difficulty": 3 },
+    { "id": "g4-eq",          "title": "Муодилаҳо: ҳал дар ҳар ду тараф",                  "world": "algebra",    "grades": [4], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g3-eq"],              "difficulty": 3 },
+    { "id": "g4-problems",    "title": "Масъалаҳои мураккаби матнӣ",                       "world": "adadho",     "grades": [4], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g4-speed","g4-expr"],  "difficulty": 4 },
+    { "id": "g4-stat",        "title": "Ҷадвалҳо ва диаграммаҳо",                          "world": "adadho",     "grades": [4], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g2-measures"],        "difficulty": 2 }
+  ]
+}

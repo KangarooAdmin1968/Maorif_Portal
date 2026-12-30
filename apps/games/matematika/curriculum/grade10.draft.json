@@ -1,0 +1,27 @@
+{
+  "id": "grade10",
+  "title": "Синфи 10 — алгебра ва оғози таҳлил; стереометрия",
+  "status": "draft",
+  "_meta": {
+    "warning": "Topics reflect the standard Tajikistan Grade 10 program outline but are NOT yet verified against the official textbook — needsVerification stays true until 'official' is recorded.",
+    "order": "topics[] array order is the intended learning order (algebra/analysis block, then stereometry block)."
+  },
+  "topics": [
+    { "id": "g10-real-nums",       "title": "Ададҳои ҳақиқӣ",                                            "world": "oli",        "grades": [10], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g9-nth-root"],                  "difficulty": 3 },
+    { "id": "g10-power-rat",       "title": "Дараҷа бо нишондиҳандаи рационалӣ",                         "world": "oli",        "grades": [10], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g10-real-nums"],                "difficulty": 4 },
+    { "id": "g10-exp-func",        "title": "Функсияи нишондиҳанда",                                     "world": "oli",        "grades": [10], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g10-power-rat"],                "difficulty": 4 },
+    { "id": "g10-exp-eq",          "title": "Муодила ва нобаробарии нишондиҳанда",                       "world": "oli",        "grades": [10], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g10-exp-func"],                 "difficulty": 4 },
+    { "id": "g10-log",             "title": "Логарифм ва хоссиятҳои он",                                 "world": "oli",        "grades": [10], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g10-power-rat"],                "difficulty": 4 },
+    { "id": "g10-log-func",        "title": "Функсияи логарифмӣ",                                        "world": "oli",        "grades": [10], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g10-log"],                      "difficulty": 4 },
+    { "id": "g10-log-eq",          "title": "Муодила ва нобаробарии логарифмӣ",                          "world": "oli",        "grades": [10], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g10-log-func","g10-exp-eq"],      "difficulty": 5 },
+    { "id": "g10-trig-def",        "title": "Синус, косинус, тангенс ва котангенси адади ҳақиқӣ",        "world": "oli",        "grades": [10], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g9-geo-trig"],                  "difficulty": 4 },
+    { "id": "g10-trig-formulas",   "title": "Формулаҳои асосии тригонометрӣ",                            "world": "oli",        "grades": [10], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g10-trig-def"],                 "difficulty": 4 },
+    { "id": "g10-trig-func",       "title": "Функсияҳои тригонометрӣ ва графикҳои онҳо",                 "world": "oli",        "grades": [10], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g10-trig-formulas","g9-func-props"], "difficulty": 5 },
+    { "id": "g10-trig-eq",         "title": "Муодилаҳои оддии тригонометрӣ",                             "world": "oli",        "grades": [10], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g10-trig-func"],                "difficulty": 5 },
+    { "id": "g10-stereo-basics",   "title": "Аксиомаҳои стереометрия ва ҷойгиршавии хатҳо",              "world": "geometriya", "grades": [10], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g8-geo-quad"],                  "difficulty": 4 },
+    { "id": "g10-stereo-parallel", "title": "Параллелияи хатҳо ва ҳамворҳо дар фазо",                    "world": "geometriya", "grades": [10], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g10-stereo-basics"],            "difficulty": 4 },
+    { "id": "g10-stereo-perp",     "title": "Перпендикулярия дар фазо",                                  "world": "geometriya", "grades": [10], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g10-stereo-parallel"],          "difficulty": 5 },
+    { "id": "g10-stereo-angles",   "title": "Кунҷҳо ва масофаҳо дар фазо",                               "world": "geometriya", "grades": [10], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g10-stereo-perp"],              "difficulty": 5 },
+    { "id": "g10-stereo-polyhedra","title": "Бисёррӯяҳо: призма ва пирамида",                            "world": "geometriya", "grades": [10], "kind": "official", "status": "draft", "needsVerification": true, "official": null, "prereq": ["g10-stereo-parallel"],          "difficulty": 4 }
+  ]
+}

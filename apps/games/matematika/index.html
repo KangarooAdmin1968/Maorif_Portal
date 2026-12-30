@@ -232,6 +232,20 @@
       text-align:center;background:linear-gradient(135deg,#fef9c3,#fef3c7);border:2px solid #fde68a;
       border-radius:16px;padding:14px;font-weight:900;margin-bottom:12px;font-size:15px;
     }
+    /* curriculum topic lists (world overlay + grade path) */
+    .omw-ghead{margin:16px 0 8px;font-size:12.5px;font-weight:900;color:var(--om-muted);text-transform:uppercase;letter-spacing:.6px;}
+    .omw-step-tag.soon{background:var(--om-surface-2);color:var(--om-muted);}
+    .omw-step.locked{opacity:.78;}
+    .omw-grade-sel{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      background:var(--om-surface-2);border:2px solid var(--om-border);border-radius:16px;
+      padding:10px 14px;margin-bottom:12px;font-weight:800;font-size:14px;
+    }
+    .omw-grade-sel select{
+      border:2px solid var(--om-border);border-radius:10px;padding:5px 10px;
+      font-family:inherit;font-weight:800;font-size:14px;
+      background:var(--om-surface);color:var(--om-text);cursor:pointer;
+    }
 
     /* coming-soon toast */
     .omw-toast{
@@ -330,11 +344,28 @@
       </div>
       <div class="omw-lvl"><span id="pathLvlTxt">Сатҳи нишондодашуда:</span><b id="pathLvlVal">—</b></div>
       <div class="omw-qbar"><i id="pathBar" style="width:0%"></i></div>
+      <div class="omw-grade-sel"><span>📚 Синфи ман:</span><select id="pathGrade" aria-label="Интихоби синф"></select></div>
       <div id="pathList" style="margin-top:12px"></div>
+      <div id="pathGradeSec"></div>
       <div class="omw-actions">
         <button class="omw-go" id="pathStart" type="button">Оғози омӯзиш 🚀</button>
         <button class="omw-go ghost" id="pathRetest" type="button">Санҷиши дубора</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Curriculum topics of one world -->
+  <div class="omw-overlay" id="ovWorld" hidden>
+    <div class="omw-panel" role="dialog" aria-label="Мавзӯъҳои олам">
+      <div class="omw-p-head">
+        <h2 class="omw-p-title" id="worldTitle">🌍 Мавзӯъҳо</h2>
+        <button class="omw-p-close" id="worldClose" type="button" title="Ба харита баргаштан">✕</button>
+      </div>
+      <div class="omw-coach">
+        <img class="omw-coach-img" id="worldImg" src="../../academy/brand/mascot/expressions/barscha-happy-cutout-480.webp" alt="Барсча">
+        <div class="omw-coach-say" id="worldSay"></div>
+      </div>
+      <div id="worldList"></div>
     </div>
   </div>
 
@@ -407,6 +438,7 @@
       { id:"games",    name:"Машқҳо ва бозиҳо",          cls:"isl-games",   ico:"🎮", dest:"games.html", flag:"13 бозӣ" },
       { id:"results",  name:"Натиҷаҳо ва дастовардҳо",   cls:"isl-results", ico:"🏅", dest:"#progress" }
     ];
+    const WORLD_IDS = new Set(["adadho","kasrho","algebra","geometriya","oli","olimpiada"]);
 
     const map = $("worldMap");
     SECTIONS.forEach(s => {
@@ -421,17 +453,23 @@
         global.OMAudio.click();
         if(s.dest === "games.html") location.href = "games.html";
         else if(s.dest === "#progress") $("progGrid").scrollIntoView({behavior:"smooth", block:"center"});
+        else if(WORLD_IDS.has(s.id)) openWorld(s);
         else soon(s.name);
       };
       map.appendChild(b);
     });
 
     // Curriculum counts per world (draft topics — never shown as verified).
-    global.OMCurriculum.init("curriculum/").then(() => {
+    const curReady = global.OMCurriculum.init("curriculum/");
+    curReady.then(() => {
       SECTIONS.forEach(s => {
-        const n = global.OMCurriculum.byWorld(s.id).length;
+        const tops = global.OMCurriculum.byWorld(s.id);
         const note = $("note-" + s.id);
-        if(note && n) note.textContent = `${n} мавзӯъ — дар ҳоли омодагӣ`;
+        if(note && tops.length){
+          const live = tops.filter(t => global.OMLessons && global.OMLessons[t.id]).length;
+          note.textContent = live ? `${tops.length} мавзӯъ · ${live} дарси омода`
+                                  : `${tops.length} мавзӯъ — дар ҳоли омодагӣ`;
+        }
       });
     });
 
@@ -714,6 +752,102 @@
         $("pathSay").textContent = "Ман натиҷаҳои туро дидем ва роҳи мувофикро интихоб кардэм — қадам ба қадам!";
         $("pathImg").src = EXPR("happy");
       }
+      curReady.then(renderGradePath);
+    }
+
+    // ---- curriculum topic rendering (world overlay + grade path) ----
+    function fusedMasteryMap(){
+      const fused = global.OMAdaptive.masteryMap();
+      ORDER.forEach(s => { if(isDemonstrated(s.id)) fused[s.id] = "mastered"; });
+      return fused;
+    }
+    const hasLesson = id => !!(global.OMLessons && global.OMLessons[id]);
+    const unmetPrereqs = (t, fused) =>
+      (t.prereq || []).filter(p => fused[p] !== "mastered" && fused[p] !== "review");
+
+    function topicRow(t, fused, nextId){
+      const L = hasLesson(t.id) ? global.OMLessons[t.id] : null;
+      const st = global.OMAdaptive.statusOf(t.id);
+      const learn = (global.OMAdaptive.getLearn() || {})[t.id];
+      const doneL = !!(learn && learn.done);
+      const unmet = unmetPrereqs(t, fused);
+      const gTxt = t.grades.length > 1 ? `Синфҳои ${Math.min(...t.grades)}–${Math.max(...t.grades)}`
+               : t.grades.length ? `Синфи ${t.grades[0]}` : "";
+      const meta = [gTxt, t.kind === "enrichment" ? "иловаӣ" : null,
+                    t.status === "draft" ? "лоиҳа" : null].filter(Boolean).join(" · ");
+      let ico = "🕐", cls = "", info = meta, open = false;
+      let tag = `<span class="omw-step-tag soon">🕐 Омода мешавад</span>`;
+      if(L){
+        ico = L.icon || "📖";
+        if(doneL || st === "mastered"){
+          tag = `<span class="omw-step-tag done">✅ ${doneL ? "Гузаронда шуд" : "Азбаршуда"}</span>`; ico = "⭐"; open = true;
+        } else if(unmet.length){
+          cls = " locked";
+          tag = `<span class="omw-step-tag">🔒 Пеш аз инҳо</span>`;
+          info = `Аввал: «${unmet.map(p => (global.OMCurriculum.get(p) || {}).title || p).join("», «")}»`;
+        } else if(t.id === nextId){
+          cls = " next"; tag = `<span class="omw-step-tag next">➡️ Аз ин ҷо</span>`; open = true;
+        } else if(st === "weak" || st === "review"){
+          tag = `<span class="omw-step-tag weak">🔁 Такрор лозим</span>`; open = true;
+        } else {
+          tag = `<span class="omw-step-tag next">📖 Дарс омода</span>`; open = true;
+        }
+      }
+      return `<div class="omw-step${cls}"${open ? ` data-lesson="${t.id}" style="cursor:pointer"` : ""}>
+        <div class="omw-step-ico">${ico}</div>
+        <div><div class="omw-step-name">${L ? L.title : t.title}</div>
+        <div class="omw-step-info">${info}</div></div>${tag}</div>`;
+    }
+
+    function bindLessonClicks(root){
+      root.querySelectorAll("[data-lesson]").forEach(el => {
+        el.onclick = () => { global.OMAudio.click(); location.href = "learn.html?t=" + el.dataset.lesson; };
+      });
+    }
+
+    function openWorld(s){
+      curReady.then(() => {
+        const fused = fusedMasteryMap();
+        const gmin = t => t.grades.length ? Math.min(...t.grades) : 99;
+        const tops = global.OMCurriculum.byWorld(s.id).slice().sort((a,b) => gmin(a) - gmin(b));
+        $("worldTitle").textContent = s.ico + " " + s.name;
+        $("worldSay").textContent = s.id === "olimpiada"
+          ? "Ин ҷо маводи иловагӣ ва олимпиадавӣ — берун аз барномаи расмӣ. Барои ақли тез! 🏆"
+          : "Мавзӯъҳои ин олам: дарсҳои омода кушодаанд, боқимонда омода мешаванд. 🛠️";
+        const band = s.id === "olimpiada"
+          ? t => gmin(t) <= 4 ? "Сатҳи ибтидоӣ" : gmin(t) <= 8 ? "Сатҳи миёна" : "Сатҳи болоӣ"
+          : t => `Синфи ${gmin(t)}`;
+        let html = "", last = "";
+        tops.forEach(t => {
+          const b = band(t);
+          if(b !== last){ html += `<div class="omw-ghead">${b}</div>`; last = b; }
+          html += topicRow(t, fused);
+        });
+        $("worldList").innerHTML = html || `<div class="omw-done-flag">Мавзӯъҳо омода мешаванд 🛠️</div>`;
+        bindLessonClicks($("worldList"));
+        $("ovWorld").hidden = false;
+      });
+    }
+
+    const currentGrade = () =>
+      Math.min(11, Math.max(1, Number(global.OMStorage.load().selectedGrade) || 4));
+
+    function renderGradePath(){
+      const g = currentGrade();
+      const fused = fusedMasteryMap();
+      const tops = global.OMCurriculum.byGrade(g)
+        .filter(t => t.kind === "official" && t.world !== "prep");
+      const learnMap = global.OMAdaptive.getLearn();
+      const nxt = tops.find(t => hasLesson(t.id)
+        && !unmetPrereqs(t, fused).length
+        && !(learnMap[t.id] && learnMap[t.id].done)
+        && global.OMAdaptive.statusOf(t.id) !== "mastered");
+      let html = `<div class="omw-done-flag" style="margin-top:14px">📚 Мавзӯъҳои синфи ${g}</div>`;
+      html += tops.length
+        ? tops.map(t => topicRow(t, fused, nxt && nxt.id)).join("")
+        : `<div class="omw-step"><div class="omw-step-ico">🛠️</div><div><div class="omw-step-name">Мавзӯъҳо омода мешаванд</div></div></div>`;
+      $("pathGradeSec").innerHTML = html;
+      bindLessonClicks($("pathGradeSec"));
     }
 
     // ---- wiring ----
@@ -728,6 +862,19 @@
     $("diagInput").addEventListener("keydown", e => { if(e.key === "Enter") $("diagSubmit").click(); });
     $("pathStart").onclick = () => { global.OMAudio.click(); location.href = "learn.html"; };
     $("pathRetest").onclick = () => { $("ovPath").hidden = true; startDiag("test"); };
+    $("worldClose").onclick = () => { $("ovWorld").hidden = true; };
+
+    // Grade selector — writes to the existing profile.selectedGrade (om_platform_v1).
+    const pgSel = $("pathGrade");
+    pgSel.innerHTML = Array.from({length: 11}, (_, i) => `<option value="${i+1}">Синфи ${i+1}</option>`).join("");
+    pgSel.value = String(currentGrade());
+    pgSel.onchange = () => {
+      const g = global.PlatformBridge.setGrade(Number(pgSel.value));
+      document.body.classList.remove("theme-junior","theme-middle","theme-senior");
+      document.body.classList.add(global.OMCatalog.themeForGrade(g));
+      global.OMAudio.click();
+      renderGradePath();
+    };
 
     const FLOWS = {
       fresh: () => { location.href = "learn.html"; },            // from zero → straight into the first unfinished lesson

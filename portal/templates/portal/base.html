@@ -28,7 +28,7 @@
         }
         .footer-columns {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 2rem;
         }
         .footer-col strong {
@@ -51,21 +51,23 @@
             font-size: 0.9rem;
             opacity: 0.8;
         }
-        /* Free-education legal notice — site-wide, under the footer title */
+        /* Free-education legal notice — footer column between the
+           education head and technical support */
         .legal-note {
-            max-width: 900px;
-            margin: 0 auto 1.25rem;
             padding: 0.55rem 1rem;
             border: 1px solid rgba(255,255,255,0.28);
             border-radius: 0.5rem;
             font-size: 0.82rem;
             line-height: 1.5;
             opacity: 0.95;
-            text-align: justify;
+            text-align: left;
         }
         .legal-note strong {
             color: #ffd700;
             letter-spacing: 0.03em;
+        }
+        .legal-note p {
+            font-size: 0.82rem;
         }
         .app-refresh-btn {
             margin-top: 0.6rem;
@@ -104,12 +106,18 @@
             box-shadow: 0 4px 14px rgba(0,0,0,0.3);
             color: #fff;
         }
+        @media (max-width: 1024px) {
+            .footer-columns {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
         @media (max-width: 768px) {
             .footer-columns {
                 grid-template-columns: 1fr;
                 gap: 1.25rem;
                 text-align: center;
             }
+            .legal-note { text-align: left; }
             .site-footer h3 { font-size: 1.1rem; }
         }
 
@@ -719,10 +727,6 @@
     <footer class="site-footer">
         <div class="container">
             <h3>ТАМОС ВА ДАСТГИРИИ ТЕХНИКӢ</h3>
-            <div class="legal-note">
-                <strong>ТАҲСИЛОТИ МИЁНАИ УМУМӢ — РОЙГОН.</strong>
-                Мувофиқи моддаи 41 Конститутсия ва боби 6 Қонуни Ҷумҳурии Тоҷикистон «Дар бораи маориф», таҳсилоти миёнаи умумӣ дар тамоми муассисаҳои таълимии давлатӣ, аз ҷумла гимназия ва литсейҳо, ройгон аст ва аз ҷониби давлат кафолат дода мешавад. Ҳамагуна пардохтҳои иловагӣ танҳо дар доираи тартиби муқарраршудаи қонунгузорӣ амалӣ мегарданд.
-            </div>
             <div class="footer-columns">
                 <div class="footer-col">
                     <strong>Идораи маорифи ноҳияи Зафаробод</strong>
@@ -731,6 +735,10 @@
                 <div class="footer-col">
                     <strong>Мудири маориф: Санҷар Одиназода</strong>
                     <p>Телефонҳо: +992 92 666 6544 (WhatsApp/Telegram), +992 00 909 0083</p>
+                </div>
+                <div class="footer-col legal-note">
+                    <strong>ТАҲСИЛОТИ МИЁНАИ УМУМӢ — РОЙГОН.</strong>
+                    <p>Мувофиқи моддаи 41 Конститутсия ва боби 6 Қонуни Ҷумҳурии Тоҷикистон «Дар бораи маориф», таҳсилоти миёнаи умумӣ дар тамоми муассисаҳои таълимии давлатӣ, аз ҷумла гимназия ва литсейҳо, ройгон аст ва аз ҷониби давлат кафолат дода мешавад. Ҳамагуна пардохтҳои иловагӣ танҳо дар доираи тартиби муқарраршудаи қонунгузорӣ амалӣ мегарданд.</p>
                 </div>
                 <div class="footer-col">
                     <strong>Дастгирии техникӣ (Муаллифи сомона): Ӯсар Дӯсарович Зокиров</strong>

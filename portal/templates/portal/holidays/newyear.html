@@ -1,39 +1,37 @@
 <!-- Соли нав — subtle winter decoration for .site-header.
      Rendered ONLY while the newyear theme is active (portal.holidays):
-     everything below — styles, SVG branches, snow — disappears from the
-     HTML outside Dec 31..Jan 2, leaving zero runtime cost. All elements
-     are absolutely positioned over the header's empty corner space, so
-     the emblem/title/flag layout is untouched. pointer-events:none keeps
-     every link clickable. prefers-reduced-motion hides all animation. -->
+     everything below — styles and snow — disappears from the HTML
+     outside Dec 31..Jan 2, leaving zero runtime cost. All elements are
+     absolutely positioned inside the header, so the emblem/title/flag
+     layout is untouched. pointer-events:none keeps every link clickable.
+     prefers-reduced-motion hides all animation. -->
 <style>
 .site-header.hd-newyear { position: relative; overflow: visible; }
 .hd-ny { position: absolute; pointer-events: none; }
 
-/* snow-covered evergreen branches in the header's top corners */
-.hd-branch { top: -12px; width: 132px; z-index: 3; }
-.hd-branch-l { left: 0; }
-.hd-branch-r { right: 0; transform: scaleX(-1); }
-
-/* soft falling snowflakes — white & pale-blue, slow and sparse */
+/* gentle snowfall — white & pale icy-blue flakes, clearly visible on
+   the light header background thanks to a faint cool halo */
 .hd-flake {
     top: -10px;
-    width: var(--sz, 11px); height: var(--sz, 11px);
+    width: var(--sz, 10px); height: var(--sz, 10px);
     background: var(--img) center/contain no-repeat;
+    filter: drop-shadow(0 0 1px rgba(110,155,210,.55));
     opacity: 0;
     animation: hd-fall var(--dur, 13s) linear var(--del, 0s) infinite;
 }
 .hd-flake {
-    --img: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><g stroke='%23ffffff' stroke-width='1.5' stroke-linecap='round'><path d='M8 1.5v13'/><path d='M2.4 4.6l11.2 6.8'/><path d='M13.6 4.6L2.4 11.4'/></g><circle cx='8' cy='8' r='1.3' fill='%23ffffff'/></svg>");
+    --img: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><g stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'><path d='M8 1.5v13'/><path d='M2.4 4.6l11.2 6.8'/><path d='M13.6 4.6L2.4 11.4'/></g><circle cx='8' cy='8' r='1.4' fill='%23ffffff'/></svg>");
 }
 .hd-flake.blue {
-    --img: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><g stroke='%23cfe1fb' stroke-width='1.5' stroke-linecap='round'><path d='M8 1.5v13'/><path d='M2.4 4.6l11.2 6.8'/><path d='M13.6 4.6L2.4 11.4'/></g><circle cx='8' cy='8' r='1.3' fill='%23cfe1fb'/></svg>");
+    --img: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><g stroke='%23a9cdee' stroke-width='1.6' stroke-linecap='round'><path d='M8 1.5v13'/><path d='M2.4 4.6l11.2 6.8'/><path d='M13.6 4.6L2.4 11.4'/></g><circle cx='8' cy='8' r='1.4' fill='%23a9cdee'/></svg>");
+    filter: none;
 }
 @keyframes hd-fall {
     0%   { transform: translate(0, -10px);    opacity: 0; }
-    10%  { opacity: .85; }
-    50%  { transform: translate(5px, 52px); }
-    88%  { opacity: .8; }
-    100% { transform: translate(-3px, 112px); opacity: 0; }
+    10%  { opacity: .82; }
+    50%  { transform: translate(4px, 52px);   opacity: .8; }
+    88%  { opacity: .7; }
+    100% { transform: translate(-2px, 114px); opacity: 0; }
 }
 
 /* two faint warm-gold accents beside the title — a slow soft pulse only */
@@ -57,7 +55,6 @@
     font-weight: 600;
 }
 @media (max-width: 768px) {
-    .hd-branch { width: 82px; top: -6px; }
     .hd-flake:nth-of-type(n+8) { display: none; }
     .hd-greeting { font-size: .88rem; margin: -0.9rem 0 1rem; }
 }
@@ -66,139 +63,16 @@
 }
 </style>
 
-<span class="hd-ny hd-branch hd-branch-l" aria-hidden="true"><svg viewBox="0 0 150 90" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <g id="hd-fan">
-      <g stroke-linecap="round" fill="none">
-        <path d="M0 0 L-15 26" stroke="#0e5527" stroke-width="1.9"/>
-        <path d="M0 0 L-8 28"  stroke="#177243" stroke-width="1.8"/>
-        <path d="M0 0 L-1 30"  stroke="#0e5527" stroke-width="1.9"/>
-        <path d="M0 0 L6 28"   stroke="#1a7d4a" stroke-width="1.8"/>
-        <path d="M0 0 L13 25"  stroke="#0e5527" stroke-width="1.9"/>
-        <path d="M0 0 L-5 21"  stroke="#3f9d64" stroke-width="1.5"/>
-        <path d="M0 0 L3 22"   stroke="#4aa96f" stroke-width="1.5"/>
-        <path d="M0 0 L9 20"   stroke="#3f9d64" stroke-width="1.4"/>
-      </g>
-    </g>
-  </defs>
-  <!-- main stem -->
-  <path d="M0 6 C48 14, 96 24, 140 50" stroke="#5d3d1f" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <path d="M58 17 C72 28, 82 40, 88 56" stroke="#5d3d1f" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <!-- needle fans along the stem -->
-  <use href="#hd-fan" transform="translate(14 9) rotate(-18)"/>
-  <use href="#hd-fan" transform="translate(30 13) rotate(-12)"/>
-  <use href="#hd-fan" transform="translate(46 17) rotate(-6)"/>
-  <use href="#hd-fan" transform="translate(62 21) rotate(-2)"/>
-  <use href="#hd-fan" transform="translate(78 26) rotate(4)"/>
-  <use href="#hd-fan" transform="translate(94 31) rotate(8)"/>
-  <use href="#hd-fan" transform="translate(110 38) rotate(12)"/>
-  <use href="#hd-fan" transform="translate(125 45) rotate(16)"/>
-  <!-- side twig fans -->
-  <use href="#hd-fan" transform="translate(66 24) rotate(10) scale(.85)"/>
-  <use href="#hd-fan" transform="translate(80 40) rotate(16) scale(.8)"/>
-  <!-- snow resting on the stem -->
-  <g fill="#f3f8ff">
-    <ellipse cx="12" cy="6" rx="11" ry="3.2"/>
-    <ellipse cx="36" cy="11" rx="12" ry="3.4"/>
-    <ellipse cx="62" cy="16" rx="13" ry="3.4"/>
-    <ellipse cx="88" cy="22" rx="12" ry="3.2"/>
-    <ellipse cx="113" cy="30" rx="11" ry="3"/>
-    <ellipse cx="133" cy="42" rx="8" ry="2.6"/>
-  </g>
-  <g fill="#dceafa">
-    <ellipse cx="12" cy="7.5" rx="8" ry="1.6"/>
-    <ellipse cx="36" cy="12.5" rx="9" ry="1.7"/>
-    <ellipse cx="62" cy="17.5" rx="10" ry="1.7"/>
-    <ellipse cx="88" cy="23.5" rx="9" ry="1.6"/>
-    <ellipse cx="113" cy="31.5" rx="8" ry="1.5"/>
-  </g>
-  <!-- snow-frosted needle tips -->
-  <g fill="#e8f1fc">
-    <circle cx="20" cy="33" r="2"/><circle cx="41" cy="39" r="2.2"/>
-    <circle cx="66" cy="46" r="2"/><circle cx="92" cy="53" r="2.2"/>
-    <circle cx="117" cy="61" r="2"/><circle cx="85" cy="68" r="1.8"/>
-  </g>
-  <!-- warm golden lights -->
-  <circle cx="31" cy="24" r="3.6" fill="rgba(255,213,120,.35)"/><circle cx="31" cy="24" r="1.7" fill="#ffd98a"/>
-  <circle cx="55" cy="33" r="3.6" fill="rgba(255,213,120,.35)"/><circle cx="55" cy="33" r="1.7" fill="#ffd98a"/>
-  <circle cx="99" cy="47" r="3.6" fill="rgba(255,213,120,.35)"/><circle cx="99" cy="47" r="1.7" fill="#ffd98a"/>
-  <circle cx="122" cy="58" r="3.6" fill="rgba(255,213,120,.35)"/><circle cx="122" cy="58" r="1.7" fill="#ffd98a"/>
-  <!-- ornaments: one red, one gold -->
-  <path d="M74 30 L74 35" stroke="#9a9a9a" stroke-width="1.3"/>
-  <circle cx="74" cy="39" r="4.6" fill="#c1121f"/>
-  <circle cx="72.4" cy="37.4" r="1.3" fill="#f2a2a2" opacity=".85"/>
-  <path d="M112 38 L112 43" stroke="#9a9a9a" stroke-width="1.3"/>
-  <circle cx="112" cy="47" r="4.6" fill="#d4a017"/>
-  <circle cx="110.4" cy="45.4" r="1.3" fill="#f6e08a" opacity=".85"/>
-</svg></span>
-<span class="hd-ny hd-branch hd-branch-r" aria-hidden="true"><svg viewBox="0 0 150 90" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <g id="hd-fan-r">
-      <g stroke-linecap="round" fill="none">
-        <path d="M0 0 L-15 26" stroke="#0e5527" stroke-width="1.9"/>
-        <path d="M0 0 L-8 28"  stroke="#177243" stroke-width="1.8"/>
-        <path d="M0 0 L-1 30"  stroke="#0e5527" stroke-width="1.9"/>
-        <path d="M0 0 L6 28"   stroke="#1a7d4a" stroke-width="1.8"/>
-        <path d="M0 0 L13 25"  stroke="#0e5527" stroke-width="1.9"/>
-        <path d="M0 0 L-5 21"  stroke="#3f9d64" stroke-width="1.5"/>
-        <path d="M0 0 L3 22"   stroke="#4aa96f" stroke-width="1.5"/>
-        <path d="M0 0 L9 20"   stroke="#3f9d64" stroke-width="1.4"/>
-      </g>
-    </g>
-  </defs>
-  <path d="M0 6 C48 14, 96 24, 140 50" stroke="#5d3d1f" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <path d="M58 17 C72 28, 82 40, 88 56" stroke="#5d3d1f" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <use href="#hd-fan-r" transform="translate(14 9) rotate(-18)"/>
-  <use href="#hd-fan-r" transform="translate(30 13) rotate(-12)"/>
-  <use href="#hd-fan-r" transform="translate(46 17) rotate(-6)"/>
-  <use href="#hd-fan-r" transform="translate(62 21) rotate(-2)"/>
-  <use href="#hd-fan-r" transform="translate(78 26) rotate(4)"/>
-  <use href="#hd-fan-r" transform="translate(94 31) rotate(8)"/>
-  <use href="#hd-fan-r" transform="translate(110 38) rotate(12)"/>
-  <use href="#hd-fan-r" transform="translate(125 45) rotate(16)"/>
-  <use href="#hd-fan-r" transform="translate(66 24) rotate(10) scale(.85)"/>
-  <use href="#hd-fan-r" transform="translate(80 40) rotate(16) scale(.8)"/>
-  <g fill="#f3f8ff">
-    <ellipse cx="12" cy="6" rx="11" ry="3.2"/>
-    <ellipse cx="36" cy="11" rx="12" ry="3.4"/>
-    <ellipse cx="62" cy="16" rx="13" ry="3.4"/>
-    <ellipse cx="88" cy="22" rx="12" ry="3.2"/>
-    <ellipse cx="113" cy="30" rx="11" ry="3"/>
-    <ellipse cx="133" cy="42" rx="8" ry="2.6"/>
-  </g>
-  <g fill="#dceafa">
-    <ellipse cx="12" cy="7.5" rx="8" ry="1.6"/>
-    <ellipse cx="36" cy="12.5" rx="9" ry="1.7"/>
-    <ellipse cx="62" cy="17.5" rx="10" ry="1.7"/>
-    <ellipse cx="88" cy="23.5" rx="9" ry="1.6"/>
-    <ellipse cx="113" cy="31.5" rx="8" ry="1.5"/>
-  </g>
-  <g fill="#e8f1fc">
-    <circle cx="20" cy="33" r="2"/><circle cx="41" cy="39" r="2.2"/>
-    <circle cx="66" cy="46" r="2"/><circle cx="92" cy="53" r="2.2"/>
-    <circle cx="117" cy="61" r="2"/><circle cx="85" cy="68" r="1.8"/>
-  </g>
-  <circle cx="31" cy="24" r="3.6" fill="rgba(255,213,120,.35)"/><circle cx="31" cy="24" r="1.7" fill="#ffd98a"/>
-  <circle cx="55" cy="33" r="3.6" fill="rgba(255,213,120,.35)"/><circle cx="55" cy="33" r="1.7" fill="#ffd98a"/>
-  <circle cx="99" cy="47" r="3.6" fill="rgba(255,213,120,.35)"/><circle cx="99" cy="47" r="1.7" fill="#ffd98a"/>
-  <circle cx="122" cy="58" r="3.6" fill="rgba(255,213,120,.35)"/><circle cx="122" cy="58" r="1.7" fill="#ffd98a"/>
-  <path d="M74 30 L74 35" stroke="#9a9a9a" stroke-width="1.3"/>
-  <circle cx="74" cy="39" r="4.6" fill="#c1121f"/>
-  <circle cx="72.4" cy="37.4" r="1.3" fill="#f2a2a2" opacity=".85"/>
-  <path d="M112 38 L112 43" stroke="#9a9a9a" stroke-width="1.3"/>
-  <circle cx="112" cy="47" r="4.6" fill="#d4a017"/>
-  <circle cx="110.4" cy="45.4" r="1.3" fill="#f6e08a" opacity=".85"/>
-</svg></span>
-
-<span class="hd-ny hd-flake" style="--sz:11px;left:6%;--dur:14s;--del:-2s"></span>
-<span class="hd-ny hd-flake blue" style="--sz:9px;left:15%;--dur:12s;--del:-6s"></span>
-<span class="hd-ny hd-flake" style="--sz:12px;left:26%;--dur:15s;--del:-9s"></span>
-<span class="hd-ny hd-flake blue" style="--sz:8px;left:37%;--dur:13s;--del:-3s"></span>
-<span class="hd-ny hd-flake" style="--sz:10px;left:48%;--dur:14.5s;--del:-7.5s"></span>
-<span class="hd-ny hd-flake blue" style="--sz:9px;left:59%;--dur:12.5s;--del:-5s"></span>
-<span class="hd-ny hd-flake" style="--sz:11px;left:70%;--dur:15.5s;--del:-11s"></span>
-<span class="hd-ny hd-flake blue" style="--sz:8px;left:81%;--dur:13.5s;--del:-4.5s"></span>
-<span class="hd-ny hd-flake" style="--sz:10px;left:92%;--dur:14s;--del:-8.5s"></span>
+<span class="hd-ny hd-flake" style="--sz:15px;left:5%;--dur:14s;--del:-2s"></span>
+<span class="hd-ny hd-flake blue" style="--sz:7px;left:14%;--dur:11.5s;--del:-6s"></span>
+<span class="hd-ny hd-flake" style="--sz:10px;left:24%;--dur:15.5s;--del:-9s"></span>
+<span class="hd-ny hd-flake blue" style="--sz:16px;left:35%;--dur:13s;--del:-3s"></span>
+<span class="hd-ny hd-flake" style="--sz:6px;left:46%;--dur:12s;--del:-7.5s"></span>
+<span class="hd-ny hd-flake blue" style="--sz:11px;left:57%;--dur:14.5s;--del:-5s"></span>
+<span class="hd-ny hd-flake" style="--sz:17px;left:68%;--dur:16s;--del:-11s"></span>
+<span class="hd-ny hd-flake blue" style="--sz:8px;left:79%;--dur:12.5s;--del:-4.5s"></span>
+<span class="hd-ny hd-flake" style="--sz:9px;left:88%;--dur:15s;--del:-8.5s"></span>
+<span class="hd-ny hd-flake blue" style="--sz:13px;left:95%;--dur:13.5s;--del:-1.5s"></span>
 
 <span class="hd-ny hd-twinkle" style="left:31%;top:12px"></span>
 <span class="hd-ny hd-twinkle" style="left:68%;top:20px;animation-delay:-2.7s"></span>

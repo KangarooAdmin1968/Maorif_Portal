@@ -194,6 +194,51 @@ class ExemptionTests(GoldenBase):
         self.assertIsNotNone(ex.cancelled_at)
         self.assertEqual(ex.cancelled_by, self.zavuch_a)
 
+    def test_edit_student_temporary_reason(self):
+        self._edit(self.s2, exempt_reason='temporary',
+                   exempt_document='Тиббӣ', exempt_end_date='')
+        ex = StudentExemption.objects.get(student_id=self.s2.id)
+        self.assertEqual(ex.reason, 'temporary')
+        self.assertIsNone(ex.cancelled_at)
+
+    def test_edit_student_other_reason(self):
+        self._edit(self.s2, exempt_reason='other')
+        ex = StudentExemption.objects.get(student_id=self.s2.id)
+        self.assertEqual(ex.reason, 'other')
+
+    def test_edit_student_empty_reason_cancels(self):
+        self._edit(self.s2, exempt_reason='temporary')
+        self._edit(self.s2, exempt_reason='')
+        ex = StudentExemption.objects.get(student_id=self.s2.id)
+        self.assertIsNotNone(ex.cancelled_at)
+
+    def test_edit_student_reason_switch_closes_old_row(self):
+        self._edit(self.s2, exempt_reason='temporary')
+        self._edit(self.s2, exempt_reason='abroad',
+                   exempt_document='Фармон')
+        rows = list(StudentExemption.objects.filter(
+            student_id=self.s2.id).order_by('id'))
+        self.assertEqual(len(rows), 2)
+        self.assertIsNotNone(rows[0].cancelled_at)
+        self.assertEqual(rows[0].reason, 'temporary')
+        self.assertIsNone(rows[1].cancelled_at)
+        self.assertEqual(rows[1].reason, 'abroad')
+        self.assertEqual(rows[1].document, 'Фармон')
+
+    def test_edit_student_never_touches_home_exemption(self):
+        home = StudentExemption.objects.create(
+            student=self.s2, reason='home',
+            start_date=datetime.date(2025, 9, 1))
+        # No reason selected — the dialog posts «Истисно нест» but the
+        # home status is managed elsewhere and must survive.
+        self._edit(self.s2, exempt_reason='')
+        home.refresh_from_db()
+        self.assertIsNone(home.cancelled_at)
+        # Setting another reason adds a row without cancelling home.
+        self._edit(self.s2, exempt_reason='temporary')
+        home.refresh_from_db()
+        self.assertIsNone(home.cancelled_at)
+
     def test_exempt_student_stays_on_roster_and_count(self):
         self._edit(self.s2, exempt_abroad='on')
         self.client.force_login(self.zavuch_a)

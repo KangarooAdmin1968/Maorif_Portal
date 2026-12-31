@@ -4017,16 +4017,22 @@ def edit_student(request, school_id, class_name):
     reactivate_class_subjects(school, target_class)
     _deactivate_empty_class(school, class_name)
 
-    # «Дар давлати дигар таҳсил мекунад» exemption — set directly by
-    # завуч/директор in this same edit dialog (no approval workflow).
-    exempt_on = request.POST.get('exempt_abroad') == 'on'
+    # Exemption-from-grading — set directly by завуч/директор in this
+    # same edit dialog (no approval workflow). The select offers
+    # 'abroad', 'temporary' (беморӣ, гузаштан бе ҳуҷҷат) and 'other';
+    # the legacy exempt_abroad checkbox posts map to 'abroad'.
+    reason = request.POST.get('exempt_reason', '').strip()
+    if not reason and request.POST.get('exempt_abroad') == 'on':
+        reason = 'abroad'
+    if reason not in ('abroad', 'temporary', 'other'):
+        reason = ''
     exemption = active_exemption_map([student.id]).get(student.id)
-    # This dialog manages the 'abroad' status only — a «Дар хона таҳсил
-    # мегирад» exemption lives under the таҳсил дар хона tab and must
-    # never be toggled or cancelled here.
-    if exemption is not None and exemption.reason != 'abroad':
+    # This dialog never manages the «Дар хона таҳсил мегирад» status —
+    # it lives under the таҳсил дар хона tab and must not be toggled
+    # or cancelled here.
+    if exemption is not None and exemption.reason == 'home':
         exemption = None
-    if exempt_on:
+    if reason:
         document = request.POST.get('exempt_document', '').strip()[:255]
         end_raw = request.POST.get('exempt_end_date', '').strip()
         end_date = None
@@ -4037,7 +4043,18 @@ def edit_student(request, school_id, class_name):
                 end_date = None
         if exemption is None:
             StudentExemption.objects.create(
-                student=student, reason='abroad', document=document,
+                student=student, reason=reason, document=document,
+                start_date=datetime.date.today(), end_date=end_date,
+                created_by=request.user)
+        elif exemption.reason != reason:
+            # Reason changed — close the old row and open a new one,
+            # keeping the history of both statuses.
+            exemption.cancelled_at = timezone.now()
+            exemption.cancelled_by = request.user
+            exemption.save(
+                update_fields=['cancelled_at', 'cancelled_by'])
+            StudentExemption.objects.create(
+                student=student, reason=reason, document=document,
                 start_date=datetime.date.today(), end_date=end_date,
                 created_by=request.user)
         else:

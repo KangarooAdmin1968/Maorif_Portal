@@ -43,6 +43,14 @@ def dict_key(d, k):
     return d.get(k, '')
 
 
+@register.simple_tag
+def active_holiday():
+    """Active seasonal decoration theme for today, or None — pure date
+    lookup, no DB. See portal.holidays."""
+    from ..holidays import active_holiday as _active
+    return _active()
+
+
 @register.simple_tag(takes_context=True)
 def can_manage_school(context, school):
     """Return True if the current user can edit/import data for this school."""

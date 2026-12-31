@@ -1,5 +1,5 @@
 {% extends 'portal/base.html' %}
-{% load static %}
+{% load static portal_extras %}
 {% block title %}Панели асосӣ{% endblock %}
 {% block content %}
 <style>
@@ -407,11 +407,14 @@
 }
 </style>
 
-<div class="site-header">
+{% active_holiday as holiday %}
+<div class="site-header{% if holiday %} hd-{{ holiday.key }}{% endif %}">
     <img src="{% static 'assets/gerb.png' %}" alt="Герб">
     <h1>Шуъбаи маорифи ноҳияи Зафаробод</h1>
     <img src="{% static 'assets/flag.gif' %}" alt="Парчам">
+    {% if holiday %}{% with tpl='portal/holidays/'|add:holiday.key|add:'.html' %}{% include tpl %}{% endwith %}{% endif %}
 </div>
+{% if holiday %}<div class="hd-greeting">{{ holiday.greeting }}</div>{% endif %}
 
 <section class="law-banner">
     <span class="law-icon">⚖️</span>
